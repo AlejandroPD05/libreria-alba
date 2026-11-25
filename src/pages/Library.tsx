@@ -69,8 +69,10 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
     <div className="library-page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">{state.books.length} volúmenes</p>
           <h1>Biblioteca</h1>
+          <p className="page-head__meta">
+            {state.books.length} {state.books.length === 1 ? 'volumen' : 'volúmenes'}
+          </p>
         </div>
         <div className="page-head__actions">
           <button type="button" className="btn btn--ghost" onClick={() => setCreatingShelf(true)}>
@@ -82,7 +84,7 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
         </div>
       </header>
 
-      <div className="toolbar parchment">
+      <div className="toolbar">
         <label className="search">
           <Icon name="search" size={18} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por título, autor o ISBN" aria-label="Buscar en la biblioteca" />
@@ -115,10 +117,22 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
       </div>
 
       {state.books.length === 0 && state.shelves.length === 0 && (
-        <div className="empty parchment">
-          <p className="empty__orn">❦</p>
+        <div className="empty">
+          <p className="empty__orn" aria-hidden="true">
+            ❦
+          </p>
           <h2>Las estanterías esperan</h2>
           <p className="muted">Crea una estantería por género o con tu propia etiqueta, o añade directamente tu primer libro.</p>
+          <div className="bookcase bookcase--empty">
+            <div className="bookcase__row">
+              <button type="button" className="spine spine--add" onClick={() => setCreatingShelf(true)} aria-label="Crear la primera estantería">
+                <span aria-hidden="true">+</span>
+              </button>
+            </div>
+            <div className="plank">
+              <span className="plank__plate">Tu primera estantería</span>
+            </div>
+          </div>
         </div>
       )}
 
@@ -132,7 +146,7 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
             return <Bookcase key={s.id} shelf={s} books={filtered} onOpenBook={onOpenBook} />
           })}
           {loose.length > 0 && <Bookcase shelf={looseShelf} books={filtered} onOpenBook={onOpenBook} />}
-          {!filtering && (
+          {!filtering && state.shelves.length > 0 && (
             <button type="button" className="add-shelf" onClick={() => setCreatingShelf(true)}>
               + Nueva estantería
             </button>

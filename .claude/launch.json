@@ -39,6 +39,22 @@
         "4173"
       ],
       "port": 4173
+    },
+    {
+      "name": "libreria-local",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5188"
+      ],
+      "port": 5188,
+      "env": {
+        "VITE_FIREBASE_API_KEY": "",
+        "VITE_FIREBASE_PROJECT_ID": ""
+      }
     }
   ]
 }

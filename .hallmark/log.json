@@ -1,0 +1,32 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "solstice",
+  "axes": "light/high-contrast-serif/warm",
+  "hero": "none (app)",
+  "nav": "kept shell: top bar over a 2px ink rule, bottom bar under 60rem",
+  "footer": "none (app)",
+  "imagery": "the product itself: book covers and spines from the user data",
+  "photos": [],
+  "entry": "the desk: books being read as raised wells, goals as a ruled ledger",
+  "fingerprint": "app/ledger-desk/shelf-niche/ruled-stats/ruled-calendar/notes-column",
+  "sections": [
+   "desk head and ledger",
+   "on the desk",
+   "what to read next and a random note",
+   "shelves",
+   "calendar",
+   "stats",
+   "notebook"
+  ],
+  "signature": "the shelf, a brown niche of leather spines on a gold-ruled plank",
+  "waived": [
+   "39b"
+  ],
+  "prompt": "personal reading tracker app: bookshelves, reading log and timer, calendar, notes, yearly stats; a cozy old library feel",
+  "date": "2026-11-25"
+ }
+]

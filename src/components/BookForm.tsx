@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Modal } from './Modal'
+import { Icon } from './Icon'
 import { Stars, Stepper } from './Bits'
 import { useLibrary } from '../store'
 import { FORMAT_LABEL, STATUSES, STATUS_LABEL, type Book, type BookDraft, type BookFormat, type ReadingStatus } from '../types'
-import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, searchOpenLibrary, todayKey, uid, type OpenLibraryHit } from '../utils'
+import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
+import { fetchBookDetails, isPartialIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
 
 interface Props {
   shelfId?: string
@@ -32,9 +34,23 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
   const [publisher, setPublisher] = useState(book?.publisher ?? '')
   const [year, setYear] = useState(book?.year ? String(book.year) : '')
   const [isbn, setIsbn] = useState(book?.isbn ?? '')
+  const [language, setLanguage] = useState(book?.language ?? '')
+  const [moreOpen, setMoreOpen] = useState(!!(book?.publisher || book?.isbn || book?.year || book?.language))
   const [startDate, setStartDate] = useState(book?.startedAt ? dayKey(book.startedAt) : '')
   const [endDate, setEndDate] = useState(book?.finishedAt ? dayKey(book.finishedAt) : '')
   const [error, setError] = useState<string | null>(null)
+  /** Color sacado de la portada al completar la ficha; su muestra se puede volver a elegir. */
+  const [coverColor, setCoverColor] = useState<string | null>(null)
+  const titleRef = useRef<HTMLInputElement>(null)
+
+  // Valores actuales en una ref: la ficha se completa de forma asíncrona y no debe leer estado viejo.
+  const values = { title, author, totalPages, publisher, year, isbn, language, synopsis, coverFront, color }
+  const valuesRef = useRef(values)
+  valuesRef.current = values
+  /** Lo que rellenó la última búsqueda elegida, para saber qué es de la búsqueda y qué ha escrito la persona. */
+  const autoRef = useRef<Partial<typeof values> & { shelfIds?: string[] }>({})
+  /** Foto de los campos al empezar a completar: lo que cambie mientras tanto es de la persona. */
+  const startRef = useRef<typeof values | null>(null)
 
   const total = Number(totalPages)
   const tracksPages = status === 'leyendo' || status === 'pausado' || status === 'abandonado'
@@ -64,6 +80,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
       publisher: publisher.trim() || undefined,
       year: Number(year) > 0 ? Math.round(Number(year)) : undefined,
       isbn: isbn.trim() || undefined,
+      language: language.trim() || undefined,
       startedAt: startDate ? keyToIso(startDate) : undefined,
       finishedAt: finalStatus === 'terminado' && endDate ? keyToIso(endDate) : undefined,
     }
@@ -78,20 +95,72 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
     }
   }
 
-  const fillFrom = (hit: OpenLibraryHit) => {
-    setTitle(hit.title)
-    setAuthor(hit.author)
-    if (hit.pages) setTotalPages(String(hit.pages))
-    if (hit.cover) setCoverFront(hit.cover)
-    if (hit.year) setYear(String(hit.year))
-    if (hit.publisher) setPublisher(hit.publisher)
+  /**
+   * Rellena el formulario con la edición elegida. Un campo que la persona ha tocado se respeta;
+   * uno que rellenó una elección anterior se sustituye o se vacía, para no mezclar dos ediciones.
+   */
+  const fillFrom = (d: BookDetails, cover?: { src: string; color?: string }) => {
+    const now = valuesRef.current
+    const start = startRef.current ?? now
+    const prev = autoRef.current
+    const next: Partial<typeof values> = {
+      title: d.title.slice(0, 160),
+      author: d.author.slice(0, 160),
+      totalPages: d.pages ? String(d.pages) : '',
+      publisher: (d.publisher ?? '').slice(0, 120),
+      year: d.year ? String(d.year) : '',
+      isbn: (d.isbn ?? '').slice(0, 20),
+      language: (d.language ?? '').slice(0, 40),
+      synopsis: (d.synopsis ?? '').slice(0, 2000),
+      coverFront: cover?.src,
+      color: cover?.color ?? '',
+    }
+    const setters: { [K in keyof typeof values]: (v: (typeof values)[K]) => void } = {
+      title: setTitle,
+      author: setAuthor,
+      totalPages: setTotalPages,
+      publisher: setPublisher,
+      year: setYear,
+      isbn: setIsbn,
+      language: setLanguage,
+      synopsis: setSynopsis,
+      coverFront: setCoverFront,
+      color: setColor,
+    }
+    const filled: Partial<typeof values> = {}
+    for (const key of Object.keys(setters) as (keyof typeof values)[]) {
+      const current = now[key]
+      const editedDuringFill = current !== start[key]
+      const editedAfterLastFill = prev[key] !== undefined && current !== prev[key]
+      if (editedDuringFill || editedAfterLastFill) continue
+      const value = next[key]
+      if (value) {
+        ;(setters[key] as (v: typeof value) => void)(value)
+        filled[key] = value
+      } else if (prev[key] !== undefined && current === prev[key]) {
+        // Lo puso la elección anterior y esta edición no lo trae: se vacía.
+        ;(setters[key] as (v: string | undefined) => void)(key === 'coverFront' ? undefined : '')
+      }
+    }
+    setCoverColor(cover?.color ?? null)
+
+    // Estanterías: fuera las que añadió la elección anterior, dentro las del género de esta.
+    const wanted = new Set(d.genres.map((g) => g.toLowerCase()))
+    const matches = state.shelves.filter((sh) => wanted.has(sh.name.trim().toLowerCase())).map((sh) => sh.id)
+    const prevAuto = new Set(prev.shelfIds ?? [])
+    setShelfIds((ids) => [...new Set([...ids.filter((id) => !prevAuto.has(id) || matches.includes(id)), ...matches])])
+
+    autoRef.current = { ...filled, shelfIds: matches }
+    startRef.current = null
+    if (filled.publisher || filled.isbn || filled.year || filled.language) setMoreOpen(true)
+    titleRef.current?.focus()
   }
 
   const toggleShelf = (id: string) => setShelfIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   return (
     <Modal title={book ? 'Editar libro' : 'Añadir libro'} onClose={onClose} wide>
-      {!book && <OpenLibrarySearch onPick={fillFrom} />}
+      {!book && <BookSearch onStart={() => (startRef.current = { ...valuesRef.current })} onPick={fillFrom} />}
       <form onSubmit={submit} className="form form--grid">
         <div className="form__covers">
           <CoverInput label="Portada" value={coverFront} onChange={setCoverFront} onError={setError} />
@@ -101,7 +170,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
         <div className="form__fields">
           <label className="field">
             <span>Título *</span>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={160} />
+            <input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={160} />
           </label>
           <label className="field">
             <span>Autor/a</span>
@@ -194,6 +263,17 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
           <div className="field">
             <span>Color del lomo</span>
             <div className="swatches">
+              {coverColor && (
+                <button
+                  type="button"
+                  className={`swatch${color === coverColor ? ' is-on' : ''}`}
+                  style={{ background: coverColor }}
+                  aria-label="Color tomado de la portada"
+                  aria-pressed={color === coverColor}
+                  title="De la portada"
+                  onClick={() => setColor(coverColor)}
+                />
+              )}
               {SPINE_COLORS.map((c) => (
                 <button
                   key={c}
@@ -207,9 +287,9 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
             </div>
           </div>
 
-          <details className="more-fields" open={!!(book?.publisher || book?.isbn || book?.year)}>
-            <summary>Más datos (editorial, año, ISBN)</summary>
-            <div className="field-row field-row--3">
+          <details className="more-fields" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+            <summary>Más datos (editorial, año, ISBN, idioma)</summary>
+            <div className="field-row">
               <label className="field">
                 <span>Editorial</span>
                 <input value={publisher} onChange={(e) => setPublisher(e.target.value)} maxLength={120} />
@@ -220,14 +300,18 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
               </label>
               <label className="field">
                 <span>ISBN</span>
-                <input value={isbn} onChange={(e) => setIsbn(e.target.value)} maxLength={20} />
+                <input value={isbn} onChange={(e) => setIsbn(e.target.value)} maxLength={20} autoComplete="off" />
+              </label>
+              <label className="field">
+                <span>Idioma</span>
+                <input value={language} onChange={(e) => setLanguage(e.target.value)} maxLength={40} />
               </label>
             </div>
           </details>
 
           <label className="field">
             <span>Sinopsis (se ve en la contraportada si no hay foto)</span>
-            <textarea value={synopsis} onChange={(e) => setSynopsis(e.target.value)} rows={3} maxLength={1500} />
+            <textarea value={synopsis} onChange={(e) => setSynopsis(e.target.value)} rows={4} maxLength={2000} />
           </label>
 
           {error && <p className="error">{error}</p>}
@@ -297,67 +381,158 @@ function CoverInput({
   )
 }
 
-function OpenLibrarySearch({ onPick }: { onPick: (h: OpenLibraryHit) => void }) {
+/**
+ * Buscador: al escribir un título, autor o ISBN busca en Open Library (sin pulsar nada),
+ * y al elegir un resultado completa la ficha: datos de la edición, sinopsis, portada y color del lomo.
+ */
+function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: BookDetails, cover?: { src: string; color?: string }) => void }) {
   const [q, setQ] = useState('')
-  const [hits, setHits] = useState<OpenLibraryHit[] | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [hits, setHits] = useState<BookHit[] | null>(null)
+  const [searching, setSearching] = useState(false)
+  const [filling, setFilling] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [picked, setPicked] = useState<string | null>(null)
+  const [done, setDone] = useState<{ key: string; note: string } | null>(null)
+  const searchCtl = useRef<AbortController | null>(null)
+  const fillCtl = useRef<AbortController | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastTerm = useRef('')
 
-  const search = async () => {
-    if (!q.trim()) return
-    setLoading(true)
+  const run = async (query: string) => {
+    if (timer.current) clearTimeout(timer.current)
+    const term = query.trim()
+    // Ya buscado, o un ISBN a medio teclear: no se gasta otra consulta.
+    if (term === lastTerm.current) return
+    if (term.length < 3 || isPartialIsbn(term)) {
+      searchCtl.current?.abort()
+      setHits(null)
+      setSearching(false)
+      return
+    }
+    searchCtl.current?.abort()
+    const ctl = new AbortController()
+    searchCtl.current = ctl
+    setSearching(true)
     setError(null)
     try {
-      setHits(await searchOpenLibrary(q.trim()))
+      const found = await searchBooks(term, ctl.signal)
+      if (ctl.signal.aborted) return
+      lastTerm.current = term
+      setHits(found)
     } catch (err) {
+      if (ctl.signal.aborted) return
       setHits(null)
       setError(`No se pudo buscar: ${(err as Error).message}. Puedes rellenarlo a mano.`)
     } finally {
-      setLoading(false)
+      if (!ctl.signal.aborted) setSearching(false)
     }
   }
+
+  // Busca sola al dejar de escribir (Open Library pide no más de una consulta por segundo).
+  useEffect(() => {
+    timer.current = setTimeout(() => run(q), 1000)
+    return () => {
+      if (timer.current) clearTimeout(timer.current)
+    }
+    // Solo depende del texto: run lee el resto en el momento.
+  }, [q])
+
+  useEffect(
+    () => () => {
+      searchCtl.current?.abort()
+      fillCtl.current?.abort()
+    },
+    [],
+  )
+
+  const pick = async (hit: BookHit) => {
+    if (filling) return
+    fillCtl.current?.abort()
+    const ctl = new AbortController()
+    fillCtl.current = ctl
+    onStart()
+    setFilling(hit.key)
+    setError(null)
+    setDone(null)
+    try {
+      const details = await fetchBookDetails(hit, ctl.signal)
+      let cover: { src: string; color?: string } | undefined
+      const notes: string[] = []
+      if (details.coverUrl) {
+        try {
+          const src = await urlToDataUrl(details.coverUrl, ctl.signal)
+          cover = { src, color: await spineColorFrom(src).catch(() => undefined) }
+          if (details.coverFromOtherEdition) notes.push('La portada es de otra edición de la misma obra.')
+        } catch (err) {
+          if (ctl.signal.aborted) return
+          notes.push('No se pudo descargar la portada.')
+        }
+      } else notes.push('Esta edición no tiene portada en Open Library.')
+      if (details.partial) notes.push('Faltan algunos datos: Open Library no respondió a todo.')
+      if (ctl.signal.aborted) return
+      onPick(details, cover)
+      const from = details.synopsisSource === 'Wikipedia' ? 'Datos de Open Library y sinopsis de Wikipedia.' : 'Datos de Open Library.'
+      setDone({ key: hit.key, note: [from, ...notes, 'Revisa las páginas: cambian según la edición.'].join(' ') })
+    } catch (err) {
+      if (!ctl.signal.aborted) setError(`No se pudo completar la ficha: ${(err as Error).message}.`)
+    } finally {
+      if (!ctl.signal.aborted) setFilling(null)
+    }
+  }
+
+  const status = error
+    ? error
+    : searching
+      ? 'Buscando en Open Library…'
+      : filling
+        ? 'Completando la ficha: datos, sinopsis y portada…'
+        : isPartialIsbn(q)
+          ? 'Sigue escribiendo el ISBN: 10 o 13 cifras.'
+          : (done?.note ??
+            (hits && hits.length === 0 ? 'Sin resultados. Prueba con otro título o con el ISBN, o rellénalo a mano.' : 'Elige un resultado y se rellena todo solo.'))
 
   return (
     <div className="ol-search">
       <div className="ol-search__bar">
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              search()
-            }
-          }}
-          placeholder="Busca por título, autor o ISBN…"
-          aria-label="Buscar libro en Open Library"
-        />
-        <button type="button" className="btn btn--soft" onClick={search} disabled={loading || !q.trim()}>
-          {loading ? 'Buscando…' : 'Buscar'}
-        </button>
+        <label className="search">
+          <Icon name="search" size={18} />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                run(q)
+              }
+            }}
+            placeholder="Escribe el título, el autor o el ISBN: Don Quijote, Cervantes…"
+            aria-label="Buscar el libro para completar la ficha"
+            aria-describedby="ol-status"
+            autoComplete="off"
+          />
+        </label>
       </div>
-      {error && <p className="error">{error}</p>}
-      {hits && hits.length === 0 && <p className="muted small">Sin resultados. Rellénalo a mano abajo.</p>}
+      <p id="ol-status" className={`small ${error ? 'error' : 'muted'}`} role="status">
+        {status}
+      </p>
       {hits && hits.length > 0 && (
         <ul className="ol-search__hits">
           {hits.map((h) => (
             <li key={h.key}>
               <button
                 type="button"
-                className={picked === h.key ? 'is-on' : ''}
-                onClick={() => {
-                  setPicked(h.key)
-                  onPick(h)
-                }}
+                className={done?.key === h.key ? 'is-on' : ''}
+                onClick={() => pick(h)}
+                aria-disabled={!!filling || undefined}
+                aria-busy={filling === h.key || undefined}
               >
-                {h.cover ? <img src={h.cover.replace('-L.', '-S.')} alt="" loading="lazy" /> : <span className="ol-noimg">❦</span>}
+                {thumbUrl(h) ? <img src={thumbUrl(h)} alt="" loading="lazy" width={32} height={46} /> : <span className="ol-noimg" aria-hidden="true">❦</span>}
                 <span>
                   <strong>{h.title}</strong>
                   <small>
                     {h.author || 'Autor desconocido'}
-                    {h.year ? ` · ${h.year}` : ''}
-                    {h.pages ? ` · ${h.pages} págs.` : ''}
+                    {h.publisher ? `, ${h.publisher}` : ''}
+                    {h.year ? `, ${h.year}` : ''}
+                    {h.language && h.language !== 'Español' ? ` (${h.language})` : ''}
                   </small>
                 </span>
               </button>
@@ -365,7 +540,6 @@ function OpenLibrarySearch({ onPick }: { onPick: (h: OpenLibraryHit) => void }) 
           ))}
         </ul>
       )}
-      <p className="muted small">Datos de Open Library. Revisa las páginas: cambian según la edición.</p>
     </div>
   )
 }

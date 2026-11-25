@@ -3,11 +3,11 @@ import { percent } from '../utils'
 import { Icon } from './Icon'
 
 /** Portada plana: la imagen si existe, si no una tapa de cuero con letras doradas. */
-export function Cover({ book, className = '' }: { book: Book; className?: string }) {
+export function Cover({ book, className = '', priority = false }: { book: Book; className?: string; priority?: boolean }) {
   return (
     <div className={`cover ${className}`} style={{ '--c': book.color } as React.CSSProperties}>
       {book.coverFront ? (
-        <img src={book.coverFront} alt="" loading="lazy" draggable={false} />
+        <img src={book.coverFront} alt="" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} draggable={false} />
       ) : (
         <GeneratedCover book={book} />
       )}

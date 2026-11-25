@@ -61,6 +61,7 @@ export interface Book {
   publisher?: string
   year?: number
   isbn?: string
+  language?: string
   format: BookFormat
   owned: boolean
   sessions: ReadingSession[]

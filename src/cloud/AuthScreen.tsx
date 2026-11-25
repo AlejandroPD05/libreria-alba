@@ -63,7 +63,7 @@ export function AuthScreen() {
 
   return (
     <main className="auth">
-      <div className="auth__card parchment">
+      <div className="auth__card well">
         <p className="auth__orn" aria-hidden>
           ❦
         </p>

@@ -42,48 +42,44 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
 
   return (
     <div className="home">
-      <section className="welcome parchment">
-        <div>
-          <p className="eyebrow">{date}</p>
+      <header className="desk-head">
+        <div className="desk-head__title">
           <h1>
             {greeting()}
             {name ? `, ${name}` : ''}
           </h1>
-          <p className="muted">
+          <p className="desk-head__date">
+            <time dateTime={todayKey()}>{date}</time>
+          </p>
+          <p className="lead">
             {reading.length
               ? `Tienes ${reading.length} ${reading.length === 1 ? 'libro abierto' : 'libros abiertos'} sobre la mesa.`
               : 'La biblioteca está en silencio. ¿Qué tal si abres un libro?'}
           </p>
         </div>
-        <div className="streak" title="Días seguidos con algún registro de lectura">
-          <Icon name="candle" size={30} />
-          <strong>{run}</strong>
-          <span>{run === 1 ? 'día seguido' : 'días seguidos'}</span>
-        </div>
-      </section>
+        <dl className="ledger">
+          <div className="ledger__row" title="Días seguidos con algún registro de lectura">
+            <dt>Racha</dt>
+            <dd>
+              <span className="ledger__figure figure">{run}</span>
+              <span className="ledger__unit">{run === 1 ? 'día seguido' : 'días seguidos'}</span>
+            </dd>
+          </div>
+          <GoalRow label="Hoy" value={todayPages} goal={dailyPages} unit="páginas" empty="sin meta diaria" onSet={() => setGoalsOpen(true)} />
+          <GoalRow
+            label={`Reto ${year}`}
+            value={finishedThisYear}
+            goal={yearlyBooks}
+            unit="libros"
+            empty="sin reto anual"
+            onSet={() => setGoalsOpen(true)}
+          />
+        </dl>
+      </header>
 
-      <section className="goals">
-        <GoalCard
-          label="Hoy"
-          value={todayPages}
-          goal={dailyPages}
-          unit="páginas"
-          empty="Sin meta diaria"
-          onSet={() => setGoalsOpen(true)}
-        />
-        <GoalCard
-          label={`Reto ${year}`}
-          value={finishedThisYear}
-          goal={yearlyBooks}
-          unit="libros"
-          empty="Sin reto anual"
-          onSet={() => setGoalsOpen(true)}
-        />
-      </section>
-
-      <section className="block">
+      <section className="block desk" aria-labelledby="mesa">
         <header className="block__head">
-          <h2>Sobre la mesa</h2>
+          <h2 id="mesa">Sobre la mesa</h2>
           <button type="button" className="link-btn" onClick={() => onGo('/biblioteca')}>
             Ver biblioteca
           </button>
@@ -93,18 +89,21 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
         ) : (
           <div className="reading-cards">
             {reading.map((b) => (
-              <article key={b.id} className="reading-card parchment">
+              <article key={b.id} className="reading-card well">
                 <button type="button" className="reading-card__cover" onClick={() => onOpenBook(b.id)} aria-label={`Abrir ${b.title}`}>
-                  <Cover book={b} />
+                  <Cover book={b} priority />
                 </button>
                 <div className="reading-card__body">
-                  <button type="button" className="reading-card__title" onClick={() => onOpenBook(b.id)}>
-                    {b.title}
-                  </button>
+                  <h3>
+                    <button type="button" className="reading-card__title" onClick={() => onOpenBook(b.id)}>
+                      {b.title}
+                    </button>
+                  </h3>
                   <span className="muted small">{b.author}</span>
+                  <span className="reading-card__pct figure">{percent(b.pagesRead, b.totalPages)}%</span>
                   <ProgressBar book={b} />
-                  <span className="small">
-                    {percent(b.pagesRead, b.totalPages)}% · pág. {b.pagesRead} de {b.totalPages}
+                  <span className="small muted">
+                    Página {b.pagesRead} de {b.totalPages}
                   </span>
                   <div className="reading-card__actions">
                     <button type="button" className="btn btn--sm" onClick={() => setRecordFor(b.id)}>
@@ -122,9 +121,9 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
       </section>
 
       <div className="home__duo">
-        <section className="block parchment draw">
+        <section className="block draw" aria-labelledby="que-leo">
           <header className="block__head">
-            <h2>¿Qué leo ahora?</h2>
+            <h2 id="que-leo">¿Qué leo ahora?</h2>
             {tbr.length > 1 && (
               <button type="button" className="icon-btn" onClick={() => setSeed(Math.random())} aria-label="Sacar otro libro" title="Otro">
                 <Icon name="dice" />
@@ -137,7 +136,7 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
                 <Cover book={pick} />
               </button>
               <div>
-                <strong className="draw__title">{pick.title}</strong>
+                <h3 className="draw__title">{pick.title}</h3>
                 <span className="muted">{pick.author}</span>
                 <span className="muted small">{pick.totalPages} páginas</span>
                 <button type="button" className="btn btn--sm" onClick={() => dispatch({ type: 'setStatus', id: pick.id, status: 'leyendo' })}>
@@ -150,9 +149,9 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
           )}
         </section>
 
-        <section className="block parchment random-note">
+        <section className="block random-note" aria-labelledby="nota-azar">
           <header className="block__head">
-            <h2>Una nota al azar</h2>
+            <h2 id="nota-azar">Una nota al azar</h2>
             {state.notes.length > 1 && (
               <button type="button" className="icon-btn" onClick={() => setNoteSeed(Math.random())} aria-label="Otra nota" title="Otra">
                 <Icon name="dice" />
@@ -161,17 +160,19 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
           </header>
           {note ? (
             <figure>
-              <span className="note__type">{NOTE_LABEL[note.type]}</span>
               <blockquote>{note.text}</blockquote>
-              {noteBook && (
-                <figcaption>
-                  —{' '}
-                  <button type="button" className="link-btn" onClick={() => onOpenBook(noteBook.id)}>
-                    {noteBook.title}
-                  </button>
-                  {note.page ? `, p. ${note.page}` : ''}
-                </figcaption>
-              )}
+              <figcaption>
+                {NOTE_LABEL[note.type]}
+                {noteBook && (
+                  <>
+                    {' de '}
+                    <button type="button" className="link-btn" onClick={() => onOpenBook(noteBook.id)}>
+                      {noteBook.title}
+                    </button>
+                  </>
+                )}
+                {note.page ? `, página ${note.page}` : ''}
+              </figcaption>
             </figure>
           ) : (
             <p className="muted empty-line">Las citas y notas que guardes reaparecerán aquí de vez en cuando.</p>
@@ -180,9 +181,9 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
       </div>
 
       {recent.length > 0 && (
-        <section className="block">
+        <section className="block recent" aria-labelledby="recientes">
           <header className="block__head">
-            <h2>Terminados hace poco</h2>
+            <h2 id="recientes">Terminados hace poco</h2>
           </header>
           <div className="cover-row">
             {recent.map((b) => (
@@ -200,7 +201,8 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
   )
 }
 
-function GoalCard({
+/** Una meta como fila del libro de cuentas: la cifra, la meta y una regla de progreso. */
+function GoalRow({
   label,
   value,
   goal,
@@ -216,22 +218,23 @@ function GoalCard({
   onSet: () => void
 }) {
   const pct = goal ? Math.min(100, Math.round((value / goal) * 100)) : 0
-  const r = 34
-  const c = 2 * Math.PI * r
   return (
-    <button type="button" className="goal parchment" onClick={onSet} title="Ajustar metas">
-      <svg viewBox="0 0 80 80" className="goal__ring" aria-hidden>
-        <circle cx="40" cy="40" r={r} className="goal__track" />
-        <circle cx="40" cy="40" r={r} className="goal__fill" strokeDasharray={c} strokeDashoffset={c - (c * pct) / 100} />
-      </svg>
-      <span className="goal__text">
-        <span className="eyebrow">{label}</span>
-        <strong>
-          {value}
-          {goal ? <small> / {goal}</small> : null}
-        </strong>
-        <span className="muted small">{goal ? `${unit} · ${pct}%` : empty}</span>
-      </span>
-    </button>
+    <div className="ledger__row">
+      <dt>{label}</dt>
+      <dd>
+        <button type="button" className="goal" onClick={onSet} title="Ajustar metas">
+          <span className={`ledger__figure figure${goal ? '' : ' ledger__figure--idle'}`}>
+            {value}
+            {goal ? <span className="ledger__of"> de {goal}</span> : null}
+          </span>
+          <span className="ledger__unit">{goal ? `${unit}, ${pct}%` : empty}</span>
+          {goal ? (
+            <span className="pbar pbar--thin" role="presentation">
+              <span style={{ width: `${pct}%` }} />
+            </span>
+          ) : null}
+        </button>
+      </dd>
+    </div>
   )
 }

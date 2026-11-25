@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { Book } from '../types'
 import { clamp } from '../utils'
 import { GeneratedCover } from './Bits'
+import { Barcode } from './Barcode'
 
 const W = 230
 const H = 340
@@ -88,6 +89,7 @@ export function Book3D({ book }: { book: Book }) {
           <div className="b3-face b3-spine">
             <span className="b3-spine__title">{book.title}</span>
             {book.author && <span className="b3-spine__author">{book.author.split(',')[0]}</span>}
+            {book.publisher && <span className="b3-spine__publisher">{book.publisher}</span>}
           </div>
           <div className="b3-face b3-pages b3-pages--side" />
           <div className="b3-face b3-pages b3-pages--top" />
@@ -108,11 +110,15 @@ export function Book3D({ book }: { book: Book }) {
   )
 }
 
+/** Contraportada compuesta con los datos reales: sinopsis, editorial y el código de barras del ISBN. */
 function GeneratedBack({ book }: { book: Book }) {
   return (
     <div className="gen-cover gen-cover--back">
-      <p>{book.synopsis || 'Añade una contraportada o unas notas desde «Editar» para verlas aquí.'}</p>
-      <span className="gen-cover__barcode" aria-hidden />
+      <p>{book.synopsis || 'Añade una sinopsis o una foto de la contraportada desde «Editar» para verla aquí.'}</p>
+      <div className="gen-cover__foot">
+        {book.publisher && <span className="gen-cover__publisher">{book.publisher}</span>}
+        <Barcode isbn={book.isbn} />
+      </div>
     </div>
   )
 }

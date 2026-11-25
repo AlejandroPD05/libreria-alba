@@ -76,7 +76,7 @@ function Spine({ book, onClick }: { book: Book; onClick: () => void }) {
       className={`spine spine--${book.status}`}
       style={{ '--w': `${width}px`, '--h': `${height}px`, '--c': book.color, '--tilt': `${tilt}deg` } as React.CSSProperties}
       onClick={onClick}
-      title={`${book.title}${book.author ? ` — ${book.author}` : ''} · ${STATUS_LABEL[book.status]} · ${pct}%`}
+      title={`${book.title}${book.author ? `, de ${book.author}` : ''}. ${STATUS_LABEL[book.status]}, ${pct}%`}
       aria-label={`${book.title}, ${STATUS_LABEL[book.status]}, ${pct}% leído`}
     >
       <span className="spine__band" aria-hidden />

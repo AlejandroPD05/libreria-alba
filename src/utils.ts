@@ -58,7 +58,7 @@ export const formatDate = (iso: string) =>
  * Reduce una imagen para guardarla: cabe en un cuadro de 640×640 y pesa como mucho ~300 KB
  * (en la nube cada portada va en un documento de Firestore, que admite hasta 1 MiB).
  */
-export async function fileToDataUrl(file: File, maxSide = 640, maxBytes = 300_000): Promise<string> {
+export async function fileToDataUrl(file: Blob, maxSide = 640, maxBytes = 300_000): Promise<string> {
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -86,51 +86,103 @@ export async function fileToDataUrl(file: File, maxSide = 640, maxBytes = 300_00
   }
 }
 
-export interface OpenLibraryHit {
-  key: string
-  title: string
-  author: string
-  pages?: number
-  year?: number
-  publisher?: string
-  cover?: string
+/**
+ * Une una señal de cancelación con un tiempo máximo. No usa AbortSignal.any,
+ * que no existe en Safari anterior a 17.4.
+ */
+export function linkSignals(signal: AbortSignal | undefined, timeoutMs: number) {
+  const ctl = new AbortController()
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    ctl.abort(new DOMException('Tiempo agotado', 'TimeoutError'))
+  }, timeoutMs)
+  const onAbort = () => ctl.abort(signal?.reason)
+  if (signal?.aborted) onAbort()
+  else signal?.addEventListener('abort', onAbort, { once: true })
+  return {
+    signal: ctl.signal,
+    timedOut: () => timedOut,
+    dispose: () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+    },
+  }
 }
 
-/** Búsqueda en Open Library (API pública, sin clave). */
-export async function searchOpenLibrary(query: string): Promise<OpenLibraryHit[]> {
-  const params = new URLSearchParams({
-    q: query,
-    limit: '8',
-    fields: 'key,title,author_name,number_of_pages_median,cover_i,first_publish_year,publisher',
-  })
-  let res: Response
+/** Descarga una imagen (con CORS) y la guarda como data URL reducida, para no depender del servidor. */
+export async function urlToDataUrl(url: string, signal?: AbortSignal): Promise<string> {
+  const linked = linkSignals(signal, 20000)
   try {
-    res = await fetch(`https://openlibrary.org/search.json?${params}`, { signal: AbortSignal.timeout(12000) })
-  } catch (err) {
-    if ((err as Error).name === 'TimeoutError') throw new Error('Open Library no responde ahora mismo')
-    throw new Error('sin conexión con Open Library')
+    const res = await fetch(url, { signal: linked.signal })
+    if (!res.ok) throw new Error(`la portada respondió ${res.status}`)
+    const blob = await res.blob()
+    if (signal?.aborted) throw new DOMException('Cancelado', 'AbortError')
+    return fileToDataUrl(blob)
+  } finally {
+    linked.dispose()
   }
-  if (!res.ok) throw new Error(`Open Library respondió ${res.status}`)
-  const data = (await res.json()) as {
-    docs: {
-      key: string
-      title: string
-      author_name?: string[]
-      number_of_pages_median?: number
-      cover_i?: number
-      first_publish_year?: number
-      publisher?: string[]
-    }[]
+}
+
+/**
+ * Color para el lomo: la media del borde izquierdo de la portada (el que toca el lomo),
+ * oscurecida lo justo para que las letras claras del lomo se lean.
+ */
+export async function spineColorFrom(dataUrl: string): Promise<string> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image()
+    el.onload = () => resolve(el)
+    el.onerror = () => reject(new Error('No se pudo leer la portada'))
+    el.src = dataUrl
+  })
+  const w = 24
+  const h = 36
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  ctx.drawImage(img, 0, 0, w, h)
+  const { data } = ctx.getImageData(0, 0, Math.max(2, Math.round(w * 0.18)), h)
+  let r = 0
+  let g = 0
+  let b = 0
+  const n = data.length / 4
+  for (let i = 0; i < data.length; i += 4) {
+    r += data[i]
+    g += data[i + 1]
+    b += data[i + 2]
   }
-  return data.docs.map((d) => ({
-    key: d.key,
-    title: d.title,
-    author: d.author_name?.join(', ') ?? '',
-    pages: d.number_of_pages_median,
-    year: d.first_publish_year,
-    publisher: d.publisher?.[0],
-    cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : undefined,
-  }))
+  r /= n
+  g /= n
+  b /= n
+  const lum = (c: number) => {
+    const x = c / 255
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+  }
+  // Las letras del lomo son crema: luminancia por debajo de ~0.12 para un contraste cómodo.
+  for (let k = 0; k < 12 && 0.2126 * lum(r) + 0.7152 * lum(g) + 0.0722 * lum(b) > 0.12; k++) {
+    r *= 0.85
+    g *= 0.85
+    b *= 0.85
+  }
+  const hex = (c: number) => Math.round(c).toString(16).padStart(2, '0')
+  return `#${hex(r)}${hex(g)}${hex(b)}`
+}
+
+/** ISBN-10 a ISBN-13 (prefijo 978); devuelve el ISBN-13 válido o null. */
+export function toIsbn13(raw?: string): string | null {
+  const s = (raw ?? '').replace(/[\s-]/g, '').toUpperCase()
+  let body: string
+  if (/^\d{13}$/.test(s)) body = s.slice(0, 12)
+  else if (/^\d{9}[\dX]$/.test(s)) {
+    // Un ISBN-10 con el dígito de control mal no se convierte: daría un código de barras falso.
+    const sum10 = [...s].reduce((acc, c, i) => acc + (c === 'X' ? 10 : Number(c)) * (10 - i), 0)
+    if (sum10 % 11 !== 0) return null
+    body = `978${s.slice(0, 9)}`
+  } else return null
+  const sum = [...body].reduce((acc, d, i) => acc + Number(d) * (i % 2 ? 3 : 1), 0)
+  const full = body + ((10 - (sum % 10)) % 10)
+  return /^\d{13}$/.test(s) && s !== full ? null : full
 }
 
 // ---------- Fechas ----------

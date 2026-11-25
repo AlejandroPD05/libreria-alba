@@ -25,8 +25,10 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
     <div className="notes-page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">{state.notes.length} anotaciones</p>
           <h1>Cuaderno</h1>
+          <p className="page-head__meta">
+            {state.notes.length} {state.notes.length === 1 ? 'anotación' : 'anotaciones'}
+          </p>
         </div>
         {state.books.length > 0 && (
           <div className="page-head__actions">
@@ -59,7 +61,7 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
         )}
       </header>
 
-      <div className="toolbar parchment">
+      <div className="toolbar">
         <label className="search">
           <Icon name="search" size={18} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar en tus notas" aria-label="Buscar en las notas" />
@@ -67,15 +69,17 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
         <div className="chips toolbar__status">
           {(['todas', 'favoritas', ...NOTE_TYPES] as const).map((t) => (
             <button key={t} type="button" className={`chip${filter === t ? ' is-on' : ''}`} onClick={() => setFilter(t)}>
-              {t === 'todas' ? 'Todas' : t === 'favoritas' ? '♥ Favoritas' : NOTE_LABEL[t]}
+              {t === 'todas' ? 'Todas' : t === 'favoritas' ? 'Favoritas' : NOTE_LABEL[t]}
             </button>
           ))}
         </div>
       </div>
 
       {notes.length === 0 ? (
-        <div className="empty parchment">
-          <p className="empty__orn">❧</p>
+        <div className="empty">
+          <p className="empty__orn" aria-hidden="true">
+            ❧
+          </p>
           <h2>{state.notes.length ? 'Nada por aquí' : 'El cuaderno está en blanco'}</h2>
           <p className="muted">
             {state.notes.length ? 'Ninguna nota coincide con el filtro.' : 'Guarda citas, resúmenes, pensamientos y preguntas desde la ficha de cada libro.'}

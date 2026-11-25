@@ -29,7 +29,8 @@ Inspirada en el funcionamiento de apps de seguimiento de lectura (tipo Bookmory)
 - **Cuaderno**: citas, resúmenes, pensamientos y preguntas de todos los libros, con favoritas y búsqueda.
 - **Cuentas** (opcional): crear cuenta con correo y contraseña o con Google, recuperar contraseña, cerrar sesión y borrar la cuenta. Con sesión iniciada la biblioteca se guarda en la nube y se sincroniza al momento entre dispositivos; sin conexión sigue funcionando y sube los cambios al volver. También se puede usar sin cuenta.
 - **Ajustes**: cuenta, metas y copia de seguridad (descargar/restaurar JSON).
-- Búsqueda opcional en Open Library para rellenar datos y portada. Si no responde en 12 s, se avisa y se rellena a mano.
+- **Añadir un libro escribiendo su título, autor o ISBN** (por ejemplo «Don Quijote»): busca solo en Open Library mientras escribes, prefiere ediciones en español y, al elegir una, rellena título, autor, páginas, editorial, año, ISBN, idioma, sinopsis (de Open Library o, si no está en español, de Wikipedia) y las estanterías cuyo género encaja. La portada se descarga y se guarda con el libro.
+- **Lomo y contraportada:** ninguna API gratuita los ofrece para ediciones modernas (solo DILVE, de pago y para profesionales), así que se componen con los datos reales: el lomo toma el color de la portada y lleva título, autor y editorial; la contraportada lleva la sinopsis, la editorial y el código de barras EAN-13 real del ISBN. Se puede subir una foto de la contraportada en «Editar».
 
 ## Datos
 

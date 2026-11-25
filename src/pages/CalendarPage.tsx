@@ -45,18 +45,17 @@ export function CalendarPage({ onOpenBook }: { onOpenBook: (id: string) => void 
     <div className="calendar-page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Diario de lectura</p>
           <h1>Calendario</h1>
         </div>
       </header>
 
-      <section className="calendar parchment">
+      <section className="calendar">
         <div className="calendar__nav">
           <button type="button" className="icon-btn" onClick={() => move(-1)} aria-label="Mes anterior">
             <Icon name="left" />
           </button>
           <h2>
-            {MONTHS[ym.m]} <span>{ym.y}</span>
+            {MONTHS[ym.m]} {ym.y}
           </h2>
           <button type="button" className="icon-btn" onClick={() => move(1)} aria-label="Mes siguiente">
             <Icon name="right" />
@@ -84,7 +83,7 @@ export function CalendarPage({ onOpenBook }: { onOpenBook: (id: string) => void 
           </div>
           <div>
             <dt>Tiempo</dt>
-            <dd>{monthMinutes ? formatMinutes(monthMinutes) : '—'}</dd>
+            <dd>{monthMinutes ? formatMinutes(monthMinutes) : '0 min'}</dd>
           </div>
           <div>
             <dt>Terminados</dt>
@@ -129,7 +128,7 @@ export function CalendarPage({ onOpenBook }: { onOpenBook: (id: string) => void 
         </div>
       </section>
 
-      <section className="block parchment day-detail">
+      <section className="block day-detail">
         <header className="block__head">
           <h2>{new Date(`${selected}T12:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
         </header>

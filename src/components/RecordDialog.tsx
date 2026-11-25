@@ -38,7 +38,7 @@ export function RecordDialog({
   return (
     <Modal title="Registrar lectura" onClose={onClose}>
       <p className="muted small modal__sub">
-        {book.title} · vas por la página {book.pagesRead} de {book.totalPages}
+        {book.title}. Vas por la página {book.pagesRead} de {book.totalPages}.
       </p>
       <form className="form" onSubmit={submit}>
         <div className="segmented" role="radiogroup" aria-label="Cómo indicar las páginas">

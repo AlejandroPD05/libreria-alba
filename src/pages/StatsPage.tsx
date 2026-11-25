@@ -64,7 +64,6 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
     <div className="stats-page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Anuario</p>
           <h1>Estadísticas</h1>
         </div>
         <div className="year-picker">
@@ -81,27 +80,31 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
       <dl className="tiles">
         <Tile label="Libros terminados" value={data.finished.length} />
         <Tile label="Páginas leídas" value={data.pages.toLocaleString('es-ES')} />
-        <Tile label="Tiempo leyendo" value={data.minutes ? formatMinutes(data.minutes) : '—'} />
+        <Tile label="Tiempo leyendo" value={data.minutes ? formatMinutes(data.minutes) : '0 min'} />
         <Tile label="Días con lectura" value={data.days} />
-        <Tile label="Valoración media" value={data.avg ? `${data.avg.toFixed(1)} ★` : '—'} />
+        <Tile label="Valoración media" value={data.avg ? `${data.avg.toLocaleString('es-ES', { maximumFractionDigits: 1 })} de 5` : 'Sin valorar'} />
       </dl>
 
-      <section className="block parchment">
+      <section className="block chart">
         <header className="block__head">
           <h2>Páginas por mes</h2>
         </header>
+        {data.pages === 0 ? (
+          <p className="muted empty-line">Sin datos todavía.</p>
+        ) : (
         <div className="bars" role="img" aria-label={`Páginas por mes en ${year}`}>
           {data.pagesByMonth.map((p, i) => (
-            <div key={i} className="bars__col" title={`${MONTHS_SHORT[i]}: ${p} páginas${data.minutesByMonth[i] ? ` · ${formatMinutes(data.minutesByMonth[i])}` : ''}`}>
+            <div key={i} className="bars__col" title={`${MONTHS_SHORT[i]}: ${p} páginas${data.minutesByMonth[i] ? `, ${formatMinutes(data.minutesByMonth[i])}` : ''}`}>
               <span className="bars__val">{p || ''}</span>
               <span className="bars__bar" style={{ height: `${(p / maxPages) * 100}%` }} />
               <span className="bars__label">{MONTHS_SHORT[i]}</span>
             </div>
           ))}
         </div>
+        )}
       </section>
 
-      <section className="block parchment">
+      <section className="block chart">
         <header className="block__head">
           <h2>Libros terminados por mes</h2>
         </header>
@@ -143,7 +146,7 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
 
 function Tile({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="tile parchment">
+    <div className="tile">
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
@@ -153,7 +156,7 @@ function Tile({ label, value }: { label: string; value: string | number }) {
 function Ranking({ title, rows }: { title: string; rows: (readonly [string, number])[] }) {
   const max = Math.max(1, ...rows.map((r) => r[1]))
   return (
-    <section className="block parchment ranking">
+    <section className="block ranking">
       <h3>{title}</h3>
       {rows.every((r) => !r[1]) ? (
         <p className="muted small">Sin datos todavía.</p>

@@ -29,13 +29,13 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
         </button>
       </nav>
 
-      <div className="detail__card parchment">
+      <div className="detail__card">
         <Book3D book={book} />
 
         <div className="detail__info">
-          <span className={`status-pill status-pill--${book.status}`}>{STATUS_LABEL[book.status]}</span>
           <h1>{book.title}</h1>
           <p className="detail__author">{book.author || 'Autor desconocido'}</p>
+          <span className={`status-pill status-pill--${book.status}`} role="status">{STATUS_LABEL[book.status]}</span>
           <Stars value={book.rating} onChange={(v) => dispatch({ type: 'updateBook', id: book.id, patch: { rating: v } })} />
 
           <ProgressPanel book={book} />
@@ -80,7 +80,7 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
         </div>
       </div>
 
-      <section className="detail__tabs parchment">
+      <section className="detail__tabs">
         <div className="tabs" role="tablist">
           {(
             [
@@ -224,7 +224,7 @@ function ProgressPanel({ book }: { book: Book }) {
 
       {pph > 0 && left > 0 && (
         <p className="muted small progress__speed">
-          Ritmo: {Math.round(pph)} págs./hora · te quedan unas {formatMinutes((left / pph) * 60)}
+          Ritmo: {Math.round(pph)} páginas por hora. Te quedan unas {formatMinutes((left / pph) * 60)}.
         </p>
       )}
       {recording && <RecordDialog bookId={book.id} onClose={() => setRecording(false)} />}
@@ -240,7 +240,7 @@ function Sessions({ book }: { book: Book }) {
       {book.sessions.map((s) => (
         <li key={s.id}>
           <span>{formatDate(s.date)}</span>
-          <strong>{s.pages ? `+${s.pages} págs.` : '—'}</strong>
+          <strong>{s.pages ? `+${s.pages} págs.` : 'Solo tiempo'}</strong>
           <span className="muted">{s.minutes ? formatMinutes(s.minutes) : ''}</span>
           <button
             type="button"
@@ -328,6 +328,7 @@ function Data({ book }: { book: Book }) {
     ['Editorial', book.publisher],
     ['Año', book.year ? String(book.year) : undefined],
     ['ISBN', book.isbn],
+    ['Idioma', book.language],
     ['Añadido', formatDate(book.createdAt)],
     ['Veces terminado', String(book.finishes.length)],
     ['Tiempo registrado', minutes ? formatMinutes(minutes) : undefined],
