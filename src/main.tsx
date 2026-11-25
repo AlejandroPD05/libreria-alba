@@ -7,6 +7,9 @@ import '@fontsource/archivo-narrow/600.css'
 import './styles.css'
 import { AuthProvider } from './cloud/auth'
 import { Root } from './Root'
+import { initInstall } from './pwa'
+
+initInstall()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

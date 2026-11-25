@@ -6,6 +6,7 @@ import { useAuth } from '../cloud/auth'
 import { cloudEnabled } from '../cloud/config'
 import { UploadLocalButton } from '../cloud/CloudImport'
 import { timerKey } from '../components/Timer'
+import { useInstall } from '../pwa'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -41,6 +42,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <hr className="rule" />
         </>
       )}
+      <InstallSection />
+      <hr className="rule" />
       <h3 className="settings__h">Metas</h3>
       <form className="form" onSubmit={saveGoals}>
         <div className="field-row">
@@ -256,6 +259,58 @@ function AccountSection() {
             </div>
           </form>
         </Modal>
+      )}
+    </section>
+  )
+}
+
+/** Instalar la librería como app: botón donde el navegador lo permite, instrucciones en iPhone. */
+function InstallSection() {
+  const { canPrompt, installed, ios, install } = useInstall()
+  const { status } = useAuth()
+  const [answer, setAnswer] = useState<string | null>(null)
+  return (
+    <section className="install">
+      <h3 className="settings__h">App en el móvil</h3>
+      {installed ? (
+        <p className="muted small">Ya la tienes instalada: se abre desde su icono, a pantalla completa.</p>
+      ) : canPrompt ? (
+        <>
+          <p className="muted small">Instálala para tenerla con su propio icono, a pantalla completa y abrirla aunque no haya conexión.</p>
+          <div className="form-actions form-actions--start">
+            <button
+              type="button"
+              className="btn"
+              onClick={async () => {
+                const ok = await install()
+                setAnswer(ok ? 'Instalada. Ya puedes abrirla desde su icono.' : 'Sin instalar. Puedes hacerlo cuando quieras desde aquí.')
+              }}
+            >
+              Instalar la app
+            </button>
+          </div>
+        </>
+      ) : ios ? (
+        <>
+          <p className="muted small">
+            En iPhone o iPad, ábrela en Safari, toca el botón Compartir y elige «Añadir a pantalla de inicio».
+          </p>
+          {status !== 'signed-in' && (
+            <p className="small">
+              Sin cuenta, la app del iPhone empieza vacía: no ve lo guardado en Safari. Antes de instalarla, crea una cuenta (tus libros se
+              suben solos) o descarga una copia y restáurala dentro de la app.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="muted small">
+          Abre el menú del navegador y elige «Instalar app» o «Añadir a pantalla de inicio». Si no aparece, ábrela en Chrome, Edge o Safari.
+        </p>
+      )}
+      {answer && (
+        <p className="muted small" role="status">
+          {answer}
+        </p>
       )}
     </section>
   )

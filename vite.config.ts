@@ -1,8 +1,48 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // App instalable: manifiesto, iconos y un service worker que guarda la app para abrirla sin conexión.
+    // Los datos no pasan por aquí: Firestore ya guarda su propia copia en el dispositivo.
+    VitePWA({
+      registerType: 'prompt',
+      injectRegister: false,
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'La librería de Alba',
+        short_name: 'Librería',
+        description: 'Tu biblioteca personal: estanterías, registro de lectura, notas y estadísticas.',
+        lang: 'es',
+        dir: 'ltr',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#f5e9d6',
+        theme_color: '#f5e9d6',
+        categories: ['books', 'lifestyle', 'productivity'],
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Solo las letras latinas de las fuentes: el resto no se usa y pesaría en la primera instalación.
+        globIgnores: ['**/*cyrillic*', '**/*vietnamese*', '**/*greek*'],
+        navigateFallback: '/index.html',
+        // Rutas reservadas de Firebase (inicio de sesión): nunca desde la caché.
+        navigateFallbackDenylist: [/^\/__\//],
+        cleanupOutdatedCaches: true,
+        // La primera visita queda bajo el service worker sin tener que recargar.
+        clientsClaim: true,
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
+    }),
+  ],
   build: {
     // El SDK de Firebase va en su propio trozo y solo se descarga al usar cuentas.
     chunkSizeWarningLimit: 700,

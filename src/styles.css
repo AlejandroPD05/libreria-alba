@@ -2401,6 +2401,36 @@ textarea.is-quote {
   margin: 0;
 }
 
+/* ---------------------------------------------------------------- App instalable */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--nav-h) + var(--space-sm));
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  width: max-content;
+  max-width: calc(100% - var(--space-xl));
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-band);
+  color: var(--color-band-ink);
+  box-shadow: var(--shadow-press);
+  transform: translateX(-50%);
+}
+.update-banner :focus-visible {
+  outline-color: var(--color-focus-band);
+}
+.update-banner__later {
+  color: var(--color-band-ink);
+}
+.install {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
 /* ---------------------------------------------------------------- Responsive */
 @media (max-width: 60rem) {
   .topnav {
