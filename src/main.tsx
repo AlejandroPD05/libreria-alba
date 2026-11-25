@@ -5,16 +5,13 @@ import '@fontsource-variable/cormorant-garamond/wght-italic.css'
 import '@fontsource-variable/eb-garamond'
 import '@fontsource-variable/eb-garamond/wght-italic.css'
 import './styles.css'
-import App from './App'
-import { LibraryProvider } from './store'
-import { TimerProvider } from './components/Timer'
+import { AuthProvider } from './cloud/auth'
+import { Root } from './Root'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <LibraryProvider>
-      <TimerProvider>
-        <App />
-      </TimerProvider>
-    </LibraryProvider>
+    <AuthProvider>
+      <Root />
+    </AuthProvider>
   </StrictMode>,
 )

@@ -54,8 +54,11 @@ export const clamp = (v: number, min: number, max: number) => Math.min(max, Math
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
-/** Reduce una imagen a un tamaño razonable para guardarla en el navegador. */
-export async function fileToDataUrl(file: File, maxHeight = 640): Promise<string> {
+/**
+ * Reduce una imagen para guardarla: cabe en un cuadro de 640×640 y pesa como mucho ~300 KB
+ * (en la nube cada portada va en un documento de Firestore, que admite hasta 1 MiB).
+ */
+export async function fileToDataUrl(file: File, maxSide = 640, maxBytes = 300_000): Promise<string> {
   const url = URL.createObjectURL(file)
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -64,12 +67,20 @@ export async function fileToDataUrl(file: File, maxHeight = 640): Promise<string
       el.onerror = () => reject(new Error('No se pudo leer la imagen'))
       el.src = url
     })
-    const scale = Math.min(1, maxHeight / img.height)
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(img.width * scale)
-    canvas.height = Math.round(img.height * scale)
-    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/jpeg', 0.86)
+    let scale = Math.min(1, maxSide / img.width, maxSide / img.height)
+    let quality = 0.86
+    for (let i = 0; i < 8; i++) {
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.width * scale))
+      canvas.height = Math.max(1, Math.round(img.height * scale))
+      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+      const data = canvas.toDataURL('image/jpeg', quality)
+      if (data.length <= maxBytes) return data
+      // Primero baja la calidad; si no basta, la imagen se hace más pequeña.
+      if (quality > 0.6) quality -= 0.1
+      else scale *= 0.8
+    }
+    throw new Error('La imagen es demasiado grande. Prueba con otra o recórtala.')
   } finally {
     URL.revokeObjectURL(url)
   }

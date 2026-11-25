@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5187",
+    "dev:emu": "vite --host 127.0.0.1 --port 5187 --mode emulators",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-libreria",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "deploy": "npm run build && firebase deploy --only hosting,firestore"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
     "@fontsource-variable/eb-garamond": "^5.3.0",
+    "firebase": "^13.4.0",
     "idb-keyval": "^6.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -19,6 +23,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "firebase-tools": "^15.37.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   }

@@ -143,7 +143,14 @@ function ProgressPanel({ book }: { book: Book }) {
   const { timer, start } = useTimer()
   const [pages, setPages] = useState('')
   const [recording, setRecording] = useState(false)
-  const pct = percent(book.pagesRead, book.totalPages)
+  // Mientras se arrastra la barra solo cambia la vista; se guarda al soltar (una escritura, no cien).
+  const [draft, setDraft] = useState<number | null>(null)
+  const shown = draft ?? book.pagesRead
+  const pct = percent(shown, book.totalPages)
+  const commit = () => {
+    if (draft !== null && draft !== book.pagesRead) dispatch({ type: 'setPages', id: book.id, pages: draft })
+    setDraft(null)
+  }
   const left = book.totalPages - book.pagesRead
   const n = Number(pages)
   const canAdd = Number.isInteger(n) && n > 0 && left > 0
@@ -166,7 +173,7 @@ function ProgressPanel({ book }: { book: Book }) {
       <div className="progress__head">
         <strong className="progress__pct">{pct}% leído</strong>
         <span className="muted small">
-          {book.pagesRead} de {book.totalPages} páginas
+          {shown} de {book.totalPages} páginas
         </span>
       </div>
 
@@ -175,11 +182,15 @@ function ProgressPanel({ book }: { book: Book }) {
         className="progress__slider"
         min={0}
         max={book.totalPages}
-        value={book.pagesRead}
+        value={shown}
         style={{ '--pct': `${pct}%` } as React.CSSProperties}
-        onChange={(e) => dispatch({ type: 'setPages', id: book.id, pages: Number(e.target.value) })}
+        onChange={(e) => setDraft(Number(e.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+        onTouchEnd={commit}
         aria-label="Páginas leídas"
-        aria-valuetext={`${book.pagesRead} páginas, ${pct}%`}
+        aria-valuetext={`${shown} páginas, ${pct}%`}
       />
 
       {left > 0 ? (

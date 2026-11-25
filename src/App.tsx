@@ -8,6 +8,22 @@ import { CalendarPage } from './pages/CalendarPage'
 import { StatsPage } from './pages/StatsPage'
 import { NotesPage } from './pages/NotesPage'
 import { SettingsDialog } from './pages/Settings'
+import { CloudImportPrompt } from './cloud/CloudImport'
+
+function useOnline() {
+  const [online, setOnline] = useState(() => navigator.onLine)
+  useEffect(() => {
+    const on = () => setOnline(true)
+    const off = () => setOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
+    }
+  }, [])
+  return online
+}
 
 const NAV: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Inicio', icon: 'home' },
@@ -20,7 +36,8 @@ const NAV: { path: string; label: string; icon: IconName }[] = [
 const readPath = () => decodeURIComponent(location.hash.replace(/^#/, '')) || '/'
 
 export default function App() {
-  const { state, ready, saveError } = useLibrary()
+  const { state, ready, saveError, mode } = useLibrary()
+  const online = useOnline()
   const [path, setPath] = useState(readPath)
   const [settings, setSettings] = useState(false)
   const lastSection = useRef('/')
@@ -86,6 +103,11 @@ export default function App() {
             {saveError}
           </div>
         )}
+        {mode === 'cloud' && !online && (
+          <div className="banner-offline" role="status">
+            Sin conexión. Tus cambios se guardan en este dispositivo y se subirán solos cuando vuelva internet.
+          </div>
+        )}
         {page}
       </div>
 
@@ -99,6 +121,7 @@ export default function App() {
       </nav>
 
       {settings && <SettingsDialog onClose={() => setSettings(false)} />}
+      <CloudImportPrompt />
     </div>
   )
 }

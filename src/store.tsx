@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { get, set } from 'idb-keyval'
 import type { Book, BookDraft, Goals, LibraryState, Note, NoteType, ReadingStatus, Shelf, ShelfKind } from './types'
 import { SPINE_COLORS, uid } from './utils'
 
 const STORAGE_KEY = 'libreria.v2'
 const LEGACY_KEY = 'libreria.v1'
-const EMPTY: LibraryState = { version: 2, shelves: [], books: [], notes: [], goals: {} }
+export const EMPTY: LibraryState = { version: 2, shelves: [], books: [], notes: [], goals: {} }
 
 type Action =
   | { type: 'load'; state: LibraryState }
@@ -203,45 +203,165 @@ export function migrate(raw: unknown): LibraryState | null {
   }
 }
 
+/** Biblioteca guardada en este navegador (modo sin cuenta), migrada al formato actual. */
+export async function readLocalLibrary() {
+  return migrate(await get(STORAGE_KEY)) ?? migrate(await get(LEGACY_KEY))
+}
+
+/** Dónde vive la biblioteca: este navegador (IndexedDB) o la cuenta en la nube (Firestore). */
+interface Backend {
+  subscribe(onState: (s: LibraryState) => void, onError: (e: Error) => void): () => void
+  save(prev: LibraryState, next: LibraryState): Promise<void>
+}
+
+const localBackend = (): Backend => ({
+  subscribe(onState, onError) {
+    let alive = true
+    readLocalLibrary()
+      .then((s) => alive && onState(s ?? EMPTY))
+      .catch((e: Error) => {
+        if (!alive) return
+        onError(e)
+        onState(EMPTY)
+      })
+    return () => {
+      alive = false
+    }
+  },
+  save: (_prev, next) => set(STORAGE_KEY, next),
+})
+
 interface Ctx {
   state: LibraryState
   ready: boolean
   saveError: string | null
-  dispatch: (a: Action) => void
+  /** 'cloud' cuando hay sesión iniciada y los datos se sincronizan con la cuenta. */
+  mode: 'local' | 'cloud'
+  /** No se pudo leer la biblioteca: no se debe tratar como vacía (ni subir, ni restaurar encima). */
+  loadFailed: boolean
+  /** Aplica la acción al momento; la promesa dice si se llegó a guardar (true) o falló (false). */
+  dispatch: (a: Action) => Promise<boolean>
 }
 
 const LibraryContext = createContext<Ctx | null>(null)
 
-export function LibraryProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, EMPTY)
+/**
+ * Proveedor de la biblioteca. Las acciones se aplican al momento en pantalla y se guardan
+ * comparando el estado anterior con el nuevo: en la nube solo se escriben los documentos que cambian.
+ * Monta uno distinto por usuario (key={uid}) para no mezclar datos.
+ */
+export function LibraryProvider({ uid, children }: { uid: string | null; children: ReactNode }) {
+  const [state, setState] = useState<LibraryState>(EMPTY)
+  const stateRef = useRef<LibraryState>(EMPTY)
   const [ready, setReady] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const loaded = useRef(false)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [backend, setBackend] = useState<Backend | null>(null)
 
   useEffect(() => {
-    ;(async () => {
-      const saved = migrate(await get(STORAGE_KEY)) ?? migrate(await get(LEGACY_KEY))
-      if (saved) dispatch({ type: 'load', state: saved })
-    })()
-      .catch(() => setSaveError('No se pudo abrir la base de datos del navegador.'))
-      .finally(() => {
-        loaded.current = true
+    if (!uid) {
+      setBackend(localBackend())
+      return
+    }
+    let cancelled = false
+    import('./cloud/firebase')
+      .then((m) => !cancelled && setBackend(m.cloudLibrary(uid)))
+      .catch(() => {
+        setSaveError('No se pudo cargar la conexión con la nube. Recarga la página.')
+        setLoadFailed(true)
         setReady(true)
       })
-  }, [])
+    return () => {
+      cancelled = true
+    }
+  }, [uid])
 
   useEffect(() => {
-    if (!loaded.current) return
-    set(STORAGE_KEY, state)
-      .then(() => setSaveError(null))
-      .catch(() => setSaveError('No se han podido guardar los cambios en este navegador.'))
-  }, [state])
+    if (!backend) return
+    return backend.subscribe(
+      (s) => {
+        stateRef.current = s
+        setState(s)
+        setReady(true)
+      },
+      (e) => {
+        setSaveError(
+          uid ? `No se pudo leer tu biblioteca de la nube (${errorCode(e)}).` : 'No se pudo abrir la base de datos del navegador.',
+        )
+        setLoadFailed(true)
+        setReady(true)
+      },
+    )
+  }, [backend, uid])
 
-  return <LibraryContext.Provider value={{ state, ready, saveError, dispatch }}>{children}</LibraryContext.Provider>
+  const dispatch = useCallback(
+    (a: Action): Promise<boolean> => {
+      if (!backend) return Promise.resolve(false)
+      const prev = stateRef.current
+      const next = reducer(prev, a)
+      if (next === prev) return Promise.resolve(true)
+      stateRef.current = next
+      setState(next)
+      return backend
+        .save(prev, next)
+        .then(() => {
+          setSaveError(null)
+          return true
+        })
+        .catch((e: Error) => {
+          setSaveError(
+            uid
+              ? `No se han podido guardar los cambios en tu cuenta (${errorCode(e)}).`
+              : 'No se han podido guardar los cambios en este navegador.',
+          )
+          return false
+        })
+    },
+    [backend, uid],
+  )
+
+  return (
+    <LibraryContext.Provider value={{ state, ready, saveError, loadFailed, mode: uid ? 'cloud' : 'local', dispatch }}>
+      {children}
+    </LibraryContext.Provider>
+  )
 }
+
+const errorCode = (e: unknown) => (e as { code?: string })?.code ?? (e as Error)?.message ?? 'error'
 
 export function useLibrary() {
   const ctx = useContext(LibraryContext)
   if (!ctx) throw new Error('useLibrary fuera de LibraryProvider')
   return ctx
 }
+
+/**
+ * Une dos bibliotecas sin perder nada: añade a `base` lo que solo está en `extra`.
+ * Las estanterías con el mismo nombre se funden en una.
+ */
+export function mergeLibraries(base: LibraryState, extra: LibraryState): LibraryState {
+  const byName = new Map(base.shelves.map((s) => [s.name.trim().toLowerCase(), s.id]))
+  const ids = new Set(base.shelves.map((s) => s.id))
+  const remap = new Map<string, string>()
+  const shelves = [...base.shelves]
+  for (const s of extra.shelves) {
+    const existing = byName.get(s.name.trim().toLowerCase())
+    if (existing) remap.set(s.id, existing)
+    else if (!ids.has(s.id)) {
+      shelves.push(s)
+      byName.set(s.name.trim().toLowerCase(), s.id)
+    }
+  }
+  const bookIds = new Set(base.books.map((b) => b.id))
+  const books = [
+    ...base.books,
+    ...extra.books
+      .filter((b) => !bookIds.has(b.id))
+      .map((b) => ({ ...b, shelfIds: [...new Set(b.shelfIds.map((id) => remap.get(id) ?? id))] })),
+  ]
+  const noteIds = new Set(base.notes.map((n) => n.id))
+  const notes = [...base.notes, ...extra.notes.filter((n) => !noteIds.has(n.id))]
+  return { version: 2, shelves, books, notes, goals: { ...extra.goals, ...base.goals } }
+}
+
+export const isEmptyLibrary = (s: LibraryState) => !s.books.length && !s.shelves.length && !s.notes.length

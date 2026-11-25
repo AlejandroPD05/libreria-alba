@@ -8,10 +8,14 @@ import { Icon } from '../components/Icon'
 import { RecordDialog } from '../components/RecordDialog'
 import { useTimer } from '../components/Timer'
 import { SettingsDialog } from './Settings'
+import { useAuth } from '../cloud/auth'
 
 export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; onGo: (path: string) => void }) {
   const { state, dispatch } = useLibrary()
   const { start, timer } = useTimer()
+  const { status, user } = useAuth()
+  // Con cuenta, saluda a quien ha entrado; sin cuenta, a Alba.
+  const name = status === 'signed-in' ? (user?.displayName?.trim().split(/\s+/)[0] ?? '') : 'Alba'
   const [recordFor, setRecordFor] = useState<string | null>(null)
   const [goalsOpen, setGoalsOpen] = useState(false)
   const [seed, setSeed] = useState(() => Math.random())
@@ -41,7 +45,10 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
       <section className="welcome parchment">
         <div>
           <p className="eyebrow">{date}</p>
-          <h1>{greeting()}, Alba</h1>
+          <h1>
+            {greeting()}
+            {name ? `, ${name}` : ''}
+          </h1>
           <p className="muted">
             {reading.length
               ? `Tienes ${reading.length} ${reading.length === 1 ? 'libro abierto' : 'libros abiertos'} sobre la mesa.`

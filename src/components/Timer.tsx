@@ -2,8 +2,11 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { useLibrary } from '../store'
 import { Icon } from './Icon'
 import { RecordDialog } from './RecordDialog'
+import { useAuth } from '../cloud/auth'
 
 const KEY = 'libreria.timer.v1'
+/** Un cronómetro por biblioteca: el de cada cuenta y el del modo sin cuenta no se mezclan. */
+export const timerKey = (uid: string | null) => (uid ? `${KEY}.${uid}` : KEY)
 
 interface TimerState {
   bookId: string
@@ -23,9 +26,9 @@ interface Ctx {
 
 const TimerContext = createContext<Ctx | null>(null)
 
-const read = (): TimerState | null => {
+const read = (key: string): TimerState | null => {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? 'null')
+    return JSON.parse(localStorage.getItem(key) ?? 'null')
   } catch {
     return null
   }
@@ -42,13 +45,16 @@ export const clock = (ms: number) => {
 }
 
 export function TimerProvider({ children }: { children: ReactNode }) {
-  const [timer, setTimer] = useState<TimerState | null>(read)
+  const { mode } = useLibrary()
+  const { user } = useAuth()
+  const key = timerKey(mode === 'cloud' && user ? user.uid : null)
+  const [timer, setTimer] = useState<TimerState | null>(() => read(key))
   const [recording, setRecording] = useState<{ bookId: string; minutes: number } | null>(null)
 
   useEffect(() => {
-    if (timer) localStorage.setItem(KEY, JSON.stringify(timer))
-    else localStorage.removeItem(KEY)
-  }, [timer])
+    if (timer) localStorage.setItem(key, JSON.stringify(timer))
+    else localStorage.removeItem(key)
+  }, [timer, key])
 
   const ctx: Ctx = {
     timer,

@@ -2,12 +2,18 @@
 
 Base de datos personal de libros con estanterías, libro en 3D y progreso de lectura.
 
+**Publicada en <https://libreria-alba.web.app>** (proyecto de Firebase `libreria-alba`, plan Spark gratuito, Firestore en `europe-southwest1` Madrid).
+
 ## Uso
 
 ```bash
 npm install
-npm run dev     # http://127.0.0.1:5187
-npm run build   # comprueba tipos y genera dist/ (sitio estático)
+npm run dev        # http://127.0.0.1:5187 (con .env.local si existe)
+npm run build      # comprueba tipos y genera dist/ (sitio estático)
+
+# Probar las cuentas sin tocar la nube (necesita Java 21+):
+npm run emulators  # Auth + Firestore locales, panel en http://127.0.0.1:4000
+npm run dev:emu    # la app conectada a los emuladores (usa .env.emulators)
 ```
 
 ## Qué hace
@@ -21,9 +27,41 @@ Inspirada en el funcionamiento de apps de seguimiento de lectura (tipo Bookmory)
 - **Calendario**: mes con las portadas de lo leído cada día, cinta en los días en que se terminó un libro y resumen mensual.
 - **Estadísticas**: por año: terminados, páginas, tiempo, días con lectura, valoración media, páginas y libros por mes, por estantería, autores, formato y valoraciones.
 - **Cuaderno**: citas, resúmenes, pensamientos y preguntas de todos los libros, con favoritas y búsqueda.
-- **Ajustes**: metas y copia de seguridad (descargar/restaurar JSON).
+- **Cuentas** (opcional): crear cuenta con correo y contraseña o con Google, recuperar contraseña, cerrar sesión y borrar la cuenta. Con sesión iniciada la biblioteca se guarda en la nube y se sincroniza al momento entre dispositivos; sin conexión sigue funcionando y sube los cambios al volver. También se puede usar sin cuenta.
+- **Ajustes**: cuenta, metas y copia de seguridad (descargar/restaurar JSON).
 - Búsqueda opcional en Open Library para rellenar datos y portada. Si no responde en 12 s, se avisa y se rellena a mano.
 
 ## Datos
 
-Todo se guarda en IndexedDB del navegador (`keyval-store` → `libreria.v2`; los datos de la v1 se migran solos). No hay servidor: cada navegador/dispositivo tiene su propia librería. "Guardar copia" descarga un JSON y "Restaurar" lo carga.
+- **Sin cuenta**: todo se guarda en IndexedDB del navegador (`keyval-store` → `libreria.v2`; los datos de la v1 se migran solos).
+- **Con cuenta**: Cloud Firestore de Firebase, en `users/{uid}` con las subcolecciones `shelves`, `books`, `covers` (portadas en base64, un documento por libro) y `notes`. Solo se escriben los documentos que cambian. Las reglas de `firestore.rules` solo dejan a cada persona leer y escribir lo suyo.
+- Al entrar por primera vez en una cuenta vacía, la app ofrece subir lo que hubiera en el navegador. Desde Ajustes se puede hacer en cualquier momento.
+- "Descargar copia" baja un JSON y "Restaurar copia" lo carga (con cuenta, sustituye lo que hay en la nube).
+
+## Activar las cuentas (Firebase, gratis)
+
+Se usa el plan **Spark** de Firebase: no pide tarjeta y el proyecto no se pausa por inactividad. Límites gratuitos de Firestore: 1 GiB guardado, 50.000 lecturas, 20.000 escrituras y 20.000 borrados al día. Firebase Storage no está disponible en Spark, por eso las portadas se guardan dentro de Firestore.
+
+1. En <https://console.firebase.google.com> crea un proyecto (sin Google Analytics si no lo quieres).
+2. **Authentication → Sign-in method**: activa *Correo electrónico/contraseña* y *Google*. En *Settings → Authorized domains* añade el dominio donde publiques la web (si usas Firebase Hosting ya viene puesto).
+3. **Firestore Database → Crear base de datos**: edición *Standard*, ubicación en Europa (p. ej. `eur3` o `europe-southwest1`, Madrid) y **modo de producción**.
+4. **Configuración del proyecto → Tus apps → Web (`</>`)**: registra la app y copia los valores de `firebaseConfig` a un archivo `.env.local` siguiendo `.env.example`.
+5. Sube las reglas e índices (la primera vez pide iniciar sesión con tu cuenta de Google):
+
+   ```bash
+   npx firebase login
+   npx firebase use --add          # elige el proyecto que has creado
+   npx firebase deploy --only firestore
+   ```
+
+6. `npm run dev` y ya aparece la pantalla de acceso.
+
+### Publicar la web gratis
+
+```bash
+npm run deploy   # compila y sube a Firebase Hosting + reglas de Firestore
+```
+
+Queda en `https://<tu-proyecto>.web.app`. Firebase Hosting en Spark incluye 10 GB de almacenamiento y 360 MB de transferencia al día.
+
+Si alguna vez se supera un límite diario de Firestore, deja de guardar hasta que se renueva la cuota (hacia la medianoche, hora del Pacífico). En el plan Spark nunca se cobra nada.

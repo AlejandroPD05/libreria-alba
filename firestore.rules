@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Cada persona solo puede leer y escribir su propia biblioteca: users/{su uid}/...
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /{col}/{docId} {
+        allow read, write: if isOwner(uid) && col in ['shelves', 'books', 'covers', 'notes'];
+      }
+    }
+  }
+}
