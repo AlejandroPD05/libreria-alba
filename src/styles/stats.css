@@ -1,0 +1,295 @@
+/* ---------------------------------------------------------------- Estadísticas */
+.year-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.year-picker strong {
+  min-width: 4.5rem;
+  text-align: center;
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* El año entra desde el lado hacia el que se cambió, como el mes del calendario. */
+.year-picker__n {
+  display: inline-block;
+}
+.year-picker__n[data-dir='next'] {
+  animation: cal-from-next var(--dur-medium) var(--ease-out) backwards;
+}
+.year-picker__n[data-dir='prev'] {
+  animation: cal-from-prev var(--dur-medium) var(--ease-out) backwards;
+}
+/* Al cambiar de año, lo del año nuevo se funde (y sus barras y pilas vuelven a crecer). */
+.stats-year {
+  animation: cal-fade var(--dur-short) var(--ease-out) backwards;
+}
+.tiles {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.stats-page .block {
+  margin-bottom: var(--space-2xl);
+}
+.chart {
+  padding-top: var(--space-md);
+  border-top: var(--rule-bar) solid var(--color-ink);
+}
+.bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-xs);
+  height: 13.75rem;
+  border-bottom: var(--rule-hair) solid var(--color-ink-2);
+}
+.bars__col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2xs);
+  height: 100%;
+}
+/* Cada barra crece desde la línea de base, una tras otra; la cifra aparece cuando la barra llega. */
+.bars__bar {
+  position: relative;
+  width: 70%;
+  min-height: 2px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(to top, var(--color-ink-2), color-mix(in oklab, var(--color-ink-2) 74%, var(--color-accent)));
+  transform-origin: 50% 100%;
+  animation: stats-grow var(--dur-long) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.bars__bar.is-empty {
+  background: var(--color-rule);
+}
+/* Al pasar por encima, la luz de la lámpara cae sobre la barra. */
+.bars__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to top, transparent, color-mix(in oklab, var(--color-gold-2) 60%, transparent));
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.bars__col:hover .bars__bar::after {
+  opacity: 1;
+}
+.bars__val {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-short) var(--ease-out);
+  animation: cal-fade var(--dur-short) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + 300ms);
+}
+.bars__col:hover .bars__val {
+  color: var(--color-ink);
+}
+.bars__label {
+  font: 600 var(--text-sm) / 1.3 var(--font-outlier);
+  color: var(--color-muted);
+}
+.bars__label::first-letter {
+  text-transform: uppercase;
+}
+.stacks {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-xs);
+}
+.stacks__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+.stacks__pile {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  width: 100%;
+  max-width: 2.75rem;
+}
+/* La pila del mes: cada libro cae sobre el anterior y se queda un poco torcido, como apilado a mano. */
+.stacks__pile button {
+  position: relative;
+  width: 100%;
+  margin-top: -40%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-book);
+  background: none;
+  cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform var(--dur-short) var(--ease-out);
+  animation: stats-drop var(--dur-medium) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.stacks__pile button:last-child {
+  margin-top: 0;
+}
+.stacks__pile .cover {
+  box-shadow: var(--shadow-book);
+}
+.stacks__pile button:hover,
+.stacks__pile button:focus-visible {
+  z-index: var(--z-raised);
+  transform: translateY(-4px);
+}
+.stacks__pile button:active {
+  transform: translateY(-4px) scale(var(--press-scale));
+  transition-duration: var(--dur-micro);
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2xl) var(--gap-columns);
+}
+.stats-grid .block {
+  margin: 0;
+}
+.ranking {
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-ink-2);
+}
+.ranking h3 {
+  margin-bottom: var(--space-md);
+  font-size: var(--text-xl);
+}
+.ranking ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ranking__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ranking__stars {
+  display: inline-flex;
+  gap: var(--space-3xs);
+  vertical-align: middle;
+  color: var(--color-gold);
+}
+/* Como las reglas de Inicio: el relleno es tan ancho como la pista y se desliza hasta su sitio. */
+.ranking__bar {
+  overflow: hidden;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-rule) 85%, transparent);
+}
+.ranking__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-ink-2), color-mix(in oklab, var(--color-ink-2) 78%, var(--color-accent)));
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
+  animation: stats-slide var(--dur-long) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + 120ms);
+}
+.ranking__n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stats-foot {
+  margin-top: var(--space-xl);
+  text-align: center;
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+/* Las fichas .tiles se definen en calendar.css; su versión estrecha va aquí, después de la de 5 columnas. */
+@media (max-width: 60rem) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tile:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .tile:nth-child(n + 3) {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+  .tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .bars {
+    gap: var(--space-3xs);
+    height: 10.5rem;
+  }
+  .bars__val {
+    display: none;
+  }
+  .bars__label {
+    font-size: var(--text-xs);
+  }
+  .stacks {
+    gap: var(--space-3xs);
+  }
+}
+
+@keyframes stats-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes stats-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -2.4)) rotate(calc(var(--tilt, 0deg) * -2));
+  }
+}
+@keyframes stats-slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* ------------------------------------------------ Noche: barras de luz dorada */
+:root[data-theme='dark'] .bars__bar:not(.is-empty) {
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-gold) 62%, var(--color-paper)), var(--color-gold-2));
+}
+:root[data-theme='dark'] .ranking__bar span {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gold) 62%, var(--color-paper)), var(--color-gold-2));
+}
+:root[data-theme='dark'] .ranking__stars {
+  color: var(--color-gold-2);
+}
+
+/* Movimiento reducido (Ajustes o el sistema): data-motion en <html> */
+/* Las barras y las pilas aparecen ya en su sitio, fundiéndose; nada crece ni cae. */
+:root[data-motion='reduced'] .year-picker__n[data-dir],
+:root[data-motion='reduced'] .bars__bar,
+:root[data-motion='reduced'] .ranking__bar span,
+:root[data-motion='reduced'] .stacks__pile button {
+  animation: cal-fade var(--dur-short) var(--ease-out) backwards;
+}
+:root[data-motion='reduced'] .stacks__pile button {
+  transition: none;
+}
+:root[data-motion='reduced'] .stacks__pile button:hover,
+:root[data-motion='reduced'] .stacks__pile button:focus-visible,
+:root[data-motion='reduced'] .stacks__pile button:active {
+  transform: rotate(var(--tilt, 0deg));
+}

@@ -1,0 +1,190 @@
+/* ---------------------------------------------------------------- Cronómetro */
+/* Una píldora de cuero oscuro con la vela encendida: sube con un pequeño rebote al empezar
+   y se recoge hacia su esquina al terminar o descartar. */
+.timer-pill {
+  view-transition-name: timer-pill;
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  max-width: calc(100% - var(--space-xl));
+  padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background:
+    radial-gradient(70% 160% at 8% 0%, color-mix(in oklab, var(--color-gold) 20%, transparent), transparent 72%),
+    var(--color-band);
+  color: var(--color-band-ink);
+  box-shadow: var(--shadow-3);
+  transform-origin: 100% 50%;
+  animation: timer-in var(--dur-base) var(--ease-out) backwards;
+}
+/* El filete dorado de dentro, como en las fichas de Inicio. */
+.timer-pill::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-gold) 32%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.timer-pill.is-leaving {
+  pointer-events: none;
+  animation: timer-out var(--dur-short) var(--ease-in) forwards;
+}
+.timer-pill :focus-visible {
+  outline-color: var(--color-focus-band);
+}
+.timer-pill .icon-btn {
+  position: relative;
+}
+.timer-pill .icon-btn:hover {
+  background: var(--color-band-2);
+  color: var(--color-band-ink);
+}
+.timer-pill__book {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  border-radius: var(--radius-pill);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+}
+.timer-pill__title {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color var(--dur-short) var(--ease-out);
+}
+.timer-pill__book:hover .timer-pill__title {
+  text-decoration-color: color-mix(in oklab, var(--color-gold-2) 70%, transparent);
+}
+/* La vela de la racha, aquí encendida solo mientras corre el tiempo (la llama es la de home.css). */
+.candle--pill {
+  flex: none;
+  margin-left: 0;
+  color: var(--color-band-muted);
+  transition: color var(--dur-short) var(--ease-out);
+}
+.candle--pill.is-lit {
+  color: var(--color-band-ink);
+}
+.candle--pill.is-lit::before,
+.candle--pill.is-lit::after {
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+.timer-pill__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 4rem;
+  padding-inline: var(--space-xs);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
+  transition: color var(--dur-short) var(--ease-out);
+}
+/* En pausa, la hora se apaga un poco: se ve de un vistazo que no corre. */
+.timer-pill:not(.is-running) .timer-pill__clock {
+  color: var(--color-band-muted);
+}
+/* La esfera pequeña: la aguja da un paso por segundo, con el golpe seco de un reloj de pared. */
+.timer-pill__dial {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: var(--rule-hair) solid currentColor;
+  border-radius: var(--radius-pill);
+}
+.timer-pill__dial::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.timer-pill__dial > span {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 0.75px);
+  width: 1.5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-gold-2);
+  transform: rotate(var(--hand, 0deg));
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-short) var(--ease-pop);
+}
+/* Pausar y reanudar: el icono nuevo entra girando un poco. */
+.timer-pill__swap {
+  display: grid;
+  place-items: center;
+  animation: timer-swap var(--dur-short) var(--ease-pop) backwards;
+}
+
+@keyframes timer-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * 2.4)) scale(0.94);
+  }
+}
+@keyframes timer-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--rise-sm)) scale(0.72, 0.86);
+  }
+}
+@keyframes timer-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-40deg);
+  }
+}
+
+/* En pantallas estrechas se posa justo encima de la barra de abajo, sin taparla. */
+@media (max-width: 60rem) {
+  .timer-pill {
+    right: var(--space-sm);
+    bottom: calc(var(--nav-h) + var(--space-sm) + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 40rem) {
+  .timer-pill__title {
+    max-width: 7.5rem;
+  }
+}
+
+/* Movimiento reducido: la píldora aparece y se va fundiéndose; la aguja salta sin rebote. */
+:root[data-motion='reduced'] .timer-pill,
+:root[data-motion='reduced'] .timer-pill__swap {
+  animation: timer-fade var(--dur-short) var(--ease-out) backwards;
+}
+:root[data-motion='reduced'] .timer-pill.is-leaving {
+  animation: timer-fade-out var(--dur-micro) var(--ease-in) forwards;
+}
+:root[data-motion='reduced'] .timer-pill__dial > span {
+  transition: none;
+}
+@keyframes timer-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes timer-fade-out {
+  to {
+    opacity: 0;
+  }
+}

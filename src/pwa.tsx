@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
 // ---------------------------------------------------------------- Instalar la app
@@ -80,6 +80,9 @@ let updateTimer: ReturnType<typeof setInterval> | undefined
  */
 export function UpdatePrompt() {
   const [dismissed, setDismissed] = useState(false)
+  /** «Ahora no»: el aviso se va (más deprisa de lo que llegó) y luego desaparece. */
+  const [leaving, setLeaving] = useState(false)
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [updatedElsewhere, setUpdatedElsewhere] = useState(false)
   const {
     needRefresh: [needRefresh],
@@ -98,6 +101,16 @@ export function UpdatePrompt() {
   useEffect(() => {
     if (needRefresh) setDismissed(false)
   }, [needRefresh])
+  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+
+  const dismiss = () => {
+    setLeaving(true)
+    // Lo que dura la salida en pwa.css (--dur-short).
+    leaveTimer.current = setTimeout(() => {
+      setDismissed(true)
+      setLeaving(false)
+    }, 200)
+  }
 
   if (updatedElsewhere) {
     return (
@@ -111,7 +124,7 @@ export function UpdatePrompt() {
   }
   if (!needRefresh || dismissed) return null
   return (
-    <div className="update-banner" role="status">
+    <div className={`update-banner${leaving ? ' is-leaving' : ''}`} role="status">
       <span>Hay una versión nueva de la librería.</span>
       <button
         type="button"
@@ -125,7 +138,7 @@ export function UpdatePrompt() {
       >
         Actualizar
       </button>
-      <button type="button" className="link-btn update-banner__later" onClick={() => setDismissed(true)}>
+      <button type="button" className="link-btn update-banner__later" onClick={dismiss} disabled={leaving}>
         Ahora no
       </button>
     </div>

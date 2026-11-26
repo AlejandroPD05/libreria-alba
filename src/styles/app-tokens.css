@@ -1,0 +1,123 @@
+/* ---------------------------------------------------------------- Tokens propios de la app */
+:root {
+  --color-band: oklch(27% 0.05 50);
+  --color-band-2: oklch(33% 0.05 48);
+  --color-band-3: oklch(40% 0.055 52);
+  --color-band-ink: oklch(96% 0.02 85);
+  --color-band-muted: oklch(82% 0.04 78);
+  --color-focus-band: oklch(84% 0.11 80);
+  --color-scrim: oklch(27% 0.05 50 / 0.55);
+  --color-accent-2: oklch(47% 0.19 24);
+  --color-danger: var(--color-error);
+  --color-error-paper: oklch(95% 0.03 27);
+  --color-success-paper: oklch(94% 0.03 150);
+  --color-hairline-ink: oklch(27% 0.05 50 / 0.12);
+  --color-glass: oklch(94% 0.03 80 / 0.78);
+  --color-wood: oklch(36% 0.06 52);
+  --color-wood-2: oklch(30% 0.055 50);
+  --color-wood-light: oklch(55% 0.08 62);
+
+  /* Sombras cálidas en capas: luz de arriba, un poco desde la lámpara */
+  --shadow-1: 0 1px 2px oklch(35% 0.06 50 / 0.1), 0 2px 6px oklch(35% 0.06 50 / 0.07);
+  --shadow-2: 0 1px 2px oklch(35% 0.06 50 / 0.08), 0 4px 12px oklch(35% 0.06 50 / 0.08), 0 14px 32px oklch(35% 0.06 50 / 0.1);
+  --shadow-3: 0 2px 4px oklch(35% 0.06 50 / 0.1), 0 12px 28px oklch(35% 0.06 50 / 0.14), 0 32px 72px oklch(35% 0.06 50 / 0.18);
+  --shadow-book: 1px 0 1px oklch(20% 0.04 50 / 0.25), 3px 4px 10px oklch(30% 0.05 50 / 0.22);
+  --shadow-press: var(--shadow-1);
+  --shadow-shelf: inset 0 10px 0 var(--color-band-2);
+
+  /* Luz de lámpara: la cambia la hora del día (data-daypart en <html>) */
+  --lamp-x: 82%;
+  --lamp-y: -8%;
+  --lamp-size: 70% 60%;
+  --lamp-color: oklch(92% 0.09 80 / 0.55);
+  --vignette: oklch(60% 0.06 60 / 0.12);
+  --lamp-manana: oklch(97% 0.05 92 / 0.7);
+  --vignette-manana: oklch(70% 0.04 70 / 0.08);
+  --lamp-atardecer: oklch(84% 0.13 68 / 0.45);
+  --vignette-atardecer: oklch(45% 0.07 50 / 0.16);
+  --lamp-noche: oklch(82% 0.12 70 / 0.4);
+  --vignette-noche: oklch(40% 0.06 50 / 0.2);
+  --grain-opacity: 0.55;
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --texture-book-crease: linear-gradient(90deg, oklch(0% 0 0 / 0.22) 0, oklch(100% 0 0 / 0.16) 2.5%, oklch(0% 0 0 / 0.06) 5%, transparent 9%, transparent 88%, oklch(100% 0 0 / 0.05) 97%, oklch(0% 0 0 / 0.1));
+  --texture-wood: repeating-linear-gradient(90deg, oklch(100% 0 0 / 0.025) 0 2px, transparent 2px 9px, oklch(0% 0 0 / 0.04) 9px 10px, transparent 10px 23px);
+
+  /* Bordes de campos y chips: 3:1 sobre el papel en los dos temas */
+  --color-field-border: color-mix(in oklch, var(--color-ink-2) 65%, transparent);
+  /* El rojo como texto o icono sobre papel (el de los botones es --color-accent) */
+  --color-accent-fg: var(--color-accent);
+
+  --control-h: 40px;
+  --control-h-sm: 32px;
+  --nav-h: 64px;
+  --bottomnav-h: 60px;
+  --timer-h: 48px;
+  --measure: 65ch;
+}
+
+/* La luz sigue al día. Mañana: luz limpia desde la ventana. Tarde: sol dorado. Atardecer: ámbar bajo. */
+:root[data-daypart='manana'] {
+  --lamp-x: 12%;
+  --lamp-y: -10%;
+  --lamp-color: var(--lamp-manana);
+  --vignette: var(--vignette-manana);
+}
+:root[data-daypart='atardecer'] {
+  --lamp-x: 88%;
+  --lamp-y: 4%;
+  --lamp-size: 80% 70%;
+  --lamp-color: var(--lamp-atardecer);
+  --vignette: var(--vignette-atardecer);
+}
+:root[data-daypart='noche'] {
+  --lamp-x: 78%;
+  --lamp-y: 0%;
+  --lamp-size: 60% 55%;
+  --lamp-color: var(--lamp-noche);
+  --vignette: var(--vignette-noche);
+}
+
+:root[data-theme='dark'] {
+  --color-band: oklch(16.5% 0.02 50);
+  --color-band-2: oklch(20% 0.024 50);
+  --color-band-3: oklch(27% 0.03 52);
+  --color-band-ink: oklch(92% 0.03 82);
+  --color-band-muted: oklch(77% 0.04 78);
+  --color-focus-band: oklch(84% 0.11 80);
+  --color-scrim: oklch(9% 0.02 50 / 0.62);
+  --color-accent-2: oklch(48% 0.19 24);
+  --color-danger: oklch(52% 0.19 27);
+  --color-error-paper: oklch(28% 0.06 27);
+  --color-success-paper: oklch(28% 0.05 150);
+  --color-hairline-ink: oklch(92% 0.03 82 / 0.12);
+  --color-accent-fg: oklch(64% 0.17 24);
+  --color-glass: oklch(21% 0.022 55 / 0.74);
+  --color-wood: oklch(30% 0.05 50);
+  --color-wood-2: oklch(24% 0.045 48);
+  --color-wood-light: oklch(46% 0.07 60);
+
+  --shadow-1: 0 1px 2px oklch(5% 0.02 50 / 0.4), 0 2px 6px oklch(5% 0.02 50 / 0.25);
+  --shadow-2: 0 1px 2px oklch(5% 0.02 50 / 0.35), 0 4px 12px oklch(5% 0.02 50 / 0.3), 0 14px 32px oklch(5% 0.02 50 / 0.35);
+  --shadow-3: 0 2px 4px oklch(5% 0.02 50 / 0.4), 0 12px 28px oklch(5% 0.02 50 / 0.45), 0 32px 72px oklch(5% 0.02 50 / 0.5);
+  --shadow-book: 1px 0 1px oklch(5% 0.02 50 / 0.5), 3px 4px 10px oklch(5% 0.02 50 / 0.45);
+
+  --lamp-x: 74%;
+  --lamp-y: -6%;
+  --lamp-size: 75% 65%;
+  --lamp-color: oklch(62% 0.12 68 / 0.2);
+  --vignette: oklch(8% 0.02 50 / 0.55);
+  --grain-opacity: 0.9;
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .85 0 0 0 0 .7 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Los colores de la luz se registran para que cambien con un fundido y no de golpe */
+@property --lamp-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --vignette {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}

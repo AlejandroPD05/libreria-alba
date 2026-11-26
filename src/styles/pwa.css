@@ -1,0 +1,88 @@
+/* ---------------------------------------------------------------- App instalable */
+/* Aviso de versión nueva: baja desde arriba con un muelle suave y se va antes de lo que tardó en llegar. */
+.update-banner {
+  view-transition-name: update-banner;
+  position: fixed;
+  left: 50%;
+  top: calc(var(--nav-h) + var(--space-sm));
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  width: max-content;
+  max-width: calc(100% - var(--space-xl));
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid color-mix(in oklch, var(--color-gold) 40%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-band);
+  color: var(--color-band-ink);
+  box-shadow: var(--shadow-3);
+  translate: -50% 0;
+  animation: banner-in var(--dur-long) var(--ease-out) backwards;
+}
+/* Una lucecita dorada, como la de la lámpara, que se enciende al llegar */
+.update-banner::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-gold);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-gold) 22%, transparent);
+  animation: banner-light var(--dur-focal) var(--ease-pop) 180ms backwards;
+}
+.update-banner.is-leaving {
+  pointer-events: none;
+  animation: banner-out var(--dur-short) var(--ease-in) forwards;
+}
+.update-banner :focus-visible {
+  outline-color: var(--color-focus-band);
+}
+.update-banner__later {
+  color: var(--color-band-ink);
+}
+.install {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-100% - var(--space-lg))) scale(0.96);
+  }
+}
+@keyframes banner-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -2)) scale(0.97);
+  }
+}
+@keyframes banner-light {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes banner-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes banner-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Movimiento reducido: aparece y se va fundiéndose, sin bajar */
+:root[data-motion='reduced'] .update-banner,
+:root[data-motion='reduced'] .update-banner::before {
+  animation-name: banner-fade-in;
+  animation-duration: var(--dur-short);
+}
+:root[data-motion='reduced'] .update-banner.is-leaving {
+  animation-name: banner-fade-out;
+}

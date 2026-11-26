@@ -8,7 +8,9 @@ import './styles.css'
 import { AuthProvider } from './cloud/auth'
 import { Root } from './Root'
 import { initInstall } from './pwa'
+import { initTheme } from './theme'
 
+initTheme()
 initInstall()
 
 createRoot(document.getElementById('root')!).render(

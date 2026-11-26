@@ -3,6 +3,7 @@ import { useLibrary } from '../store'
 import { Icon } from './Icon'
 import { RecordDialog } from './RecordDialog'
 import { useAuth } from '../cloud/auth'
+import { reducedMotion } from '../motion'
 
 const KEY = 'libreria.timer.v1'
 /** Un cronómetro por biblioteca: el de cada cuenta y el del modo sin cuenta no se mezclan. */
@@ -92,6 +93,12 @@ function TimerPill() {
   const { state } = useLibrary()
   const { timer, toggle, finish, discard } = useTimer()
   const [, tick] = useState(0)
+  const book = timer ? state.books.find((b) => b.id === timer.bookId) : undefined
+  const live = timer && book ? { timer, book } : null
+  // Al terminar o descartar, la píldora se queda un momento con lo último que mostraba para recogerse.
+  const [shown, setShown] = useState(live)
+  if (live && (shown?.timer !== live.timer || shown?.book !== live.book)) setShown(live)
+  const leaving = !live && !!shown
 
   useEffect(() => {
     if (!timer?.runningSince) return
@@ -99,19 +106,42 @@ function TimerPill() {
     return () => clearInterval(id)
   }, [timer?.runningSince])
 
-  if (!timer) return null
-  const book = state.books.find((b) => b.id === timer.bookId)
-  if (!book) return null
+  useEffect(() => {
+    if (!leaving) return
+    const id = window.setTimeout(() => setShown(null), reducedMotion() ? 140 : 240)
+    return () => window.clearTimeout(id)
+  }, [leaving])
+
+  const view = live ?? shown
+  if (!view) return null
+  // Al recogerse conserva lo que mostraba (sin cambiar el icono ni apagar la hora a medio camino).
+  const running = !!view.timer.runningSince
+  const ms = elapsedMs(view.timer)
+  // La aguja da un paso por segundo; el ángulo no vuelve a cero para que nunca gire hacia atrás.
+  const hand = `${Math.floor(ms / 1000) * 6}deg`
 
   return (
-    <div className={`timer-pill${timer.runningSince ? ' is-running' : ''}`} role="status">
-      <a href={`#/libro/${book.id}`} className="timer-pill__book">
-        <Icon name="candle" size={18} />
-        <span>{book.title}</span>
+    <div
+      className={`timer-pill${running ? ' is-running' : ''}${leaving ? ' is-leaving' : ''}`}
+      role="status"
+      inert={leaving}
+    >
+      <a href={`#/libro/${view.book.id}`} className="timer-pill__book">
+        <span className={`candle candle--pill${running ? ' is-lit' : ''}`} aria-hidden>
+          <Icon name="candle" size={18} />
+        </span>
+        <span className="timer-pill__title">{view.book.title}</span>
       </a>
-      <span className="timer-pill__clock">{clock(elapsedMs(timer))}</span>
-      <button type="button" className="icon-btn" onClick={toggle} aria-label={timer.runningSince ? 'Pausar' : 'Reanudar'}>
-        <Icon name={timer.runningSince ? 'pause' : 'play'} size={18} />
+      <span className="timer-pill__clock">
+        <span className="timer-pill__dial" aria-hidden>
+          <span style={{ '--hand': hand } as React.CSSProperties} />
+        </span>
+        {clock(ms)}
+      </span>
+      <button type="button" className="icon-btn" onClick={toggle} aria-label={running ? 'Pausar' : 'Reanudar'}>
+        <span key={running ? 'pause' : 'play'} className="timer-pill__swap">
+          <Icon name={running ? 'pause' : 'play'} size={18} />
+        </span>
       </button>
       <button type="button" className="icon-btn" onClick={finish} aria-label="Terminar y registrar" title="Terminar y registrar">
         <Icon name="stop" size={18} />

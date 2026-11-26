@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLibrary } from '../store'
 import type { Book, Shelf } from '../types'
 import { STATUS_LABEL } from '../types'
-import { hash01, percent } from '../utils'
+import { hash01, percent, inkOn } from '../utils'
 import { BookForm } from './BookForm'
 import { ShelfDialog } from './ShelfDialog'
 import { ConfirmModal } from './Modal'
@@ -10,6 +10,11 @@ import { Icon } from './Icon'
 
 export const NO_SHELF = '__sin-estanteria'
 
+/**
+ * Una estantería: un nicho de madera con la luz de la lámpara cayendo por la pared del fondo,
+ * los lomos apoyados en la balda y una placa de latón con el nombre.
+ * `data-settle` marca lo que se recoloca con movimiento al filtrar u ordenar (ver Library).
+ */
 export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf; books?: Book[]; onOpenBook: (id: string) => void }) {
   const { state, dispatch } = useLibrary()
   const virtual = shelf.id === NO_SHELF
@@ -19,11 +24,11 @@ export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf;
   const [deleting, setDeleting] = useState(false)
 
   return (
-    <section className="bookcase" aria-labelledby={`shelf-${shelf.id}`}>
+    <section className="bookcase" aria-labelledby={`shelf-${shelf.id}`} data-settle={`shelf:${shelf.id}`}>
       <header className="bookcase__head">
         <h2 id={`shelf-${shelf.id}`}>{shelf.name}</h2>
         {!virtual && <span className="tag">{shelf.kind === 'genero' ? 'género' : 'etiqueta'}</span>}
-        <span className="muted small">
+        <span className="muted small bookcase__count">
           {books.length} {books.length === 1 ? 'libro' : 'libros'}
         </span>
         {!virtual && <div className="bookcase__tools">
@@ -36,16 +41,27 @@ export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf;
         </div>}
       </header>
 
-      <div className="bookcase__row">
-        {books.map((b) => (
-          <Spine key={b.id} book={b} onClick={() => onOpenBook(b.id)} />
-        ))}
-        <button type="button" className="spine spine--add" onClick={() => setAdding(true)} aria-label={`Añadir libro a ${shelf.name}`}>
-          <span>+</span>
-        </button>
-      </div>
-      <div className="plank">
-        <span className="plank__plate">{shelf.name}</span>
+      <div className="bookcase__case">
+        <div className="bookcase__row">
+          {books.map((b) => (
+            <Spine key={b.id} book={b} settle={`${shelf.id}:${b.id}`} onClick={() => onOpenBook(b.id)} />
+          ))}
+          <button
+            type="button"
+            className="spine spine--add"
+            data-settle={`${shelf.id}:+`}
+            onClick={() => setAdding(true)}
+            aria-label={`Añadir libro a ${shelf.name}`}
+          >
+            <span className="spine__plus">
+              <Icon name="plus" size={22} />
+            </span>
+          </button>
+          {books.length === 0 && <p className="bookcase__hint">Todavía no hay libros en esta estantería.</p>}
+        </div>
+        <div className="plank">
+          <span className="plank__plate">{shelf.name}</span>
+        </div>
       </div>
 
       {adding && <BookForm shelfId={virtual ? undefined : shelf.id} onClose={() => setAdding(false)} onCreated={onOpenBook} />}
@@ -63,7 +79,7 @@ export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf;
   )
 }
 
-function Spine({ book, onClick }: { book: Book; onClick: () => void }) {
+function Spine({ book, settle, onClick }: { book: Book; settle: string; onClick: () => void }) {
   const r = hash01(book.id)
   const width = Math.round(Math.min(64, Math.max(34, 24 + book.totalPages / 16)))
   const height = Math.round(182 + r * 52)
@@ -73,23 +89,31 @@ function Spine({ book, onClick }: { book: Book; onClick: () => void }) {
   return (
     <button
       type="button"
-      className={`spine spine--${book.status}`}
-      style={{ '--w': `${width}px`, '--h': `${height}px`, '--c': book.color, '--tilt': `${tilt}deg` } as React.CSSProperties}
+      className={`spine spine--${book.status}${tilt ? ' spine--leaning' : ''}`}
+      data-vt-book={book.id}
+      data-settle={settle}
+      style={{ '--w': `${width}px`, '--h': `${height}px`, '--c': book.color, '--ink': inkOn(book.color), '--tilt': `${tilt}deg` } as React.CSSProperties}
       onClick={onClick}
       title={`${book.title}${book.author ? `, de ${book.author}` : ''}. ${STATUS_LABEL[book.status]}, ${pct}%`}
       aria-label={`${book.title}, ${STATUS_LABEL[book.status]}, ${pct}% leído`}
     >
-      <span className="spine__band" aria-hidden />
+      <span className="spine__shadow" aria-hidden />
+      <span className="spine__band spine__band--head" aria-hidden />
       <span className="spine__title" style={{ fontSize: book.title.length <= 12 ? '1rem' : book.title.length <= 20 ? '0.86rem' : '0.76rem' }}>
         {book.title}
       </span>
       {book.author && book.title.length <= 16 && <span className="spine__author">{book.author.split(',')[0]}</span>}
       {(book.status === 'leyendo' || book.status === 'pausado') && (
         <span className="spine__progress" aria-hidden>
-          <span style={{ height: `${pct}%` }} />
+          <span style={{ transform: `scaleY(${pct / 100})` }} />
         </span>
       )}
-      {book.status === 'terminado' && <span className="spine__done" aria-hidden>✓</span>}
+      {book.status === 'terminado' && (
+        <span className="spine__done" aria-hidden>
+          <Icon name="check" size={13} />
+        </span>
+      )}
+      <span className="spine__band spine__band--tail" aria-hidden />
     </button>
   )
 }

@@ -1,0 +1,651 @@
+/* ---------------------------------------------------------------- Inicio */
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+}
+.desk-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-xl) var(--gap-columns);
+  align-items: end;
+  padding-bottom: var(--space-lg);
+  border-bottom: var(--rule-bar) solid var(--color-ink);
+}
+.desk-head__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.desk-head h1 {
+  font-size: var(--text-3xl);
+}
+.desk-head__date {
+  font: 600 var(--text-sm) / 1.3 var(--font-outlier);
+  color: var(--color-muted);
+}
+.desk-head__date::first-letter {
+  text-transform: uppercase;
+}
+.desk-head .lead {
+  color: var(--color-ink-2);
+}
+
+/* ------------------------------------------------ El libro de cuentas: racha, hoy y reto */
+.ledger {
+  margin: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.ledger__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.ledger dt {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.ledger dd {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+}
+.ledger__figure {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-ink);
+}
+.ledger__figure--idle {
+  color: var(--color-muted);
+}
+.ledger__of {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  color: var(--color-muted);
+}
+.ledger__unit {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.goal {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-xs);
+  width: calc(100% + var(--space-xs) * 2);
+  margin-inline: calc(var(--space-xs) * -1);
+  padding: var(--space-2xs) var(--space-xs) var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.goal:hover {
+  background: color-mix(in oklab, var(--color-paper-3) 70%, transparent);
+}
+.goal:active {
+  background: var(--color-paper-3);
+}
+.goal .pbar {
+  flex-basis: 100%;
+  margin-top: var(--space-2xs);
+}
+
+/* La vela de la racha: prendida mientras dura la racha. La llama respira muy despacio. */
+.candle {
+  position: relative;
+  align-self: center;
+  margin-left: auto;
+  color: var(--color-muted);
+}
+.candle.is-lit {
+  color: var(--color-ink-2);
+}
+.candle::before,
+.candle::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+/* El halo de luz alrededor de la llama */
+.candle::before {
+  top: -9px;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-gold) 60%, transparent), transparent);
+}
+/* La llama, encima del pabilo del icono */
+.candle::after {
+  top: 0;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 8px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse 70% 60% at 50% 72%, var(--color-gold-2), var(--color-gold) 60%, var(--color-accent));
+  transform-origin: 50% 100%;
+}
+.candle.is-lit::before,
+.candle.is-lit::after {
+  opacity: 1;
+}
+.candle.is-lit::before {
+  animation: home-halo 4.2s var(--ease-in-out) infinite;
+}
+.candle.is-lit::after {
+  animation: home-flame 2.8s var(--ease-in-out) infinite;
+}
+@keyframes home-halo {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(0.86);
+  }
+}
+@keyframes home-flame {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(0.94, 1.06) rotate(-3deg);
+  }
+  65% {
+    transform: scale(1.04, 0.93) rotate(2deg);
+  }
+}
+
+/* Regla de progreso: el relleno es tan ancho como la pista y se desliza; así crece sin animar el ancho. */
+.pbar.meter {
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-rule) 85%, transparent);
+}
+.pbar.meter > span {
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-ink-2), color-mix(in oklab, var(--color-ink-2) 78%, var(--color-accent)));
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.pbar.meter.is-full > span {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gold) 70%, var(--color-ink-2)), var(--color-gold));
+}
+
+/* El momento de Inicio: la primera vez en la sesión, la vela prende y las reglas se llenan una tras otra. */
+.ledger.is-lighting .pbar.meter > span {
+  animation: home-fill var(--dur-focal) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 120ms);
+}
+.ledger.is-lighting .candle.is-lit::before {
+  animation:
+    home-glow var(--dur-focal) var(--ease-out) 120ms backwards,
+    home-halo 4.2s var(--ease-in-out) 840ms infinite;
+}
+.ledger.is-lighting .candle.is-lit::after {
+  animation:
+    home-kindle var(--dur-long) var(--ease-pop) backwards,
+    home-flame 2.8s var(--ease-in-out) var(--dur-long) infinite;
+}
+@keyframes home-fill {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes home-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes home-kindle {
+  from {
+    opacity: 0;
+    transform: scale(0.3, 0.15);
+  }
+}
+
+/* ------------------------------------------------ Sobre la mesa */
+.block__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.block__head h2 {
+  font-size: var(--text-2xl);
+}
+
+.reading-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-xl) var(--gap-columns);
+}
+/* Una ficha de papel bajo la lámpara: luz cálida desde arriba a la derecha y un filete dorado. */
+.reading-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(120% 90% at 92% -12%, color-mix(in oklab, var(--color-gold-2) 24%, transparent), transparent 62%),
+    var(--color-paper-2);
+  box-shadow: var(--shadow-2);
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+.reading-card::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: var(--rule-hair) solid color-mix(in oklab, var(--color-gold) 55%, transparent);
+  border-radius: calc(var(--radius-card) - 4px);
+  pointer-events: none;
+}
+/* Sombra más honda al levantarla: se funde con opacidad en vez de animar la sombra. */
+.reading-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--shadow-3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-medium) var(--ease-out);
+}
+.reading-card:hover,
+.reading-card:has(:focus-visible) {
+  transform: translateY(-3px);
+}
+.reading-card:hover::after,
+.reading-card:has(:focus-visible)::after {
+  opacity: 1;
+}
+/* Un libro que se empieza ahora se posa sobre la mesa. */
+.reading-card.is-new {
+  animation: home-settle var(--dur-long) var(--ease-out) backwards;
+}
+@keyframes home-settle {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -1.6)) rotate(-1.2deg) scale(0.97);
+  }
+}
+
+/* Las portadas que abren el libro: al pasar por encima se inclinan un poco, como al sacarlo. */
+.reading-card__cover,
+.draw__cover,
+.cover-row button {
+  flex: none;
+  width: 6rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.reading-card__cover .cover,
+.draw__cover .cover,
+.cover-row .cover {
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+.reading-card__cover:hover .cover,
+.reading-card__cover:focus-visible .cover,
+.draw__cover:hover .cover,
+.draw__cover:focus-visible .cover {
+  transform: translateY(-3px) rotate(-1.5deg);
+}
+.reading-card__cover:active .cover,
+.draw__cover:active .cover,
+.cover-row button:active .cover {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--dur-micro);
+}
+
+.reading-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.reading-card h3 {
+  font-size: var(--text-xl);
+}
+.reading-card__title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+  transition: text-decoration-color var(--dur-short) var(--ease-out);
+}
+.reading-card__title:hover {
+  text-decoration-color: var(--color-accent);
+}
+.reading-card__pct {
+  margin-top: var(--space-xs);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 1;
+}
+.reading-card .pbar {
+  margin-block: var(--space-2xs);
+}
+.reading-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: auto;
+  padding-top: var(--space-sm);
+}
+
+/* ------------------------------------------------ ¿Qué leo ahora? y la nota al azar */
+.home__duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2xl);
+  padding-top: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.home__duo > .block + .block {
+  padding-left: var(--space-2xl);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+/* El dado da una vuelta y salta un poco al tirarlo. */
+.dice {
+  display: grid;
+  place-items: center;
+}
+.dice.is-rolling {
+  animation: home-roll var(--dur-long) linear;
+}
+@keyframes home-roll {
+  0% {
+    transform: none;
+    animation-timing-function: var(--ease-out);
+  }
+  42% {
+    transform: translateY(-6px) rotate(200deg);
+    animation-timing-function: var(--ease-in);
+  }
+  78% {
+    transform: translateY(0) rotate(340deg);
+    animation-timing-function: var(--ease-out);
+  }
+  89% {
+    transform: translateY(-1.5px) rotate(354deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.draw__pick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+.draw__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+.draw__pick .btn {
+  margin-top: var(--space-sm);
+}
+.draw__title {
+  font-size: var(--text-xl);
+}
+/* Otro libro: el de ahora se vuelve de canto y el nuevo gira hasta quedar de frente. */
+.draw__pick.is-out .cover {
+  animation: home-turn-out 140ms var(--ease-in) forwards;
+}
+.draw__pick.is-out .draw__text {
+  animation: home-text-out 140ms var(--ease-in) forwards;
+}
+.draw__pick.is-in .cover {
+  animation: home-turn-in var(--dur-medium) var(--ease-out) backwards;
+}
+.draw__pick.is-in .draw__text > * {
+  animation: home-text-in var(--dur-medium) var(--ease-out) backwards;
+}
+.draw__pick.is-in .draw__text > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.draw__pick.is-in .draw__text > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.draw__pick.is-in .draw__text > :nth-child(4) {
+  animation-delay: 120ms;
+}
+@keyframes home-turn-out {
+  to {
+    opacity: 0;
+    transform: perspective(600px) rotateY(80deg);
+  }
+}
+@keyframes home-turn-in {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-80deg);
+  }
+}
+@keyframes home-text-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--rise-sm) * -1));
+  }
+}
+@keyframes home-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-sm));
+  }
+}
+
+/* La nota al azar es una ficha de catálogo: renglones, la línea roja y el agujero de la varilla. */
+.index-card {
+  position: relative;
+  margin: 0;
+  padding: var(--space-lg) var(--space-lg) var(--space-xl);
+  border-radius: var(--radius-sm);
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in oklab, var(--color-gold-2) 16%, transparent), transparent 60%),
+    var(--color-paper-2);
+  box-shadow: var(--shadow-1);
+  transform-origin: 50% 100%;
+}
+.index-card::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-sm) 0 auto;
+  height: var(--rule-hair);
+  background: color-mix(in oklab, var(--color-accent) 55%, transparent);
+}
+.index-card::after {
+  content: '';
+  position: absolute;
+  bottom: var(--space-sm);
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-paper);
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--color-ink) 28%, transparent);
+}
+.index-card blockquote {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 var(--space-sm);
+  font-style: italic;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.5em - 1px),
+    color-mix(in oklab, var(--color-rule) 75%, transparent) calc(1.5em - 1px) 1.5em
+  );
+}
+.index-card figcaption {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+/* Otra nota: la ficha cae hacia delante y la siguiente se endereza. */
+.index-card.is-out {
+  animation: home-card-out 140ms var(--ease-in) forwards;
+}
+.index-card.is-in {
+  animation: home-card-in var(--dur-medium) var(--ease-out) backwards;
+}
+@keyframes home-card-out {
+  to {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-32deg) translateY(var(--rise-sm));
+  }
+}
+@keyframes home-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(24deg);
+  }
+}
+
+/* ------------------------------------------------ Terminados hace poco, de pie sobre una balda */
+.cover-row {
+  display: flex;
+  gap: var(--space-md);
+  overflow-x: auto;
+  padding: var(--space-sm) var(--space-sm) calc(var(--space-sm) + var(--space-sm));
+  background:
+    linear-gradient(color-mix(in oklab, var(--color-ink) 16%, transparent), transparent) left bottom / 100% var(--space-sm) no-repeat,
+    var(--texture-wood) left bottom var(--space-sm) / 100% var(--space-sm) no-repeat,
+    linear-gradient(var(--color-wood-light), var(--color-wood) 3px, var(--color-wood-2)) left bottom var(--space-sm) / 100% var(--space-sm) no-repeat;
+  background-attachment: local;
+  border-radius: var(--radius-sm);
+}
+.cover-row .cover {
+  box-shadow: var(--shadow-book);
+}
+.cover-row button:hover .cover,
+.cover-row button:focus-visible .cover {
+  transform: translateY(-6px);
+}
+.cover-row button:active .cover {
+  transform: translateY(-6px) scale(var(--press-scale));
+}
+
+@media (max-width: 60rem) {
+  .desk-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home__duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home__duo > .block + .block {
+    padding-left: 0;
+    padding-top: var(--space-xl);
+    border-left: 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+}
+
+@media (max-width: 40rem) {
+  .reading-card {
+    padding: var(--space-md);
+  }
+  .index-card {
+    padding-inline: var(--space-md);
+  }
+}
+
+/* Si la fila no da para la vela, se queda sin ella. */
+@media (max-width: 22rem) {
+  .candle {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------ Noche: la lámpara ilumina más las fichas */
+:root[data-theme='dark'] .reading-card {
+  background:
+    radial-gradient(120% 90% at 92% -12%, color-mix(in oklab, var(--color-gold) 16%, transparent), transparent 62%),
+    var(--color-paper-2);
+}
+:root[data-theme='dark'] .index-card {
+  background:
+    radial-gradient(110% 80% at 100% 0%, color-mix(in oklab, var(--color-gold) 12%, transparent), transparent 60%),
+    var(--color-paper-2);
+}
+:root[data-theme='dark'] .pbar.meter > span {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gold) 62%, var(--color-paper)), var(--color-gold-2));
+}
+:root[data-theme='dark'] .candle::before {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-gold) 48%, transparent), transparent);
+}
+
+/* ------------------------------------------------ Movimiento reducido (Ajustes o el sistema): data-motion en <html> */
+/* Sin desplazamientos: la vela queda quieta, las reglas cambian al momento y los cambios solo se funden. */
+:root[data-motion='reduced'] .candle.is-lit::before,
+:root[data-motion='reduced'] .candle.is-lit::after {
+  animation: none;
+}
+:root[data-motion='reduced'] .pbar.meter > span,
+:root[data-motion='reduced'] .reading-card,
+:root[data-motion='reduced'] .reading-card__cover .cover,
+:root[data-motion='reduced'] .draw__cover .cover,
+:root[data-motion='reduced'] .cover-row .cover {
+  transition: none;
+}
+:root[data-motion='reduced'] .reading-card:hover,
+:root[data-motion='reduced'] .reading-card:has(:focus-visible),
+:root[data-motion='reduced'] .reading-card__cover .cover,
+:root[data-motion='reduced'] .draw__cover .cover,
+:root[data-motion='reduced'] .cover-row .cover {
+  transform: none;
+}
+:root[data-motion='reduced'] .dice.is-rolling {
+  animation: none;
+}
+:root[data-motion='reduced'] .reading-card.is-new,
+:root[data-motion='reduced'] .draw__pick.is-in .cover,
+:root[data-motion='reduced'] .draw__pick.is-in .draw__text > *,
+:root[data-motion='reduced'] .index-card.is-in {
+  animation: home-fade var(--dur-short) var(--ease-out) backwards;
+}
+@keyframes home-fade {
+  from {
+    opacity: 0;
+  }
+}

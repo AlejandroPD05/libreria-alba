@@ -1,0 +1,89 @@
+/* ---------------------------------------------------------------- Ajustes (Metas y ajustes) */
+/* Secciones con el mismo compás: título, explicación, control y acciones. Separadas por un filete dorado. */
+.settings {
+  display: flex;
+  flex-direction: column;
+}
+.settings__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  animation: settings-in var(--dur-medium) var(--ease-out) both;
+}
+.settings__section + .settings__section {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid color-mix(in oklch, var(--color-gold) 70%, transparent);
+}
+/* Entran una tras otra, apenas, mientras el diálogo termina de subir */
+.settings__section:nth-child(2) {
+  animation-delay: calc(var(--stagger) * 1);
+}
+.settings__section:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+.settings__section:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+.settings__section:nth-child(n + 5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+.settings__section .form-actions {
+  margin-top: 0;
+}
+.settings__section > .muted.small,
+.settings__section > .small {
+  max-width: 52ch;
+}
+.settings__h {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.settings__section .error {
+  animation: settings-in var(--dur-short) var(--ease-out);
+}
+
+/* Apariencia: los iconos del tema acompañan a la palabra */
+.appearance__sub {
+  margin-top: var(--space-xs);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.appearance__choice button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.appearance__choice .icon {
+  transition: transform var(--dur-long) var(--ease-spring);
+}
+.appearance__choice button.is-on .icon {
+  transform: rotate(-20deg) scale(1.1);
+}
+
+/* Cuenta e instalación */
+.account__who {
+  margin: 0;
+}
+.install__answer {
+  animation: settings-in var(--dur-short) var(--ease-out);
+}
+
+@keyframes settings-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-sm));
+  }
+}
+
+/* Movimiento reducido (Ajustes o el sistema): data-motion en <html> */
+:root[data-motion='reduced'] .settings__section,
+:root[data-motion='reduced'] .settings__section .error,
+:root[data-motion='reduced'] .install__answer {
+  animation-name: form-fade;
+  animation-delay: 0s;
+}
+:root[data-motion='reduced'] .appearance__choice button.is-on .icon {
+  transform: none;
+}

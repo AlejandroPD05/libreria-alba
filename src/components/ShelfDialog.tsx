@@ -3,6 +3,8 @@ import { Modal } from './Modal'
 import { useLibrary } from '../store'
 import type { Shelf, ShelfKind } from '../types'
 import { GENRES } from '../utils'
+import { Icon } from './Icon'
+import { useSegmentThumb } from './formularios/useSegmentThumb'
 
 const key = (s: string) => s.trim().toLowerCase()
 /** Si lo escrito coincide con un género de la lista, usa su nombre tal cual aparece en el chip. */
@@ -22,6 +24,7 @@ export function ShelfDialog({ shelf, onClose }: { shelf?: Shelf; onClose: () => 
   const trimmed = name.trim()
   const duplicate = taken.has(key(trimmed))
   const multi = !shelf && kind === 'genero'
+  const kindToggle = useSegmentThumb(kind)
 
   const isSelected = (g: string) => selected.some((s) => key(s) === key(g))
   const toggle = (g: string) =>
@@ -57,8 +60,8 @@ export function ShelfDialog({ shelf, onClose }: { shelf?: Shelf; onClose: () => 
 
   return (
     <Modal title={shelf ? 'Editar estantería' : 'Nueva estantería'} onClose={onClose}>
-      <form onSubmit={submit} className="form">
-        <div className="segmented" role="radiogroup" aria-label="Tipo de estantería">
+      <form onSubmit={submit} className="form shelf-form">
+        <div className="segmented" role="radiogroup" aria-label="Tipo de estantería" ref={kindToggle}>
           {(['genero', 'etiqueta'] as const).map((k) => (
             <button
               key={k}
@@ -78,7 +81,15 @@ export function ShelfDialog({ shelf, onClose }: { shelf?: Shelf; onClose: () => 
             {multi && (
               <p className="muted small shelf-hint">
                 Elige todos los que quieras: se crea una estantería por cada género.
-                {anyTaken && ' Los marcados con ✓ ya están en tu biblioteca.'}
+                {anyTaken && (
+                  <>
+                    {' Los marcados con '}
+                    <span className="shelf-hint__mark" role="img" aria-label="una marca de verificación">
+                      <Icon name="check" size={14} />
+                    </span>
+                    {' ya están en tu biblioteca.'}
+                  </>
+                )}
               </p>
             )}
             <div className="chips">
@@ -92,13 +103,23 @@ export function ShelfDialog({ shelf, onClose }: { shelf?: Shelf; onClose: () => 
                     className={`chip${on ? ' is-on' : ''}${exists ? ' chip--exists' : ''}`}
                     aria-pressed={on}
                     aria-disabled={exists || undefined}
+                    onPointerDown={(e) => {
+                      // La tinta del chip empieza donde se pulsa.
+                      const r = e.currentTarget.getBoundingClientRect()
+                      e.currentTarget.style.setProperty('--ink-x', `${e.clientX - r.left}px`)
+                      e.currentTarget.style.setProperty('--ink-y', `${e.clientY - r.top}px`)
+                    }}
                     onClick={() => {
                       if (exists) return
                       if (multi) toggle(g)
                       else setName(g)
                     }}
                   >
-                    {exists && <span aria-hidden>✓ </span>}
+                    {exists && (
+                      <span className="chip__mark" aria-hidden>
+                        <Icon name="check" size={14} />
+                      </span>
+                    )}
                     {g}
                     {exists && <span className="sr-only"> (ya tienes esta estantería)</span>}
                   </button>

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { reducedMotion } from '../motion'
 import { useLibrary } from '../store'
 import { FORMAT_LABEL, NOTE_LABEL, NOTE_TYPES, STATUSES, STATUS_LABEL, type Book, type NoteType, type ReadingStatus } from '../types'
 import { formatDate, formatMinutes, percent } from '../utils'
@@ -10,8 +11,12 @@ import { Icon } from './Icon'
 import { RecordDialog } from './RecordDialog'
 import { NoteCard, NoteDialog } from './Notes'
 import { useTimer } from './Timer'
+import { useCountUp } from './inicio/useCountUp'
+import { cssMs, cssVar } from './ficha/anim'
+import { useInk } from './ficha/useInk'
 
 type Tab = 'registros' | 'notas' | 'resena' | 'datos'
+const TABS: Tab[] = ['registros', 'notas', 'resena', 'datos']
 
 export function BookDetail({ book, onBack }: { book: Book; onBack: () => void }) {
   const { state, dispatch } = useLibrary()
@@ -20,6 +25,23 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
   const [deleting, setDeleting] = useState(false)
   const [rereading, setRereading] = useState(false)
   const notes = state.notes.filter((n) => n.bookId === book.id)
+  const tabs = useInk(tab)
+  // El panel entra desde el lado de la pestaña nueva: por la derecha si avanzas, por la izquierda si vuelves.
+  const [tabDir, setTabDir] = useState<'next' | 'prev'>('next')
+  const pickTab = (t: Tab) => {
+    setTabDir(TABS.indexOf(t) >= TABS.indexOf(tab) ? 'next' : 'prev')
+    setTab(t)
+  }
+
+  // La etiqueta de estado da un pequeño salto cuando cambia mientras miras la ficha.
+  const pill = useRef<HTMLSpanElement>(null)
+  const pillStatus = useRef(book.status)
+  useLayoutEffect(() => {
+    if (pillStatus.current === book.status) return
+    pillStatus.current = book.status
+    if (reducedMotion()) return
+    pill.current?.animate([{ transform: 'scale(0.82)', opacity: 0.4 }], { duration: cssMs('--dur-medium', 320), easing: cssVar('--ease-pop') || 'ease-out' })
+  }, [book.status])
 
   return (
     <main className="detail">
@@ -35,7 +57,7 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
         <div className="detail__info">
           <h1>{book.title}</h1>
           <p className="detail__author">{book.author || 'Autor desconocido'}</p>
-          <span className={`status-pill status-pill--${book.status}`} role="status">{STATUS_LABEL[book.status]}</span>
+          <span ref={pill} className={`status-pill status-pill--${book.status}`} role="status">{STATUS_LABEL[book.status]}</span>
           <Stars value={book.rating} onChange={(v) => dispatch({ type: 'updateBook', id: book.id, patch: { rating: v } })} />
 
           <ProgressPanel book={book} />
@@ -74,14 +96,14 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
 
           {book.status === 'terminado' && (
             <button type="button" className="btn btn--soft reread-btn" onClick={() => setRereading(true)}>
-              ↻ Empezar relectura
+              <Icon name="reread" size={16} /> Empezar relectura
             </button>
           )}
         </div>
       </div>
 
       <section className="detail__tabs">
-        <div className="tabs" role="tablist">
+        <div className="tabs" role="tablist" ref={tabs}>
           {(
             [
               ['registros', `Registros (${book.sessions.length})`],
@@ -90,16 +112,19 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
               ['datos', 'Datos'],
             ] as [Tab, string][]
           ).map(([t, label]) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => setTab(t)}>
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => pickTab(t)}>
               {label}
             </button>
           ))}
+          <span className="tabs__ink" aria-hidden />
         </div>
-        <div className="tabs__panel" role="tabpanel">
-          {tab === 'registros' && <Sessions book={book} />}
-          {tab === 'notas' && <BookNotes bookId={book.id} />}
-          {tab === 'resena' && <Review key={book.id} book={book} />}
-          {tab === 'datos' && <Data book={book} />}
+        <div className="tabs__panel" role="tabpanel" data-dir={tabDir}>
+          <div key={tab} className="tabs__view">
+            {tab === 'registros' && <Sessions book={book} />}
+            {tab === 'notas' && <BookNotes bookId={book.id} />}
+            {tab === 'resena' && <Review key={book.id} book={book} />}
+            {tab === 'datos' && <Data book={book} />}
+          </div>
         </div>
       </section>
 
@@ -147,6 +172,12 @@ function ProgressPanel({ book }: { book: Book }) {
   const [draft, setDraft] = useState<number | null>(null)
   const shown = draft ?? book.pagesRead
   const pct = percent(shown, book.totalPages)
+  // La cifra cuenta hasta el nuevo porcentaje; mientras arrastras la barra sigue al dedo sin retraso.
+  const counted = Math.round(useCountUp(pct, { duration: draft !== null ? 0 : 460 }))
+  const done = book.status === 'terminado'
+  // El sello solo se estampa si el libro se termina durante esta visita; si ya lo estaba, ya está puesto.
+  const [seen, setSeen] = useState({ status: book.status, press: 0 })
+  if (seen.status !== book.status) setSeen({ status: book.status, press: book.status === 'terminado' ? seen.press + 1 : seen.press })
   const commit = () => {
     if (draft !== null && draft !== book.pagesRead) dispatch({ type: 'setPages', id: book.id, pages: draft })
     setDraft(null)
@@ -169,29 +200,33 @@ function ProgressPanel({ book }: { book: Book }) {
   }
 
   return (
-    <section className="progress" aria-label="Progreso de lectura">
+    <section className={`progress${done ? ' is-done' : ''}${seen.press ? ' is-stamped' : ''}`} aria-label="Progreso de lectura">
       <div className="progress__head">
-        <strong className="progress__pct">{pct}% leído</strong>
+        <strong className="progress__pct">{counted}% leído</strong>
         <span className="muted small">
           {shown} de {book.totalPages} páginas
         </span>
       </div>
 
-      <input
-        type="range"
-        className="progress__slider"
-        min={0}
-        max={book.totalPages}
-        value={shown}
-        style={{ '--pct': `${pct}%` } as React.CSSProperties}
-        onChange={(e) => setDraft(Number(e.target.value))}
-        onPointerUp={commit}
-        onKeyUp={commit}
-        onBlur={commit}
-        onTouchEnd={commit}
-        aria-label="Páginas leídas"
-        aria-valuetext={`${shown} páginas, ${pct}%`}
-      />
+      <div className={`progress__track${draft !== null ? ' is-dragging' : ''}`} style={{ '--p': pct / 100 } as React.CSSProperties}>
+        <span className="progress__rail" aria-hidden>
+          <span className="progress__fill" />
+        </span>
+        <input
+          type="range"
+          className="progress__slider"
+          min={0}
+          max={book.totalPages}
+          value={shown}
+          onChange={(e) => setDraft(Number(e.target.value))}
+          onPointerUp={commit}
+          onKeyUp={commit}
+          onBlur={commit}
+          onTouchEnd={commit}
+          aria-label="Páginas leídas"
+          aria-valuetext={`${shown} páginas, ${pct}%`}
+        />
+      </div>
 
       {left > 0 ? (
         <form className="progress__add" onSubmit={add}>
@@ -219,7 +254,10 @@ function ProgressPanel({ book }: { book: Book }) {
           </span>
         </form>
       ) : (
-        <p className="progress__done">Terminado. ¡Bien leído!</p>
+        <div className="progress__done">
+          <p>Terminado. ¡Bien leído!</p>
+          {done && <DueStamp key={seen.press} date={book.finishedAt} press={seen.press > 0} />}
+        </div>
       )}
 
       {pph > 0 && left > 0 && (
@@ -232,13 +270,61 @@ function ProgressPanel({ book }: { book: Book }) {
   )
 }
 
+/** Sello de biblioteca con la fecha en que se terminó. `press`: se estampa ahora, con su golpe. */
+function DueStamp({ date, press }: { date?: string; press: boolean }) {
+  return (
+    <span className={`stamp${press ? ' is-pressing' : ''}`} role="img" aria-label={date ? `Terminado el ${formatDate(date)}` : 'Terminado'}>
+      <span className="stamp__word">Terminado</span>
+      {date && <span className="stamp__date">{formatDate(date)}</span>}
+    </span>
+  )
+}
+
 function Sessions({ book }: { book: Book }) {
   const { dispatch } = useLibrary()
+  const list = useRef<HTMLUListElement>(null)
+  // Los registros que ya estaban al abrir la pestaña no se animan; los que llegan después, sí.
+  const [known] = useState(() => new Set(book.sessions.map((s) => s.id)))
+  const [leaving, setLeaving] = useState<string[]>([])
+  const tops = useRef(new Map<string, number>())
+
+  // FLIP: cuando entra o sale un registro, los demás se deslizan a su sitio en vez de saltar.
+  useLayoutEffect(() => {
+    const ul = list.current
+    const next = new Map<string, number>()
+    const rows = ul ? ([...ul.children] as HTMLElement[]) : []
+    for (const li of rows) next.set(li.dataset.id ?? '', li.offsetTop)
+    if (!reducedMotion()) {
+      const duration = cssMs('--dur-medium', 320)
+      const easing = cssVar('--ease-out') || 'ease-out'
+      for (const li of rows) {
+        const before = tops.current.get(li.dataset.id ?? '')
+        const now = next.get(li.dataset.id ?? '')
+        if (before !== undefined && now !== undefined && before !== now) {
+          li.animate([{ transform: `translateY(${before - now}px)` }, { transform: 'none' }], { duration, easing })
+        }
+      }
+    }
+    tops.current = next
+  })
+
+  // Primero se desvanece y después se borra de verdad (y la barra devuelve esas páginas). El borrado no
+  // depende de la animación: si cambias de pestaña a medias, se borra igual.
+  const remove = (id: string) => {
+    if (reducedMotion()) return dispatch({ type: 'removeSession', id: book.id, sessionId: id })
+    setLeaving((l) => [...l, id])
+    window.setTimeout(() => dispatch({ type: 'removeSession', id: book.id, sessionId: id }), cssMs('--dur-short', 200))
+  }
+
   if (!book.sessions.length) return <p className="muted empty-line">Aún no hay registros. Suma páginas o usa el cronómetro.</p>
   return (
-    <ul className="sessions">
+    <ul className="sessions" ref={list}>
       {book.sessions.map((s) => (
-        <li key={s.id}>
+        <li
+          key={s.id}
+          data-id={s.id}
+          className={leaving.includes(s.id) ? 'is-leaving' : known.has(s.id) ? undefined : 'is-new'}
+        >
           <span>{formatDate(s.date)}</span>
           <strong>{s.pages ? `+${s.pages} págs.` : 'Solo tiempo'}</strong>
           <span className="muted">{s.minutes ? formatMinutes(s.minutes) : ''}</span>
@@ -247,7 +333,8 @@ function Sessions({ book }: { book: Book }) {
             className="icon-btn"
             aria-label="Borrar este registro"
             title="Borrar (resta esas páginas)"
-            onClick={() => dispatch({ type: 'removeSession', id: book.id, sessionId: s.id })}
+            disabled={leaving.includes(s.id)}
+            onClick={() => remove(s.id)}
           >
             <Icon name="close" size={15} />
           </button>

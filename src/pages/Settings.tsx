@@ -7,6 +7,9 @@ import { cloudEnabled } from '../cloud/config'
 import { UploadLocalButton } from '../cloud/CloudImport'
 import { timerKey } from '../components/Timer'
 import { useInstall } from '../pwa'
+import { systemReducesMotion, useMotionPref, useThemePref, type MotionPref, type ThemePref } from '../theme'
+import { Icon, type IconName } from '../components/Icon'
+import { useSegmentThumb } from '../components/formularios/useSegmentThumb'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -36,76 +39,83 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal title="Metas y ajustes" onClose={onClose}>
-      {cloudEnabled && (
-        <>
-          <AccountSection />
-          <hr className="rule" />
-        </>
-      )}
-      <InstallSection />
-      <hr className="rule" />
-      <h3 className="settings__h">Metas</h3>
-      <form className="form" onSubmit={saveGoals}>
-        <div className="field-row">
-          <label className="field">
-            <span>Páginas al día</span>
-            <input type="number" inputMode="numeric" min={0} value={daily} onChange={(e) => setDaily(e.target.value)} placeholder="30" />
-          </label>
-          <label className="field">
-            <span>Libros este año</span>
-            <input type="number" inputMode="numeric" min={0} value={yearly} onChange={(e) => setYearly(e.target.value)} placeholder="24" />
-          </label>
-        </div>
-        <p className="muted small">Déjalo vacío para no tener meta. Las relecturas completas cuentan para el reto anual.</p>
-        <div className="form-actions">
-          <button type="submit" className="btn">
-            Guardar metas
-          </button>
-        </div>
-      </form>
+      <div className="settings">
+        {cloudEnabled && <AccountSection />}
+        <AppearanceSection />
+        <InstallSection />
+        <section className="settings__section" aria-labelledby="ajustes-metas">
+          <h3 className="settings__h" id="ajustes-metas">
+            Metas
+          </h3>
+          <form className="form" onSubmit={saveGoals}>
+            <div className="field-row">
+              <label className="field">
+                <span>Páginas al día</span>
+                <input type="number" inputMode="numeric" min={0} value={daily} onChange={(e) => setDaily(e.target.value)} placeholder="30" />
+              </label>
+              <label className="field">
+                <span>Libros este año</span>
+                <input type="number" inputMode="numeric" min={0} value={yearly} onChange={(e) => setYearly(e.target.value)} placeholder="24" />
+              </label>
+            </div>
+            <p className="muted small">Déjalo vacío para no tener meta. Las relecturas completas cuentan para el reto anual.</p>
+            <div className="form-actions">
+              <button type="submit" className="btn">
+                Guardar metas
+              </button>
+            </div>
+          </form>
+        </section>
 
-      <hr className="rule" />
-
-      <h3 className="settings__h">Copia de seguridad</h3>
-      <p className="muted small">
-        {mode === 'cloud'
-          ? 'Tu biblioteca se guarda en tu cuenta. Aun así, puedes descargar una copia para tenerla a mano.'
-          : 'Todo se guarda solo en este navegador. Descarga una copia de vez en cuando; con ella puedes pasar la biblioteca a otro dispositivo.'}
-      </p>
-      <div className="form-actions form-actions--start">
-        <button type="button" className="btn btn--ghost" onClick={exportJson}>
-          Descargar copia
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          onClick={() => file.current?.click()}
-          disabled={loadFailed}
-          title={loadFailed ? 'No disponible: la biblioteca no se ha podido cargar' : undefined}
-        >
-          Restaurar copia…
-        </button>
+        <section className="settings__section" aria-labelledby="ajustes-copia">
+          <h3 className="settings__h" id="ajustes-copia">
+            Copia de seguridad
+          </h3>
+          <p className="muted small">
+            {mode === 'cloud'
+              ? 'Tu biblioteca se guarda en tu cuenta. Aun así, puedes descargar una copia para tenerla a mano.'
+              : 'Todo se guarda solo en este navegador. Descarga una copia de vez en cuando; con ella puedes pasar la biblioteca a otro dispositivo.'}
+          </p>
+          <div className="form-actions form-actions--start">
+            <button type="button" className="btn btn--ghost" onClick={exportJson}>
+              Descargar copia
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => file.current?.click()}
+              disabled={loadFailed}
+              title={loadFailed ? 'No disponible: la biblioteca no se ha podido cargar' : undefined}
+            >
+              Restaurar copia…
+            </button>
+          </div>
+          <input
+            ref={file}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={async (e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (!f) return
+              try {
+                const data = migrate(JSON.parse(await f.text()))
+                if (!data) throw new Error()
+                setError(null)
+                setPending(data)
+              } catch {
+                setError('Ese archivo no es una copia válida de la biblioteca.')
+              }
+            }}
+          />
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+        </section>
       </div>
-      <input
-        ref={file}
-        type="file"
-        accept="application/json,.json"
-        hidden
-        onChange={async (e) => {
-          const f = e.target.files?.[0]
-          e.target.value = ''
-          if (!f) return
-          try {
-            const data = migrate(JSON.parse(await f.text()))
-            if (!data) throw new Error()
-            setError(null)
-            setPending(data)
-          } catch {
-            setError('Ese archivo no es una copia válida de la biblioteca.')
-          }
-        }}
-      />
-      {error && <p className="error">{error}</p>}
       {pending && (
         <ConfirmModal
           title="Restaurar copia"
@@ -133,7 +143,7 @@ function AccountSection() {
 
   if (status !== 'signed-in' || !user || !api) {
     return (
-      <section className="account">
+      <section className="account settings__section">
         <h3 className="settings__h">Cuenta</h3>
         <p className="muted small account__who">
           Estás usando la librería sin cuenta: todo se queda en este navegador. Con una cuenta la tendrás en la nube y en todos tus
@@ -179,7 +189,7 @@ function AccountSection() {
   }
 
   return (
-    <section className="account">
+    <section className="account settings__section">
       <h3 className="settings__h">Cuenta</h3>
       <p className="account__who">
         Has entrado como <strong>{user.displayName || user.email}</strong>
@@ -270,7 +280,7 @@ function InstallSection() {
   const { status } = useAuth()
   const [answer, setAnswer] = useState<string | null>(null)
   return (
-    <section className="install">
+    <section className="install settings__section">
       <h3 className="settings__h">App en el móvil</h3>
       {installed ? (
         <p className="muted small">Ya la tienes instalada: se abre desde su icono, a pantalla completa.</p>
@@ -297,8 +307,8 @@ function InstallSection() {
           </p>
           {status !== 'signed-in' && (
             <p className="small">
-              Sin cuenta, la app del iPhone empieza vacía: no ve lo guardado en Safari. Antes de instalarla, crea una cuenta (tus libros se
-              suben solos) o descarga una copia y restáurala dentro de la app.
+              Sin cuenta, la app del iPhone empieza vacía: no ve lo guardado en Safari. Antes de instalarla, crea una cuenta aquí en Safari y acepta «Subir a mi
+              cuenta» cuando te lo ofrezca, o descarga una copia y restáurala dentro de la app.
             </p>
           )}
         </>
@@ -308,10 +318,118 @@ function InstallSection() {
         </p>
       )}
       {answer && (
-        <p className="muted small" role="status">
+        <p className="muted small install__answer" role="status">
           {answer}
         </p>
       )}
+    </section>
+  )
+}
+
+const THEMES: { value: ThemePref; label: string; icon: IconName }[] = [
+  { value: 'light', label: 'Claro', icon: 'sun' },
+  { value: 'dark', label: 'Oscuro', icon: 'moon' },
+  { value: 'auto', label: 'Automático', icon: 'auto' },
+]
+
+/** Teclado de un grupo de opciones: flechas para moverse y elegir, Inicio y Fin para los extremos. */
+function radioKeys<T>(values: T[], current: T, choose: (v: T) => void) {
+  return (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const i = values.indexOf(current)
+    const next =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+        ? (i + 1) % values.length
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+          ? (i - 1 + values.length) % values.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? values.length - 1
+              : -1
+    if (next < 0) return
+    e.preventDefault()
+    choose(values[next])
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus()
+  }
+}
+
+const MOTIONS: { value: MotionPref; label: string }[] = [
+  { value: 'full', label: 'Completas' },
+  { value: 'reduced', label: 'Reducidas' },
+  { value: 'auto', label: 'Automático' },
+]
+
+function AppearanceSection() {
+  const [pref, setPref] = useThemePref()
+  const [motion, setMotion] = useMotionPref()
+  const themeThumb = useSegmentThumb(pref)
+  const motionThumb = useSegmentThumb(motion)
+  return (
+    <section className="appearance settings__section" aria-labelledby="apariencia">
+      <h3 className="settings__h" id="apariencia">
+        Apariencia
+      </h3>
+      <div
+        className="segmented appearance__choice"
+        role="radiogroup"
+        aria-labelledby="apariencia"
+        ref={themeThumb}
+        onKeyDown={radioKeys(
+          THEMES.map((t) => t.value),
+          pref,
+          setPref,
+        )}
+      >
+        {THEMES.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            role="radio"
+            aria-checked={pref === t.value}
+            tabIndex={pref === t.value ? 0 : -1}
+            className={pref === t.value ? 'is-on' : ''}
+            onClick={() => setPref(t.value)}
+          >
+            <Icon name={t.icon} size={17} />
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+      <p className="muted small">Automático: oscuro de las nueve de la noche a las siete de la mañana, o si el dispositivo está en modo oscuro.</p>
+
+      <h4 className="appearance__sub" id="animaciones">
+        Animaciones
+      </h4>
+      <div
+        className="segmented"
+        role="radiogroup"
+        aria-labelledby="animaciones"
+        ref={motionThumb}
+        onKeyDown={radioKeys(
+          MOTIONS.map((m) => m.value),
+          motion,
+          setMotion,
+        )}
+      >
+        {MOTIONS.map((m) => (
+          <button
+            key={m.value}
+            type="button"
+            role="radio"
+            aria-checked={motion === m.value}
+            tabIndex={motion === m.value ? 0 : -1}
+            className={motion === m.value ? 'is-on' : ''}
+            onClick={() => setMotion(m.value)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <p className="muted small">
+        {systemReducesMotion()
+          ? 'Este dispositivo pide reducir el movimiento, así que en Automático la librería apenas se mueve. Elige Completas para ver todas las animaciones.'
+          : 'Automático sigue el ajuste de movimiento del dispositivo.'}
+      </p>
     </section>
   )
 }

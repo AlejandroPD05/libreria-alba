@@ -4,7 +4,10 @@
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --dur-micro: 120ms; --dur-short: 200ms; --dur-base: 260ms; --dur-medium: 280ms; --dur-long: 460ms; --dur-focal: 720ms;
+  --ease-spring: linear(0, 0.085, 0.271, 0.483, 0.676, 0.829, 0.937, 1.005, 1.041, 1.054, 1.052, 1.043, 1.032, 1.021, 1.012, 1.005, 1.001, 0.998, 0.997, 0.997, 0.997, 0.998, 0.999, 0.999, 1);
+  --ease-pop: linear(0, 0.108, 0.336, 0.581, 0.788, 0.936, 1.024, 1.064, 1.073, 1.063, 1.046, 1.028, 1.014, 1.003, 0.998, 0.995, 0.995, 0.996, 0.997, 0.998, 0.999, 1, 1, 1, 1);
+  --rise: 10px; --rise-sm: 4px; --pop-from: 0.92; --press-scale: 0.97; --stagger: 45ms;
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
@@ -15,7 +18,18 @@
   --color-gold: oklch(74% 0.14 75); --color-gold-2: oklch(84% 0.11 80); --color-slot: var(--color-gold);
   --font-display: "Yeseva One", ui-serif, Georgia, serif; --font-body: "Archivo Variable", "Archivo", ui-sans-serif, sans-serif;
   --font-outlier: "Archivo Narrow", ui-sans-serif, sans-serif;
-  --radius-card: 0; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
-  --shadow-card: 10px 10px 0 var(--color-paper-3);
+  --radius-card: 10px; --radius-control: 6px; --radius-sm: 4px; --radius-book: 2px 5px 5px 2px; --radius-pill: 999px; --rule-hair: 1px; --rule-bar: 2px;
+  --shadow-card: var(--shadow-2);
   --tracking-display: -0.005em; --display-weight: 400;
+}
+
+/* Noche: la biblioteca a la luz de una lámpara. Mismos tonos, papel oscuro y cálido. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: oklch(21% 0.022 55); --color-paper-2: oklch(25.5% 0.026 58); --color-paper-3: oklch(30.5% 0.03 60);
+  --color-ink: oklch(92% 0.03 82); --color-ink-2: oklch(85% 0.035 80); --color-muted: oklch(73% 0.045 75);
+  --color-rule: oklch(38% 0.04 62);
+  --color-accent: oklch(54% 0.2 24); --color-accent-ink: oklch(97% 0.02 85); --color-focus: oklch(82% 0.12 78);
+  --color-gold: oklch(78% 0.13 78); --color-gold-2: oklch(86% 0.1 82);
+  --color-error: oklch(72% 0.15 27); --color-success: oklch(74% 0.12 150);
 }

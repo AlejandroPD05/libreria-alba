@@ -1,0 +1,139 @@
+/* ---------------------------------------------------------------- Portadas */
+.cover {
+  --c: var(--color-band-3);
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-book);
+  background: var(--c);
+  outline: var(--rule-hair) solid var(--color-hairline-ink);
+  outline-offset: -1px;
+  box-shadow: var(--shadow-book);
+}
+/* El pliegue del lomo y un brillo suave: la portada parece un libro, no un rectángulo. */
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: var(--texture-book-crease);
+  pointer-events: none;
+}
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover--mini {
+  width: 100%;
+  box-shadow: none;
+}
+.cover--mini .gen-cover {
+  padding: var(--space-3xs);
+}
+.cover--mini .gen-cover__frame {
+  padding: 0;
+}
+.cover--mini .gen-cover__frame > * {
+  display: none;
+}
+
+.gen-cover {
+  width: 100%;
+  height: 100%;
+  padding: 9%;
+  background: var(--c);
+  color: var(--ink, var(--color-band-ink));
+  container-type: inline-size;
+}
+.gen-cover__frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6cqi;
+  height: 100%;
+  padding: 10cqi 8cqi;
+  border: var(--rule-hair) solid var(--color-gold-2);
+  text-align: center;
+}
+.gen-cover__frame strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(0.7rem, 13cqi, 1.8rem);
+  line-height: 1.05;
+}
+.gen-cover__author {
+  font-style: italic;
+  font-size: clamp(0.55rem, 8cqi, 1rem);
+}
+.gen-cover__orn {
+  font-family: var(--font-display);
+  font-size: clamp(0.6rem, 10cqi, 1.4rem);
+}
+.gen-cover__rule {
+  width: 30%;
+  height: 1px;
+  background: var(--color-gold-2);
+}
+.gen-cover--back {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.gen-cover--back p {
+  display: -webkit-box;
+  -webkit-line-clamp: 12;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.gen-cover__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.gen-cover__publisher {
+  font: 600 var(--text-xs) / 1.2 var(--font-outlier);
+}
+.barcode {
+  flex: none;
+  width: 8.5rem;
+  margin: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  text-align: center;
+}
+.barcode figcaption,
+.barcode__digits {
+  display: block;
+  font: 600 var(--text-xs) / 1.2 var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.barcode svg {
+  width: 100%;
+  height: 2rem;
+  margin-block: var(--space-3xs);
+}
+.barcode rect {
+  fill: var(--color-ink);
+}
+
+/* ---------------------------------------------------------------- Pozo elevado (una sola capa) */
+.well {
+  background: var(--color-paper-2);
+  border: var(--rule-bar) solid var(--color-ink);
+  outline: var(--rule-hair) solid var(--color-gold);
+  outline-offset: -7px;
+  box-shadow: var(--shadow-card);
+}

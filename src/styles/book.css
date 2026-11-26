@@ -1,0 +1,683 @@
+/* ---------------------------------------------------------------- Ficha del libro */
+.detail__nav {
+  margin-bottom: var(--space-lg);
+}
+.detail__card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-2xl);
+  align-items: start;
+}
+.detail__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+/* Al abrir la ficha, la columna de datos sube en cascada mientras el libro vuela a su sitio. */
+.detail__info > * {
+  animation: ficha-rise var(--dur-medium) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + var(--dur-micro));
+}
+.detail__info > :nth-child(2) {
+  --i: 1;
+}
+.detail__info > :nth-child(3) {
+  --i: 2;
+}
+.detail__info > :nth-child(4) {
+  --i: 3;
+}
+.detail__info > :nth-child(5) {
+  --i: 4;
+}
+.detail__info > :nth-child(6) {
+  --i: 5;
+}
+.detail__info > :nth-child(n + 7) {
+  --i: 6;
+}
+.detail__info h1 {
+  max-width: 22ch;
+  font-size: var(--text-3xl);
+  text-wrap: balance;
+}
+.detail__author {
+  font-style: italic;
+  font-size: var(--text-lg);
+  color: var(--color-ink-2);
+}
+.detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.meta-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-lg) var(--space-sm) 0;
+}
+.meta-box + .meta-box {
+  padding-left: var(--space-lg);
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+.meta-box strong {
+  font-weight: 500;
+}
+.meta-box select {
+  width: auto;
+}
+.reread-btn {
+  align-self: flex-start;
+}
+.detail__tabs {
+  margin-top: var(--space-2xl);
+  border-top: var(--rule-bar) solid var(--color-ink);
+}
+.detail__actions {
+  display: flex;
+  gap: var(--space-xs);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+/* ---------------------------------------------------------------- Pestañas */
+.tabs {
+  position: relative;
+  display: flex;
+  gap: var(--space-xs);
+  overflow: auto hidden;
+  margin-bottom: var(--space-lg);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  scrollbar-width: none;
+}
+.tabs button {
+  min-height: var(--control-h);
+  margin-bottom: calc(var(--rule-hair) * -1);
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-bottom: var(--rule-bar) solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: none;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.tabs button:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+}
+.tabs button.is-on {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-accent);
+}
+/* Con el subrayado medido (useInk), la tinta es una sola y viaja de pestaña en pestaña. */
+.tabs[data-ink] button.is-on {
+  border-bottom-color: transparent;
+}
+.tabs__ink {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100px;
+  height: var(--rule-bar);
+  background: var(--color-accent);
+  transform: translateX(var(--ink-x, 0)) scaleX(var(--ink-s, 0));
+  transform-origin: left center;
+  pointer-events: none;
+}
+.tabs[data-ink='on'] .tabs__ink {
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+/* El contenido de la pestaña entra desde su lado: por la derecha si avanzas, por la izquierda si vuelves. */
+.tabs__view {
+  animation: ficha-view-in var(--dur-medium) var(--ease-out) backwards;
+}
+.tabs__panel[data-dir='prev'] .tabs__view {
+  --view-x: calc(var(--rise) * -1);
+}
+
+/* ---------------------------------------------------------------- Estado */
+.status-pill {
+  padding: 0 var(--space-sm);
+  border: var(--rule-hair) solid var(--color-ink-2);
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-sm) / 1.6 var(--font-outlier);
+  color: var(--color-ink-2);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+.status-pill--terminado {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper-2);
+}
+
+/* ---------------------------------------------------------------- Progreso */
+.progress {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.progress__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.progress__pct {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* La pista es un carril con el relleno escalado (la tinta fluye con transform) y el control nativo encima. */
+.progress__track {
+  position: relative;
+  display: grid;
+  align-items: center;
+  margin: var(--space-xs) 0;
+}
+.progress__rail {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 0;
+  right: 0;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-rule) 85%, transparent);
+  box-shadow: inset 0 1px 2px var(--color-hairline-ink);
+}
+.progress__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-ink-2), color-mix(in oklab, var(--color-ink-2) 72%, var(--color-accent)));
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+/* Terminado: la tinta se vuelve dorada (un fundido, el degradado no se puede animar). */
+.progress__fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gold) 70%, var(--color-ink-2)), var(--color-gold));
+  opacity: 0;
+  transition: opacity var(--dur-long) var(--ease-out);
+}
+.progress.is-done .progress__fill::after {
+  opacity: 1;
+}
+/* Si se acaba de terminar, el oro llega cuando el sello toca el papel. */
+.progress.is-stamped .progress__fill::after {
+  transition-delay: calc(var(--dur-short) + var(--dur-focal) * 0.48);
+}
+.progress__track.is-dragging .progress__fill {
+  transition: none;
+}
+.progress__slider {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.progress__slider::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  appearance: none;
+  border: var(--rule-bar) solid var(--color-paper-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 var(--rule-hair) var(--color-accent), var(--shadow-1);
+  transition: transform var(--dur-short) var(--ease-spring);
+}
+.progress__slider:active::-webkit-slider-thumb {
+  transform: scale(1.16);
+}
+.progress__slider::-moz-range-track {
+  background: transparent;
+}
+.progress__slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: var(--rule-bar) solid var(--color-paper-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-1);
+}
+.progress__slider:focus-visible {
+  border-radius: var(--radius-pill);
+  outline-offset: 4px;
+}
+.progress__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.progress__add label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.progress__add input {
+  width: 5rem;
+  min-height: var(--control-h-sm);
+}
+.progress__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+.progress__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+}
+.progress__done > p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+.progress__speed {
+  font-size: var(--text-sm);
+}
+
+/* ---------------------------------------------------------------- Sello de «Terminado» */
+/* El momento de la ficha: un sello de biblioteca con la fecha. Doble filete, tinta roja algo gastada
+   (el grano de papel se resta como máscara) y torcido, como estampado a mano. */
+.stamp {
+  --stamp-ink: var(--color-accent);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  margin-inline: auto var(--space-sm);
+  padding: var(--space-2xs) var(--space-md) var(--space-xs);
+  border: 2.5px solid var(--stamp-ink);
+  border-radius: var(--radius-control);
+  outline: var(--rule-hair) solid var(--stamp-ink);
+  outline-offset: -6px;
+  color: var(--stamp-ink);
+  line-height: 1.15;
+  transform: rotate(-7deg);
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(var(--color-ink), var(--color-ink)), var(--texture-grain);
+  mask-composite: exclude;
+  user-select: none;
+}
+.stamp__word {
+  font: 600 var(--text-sm) / 1.2 var(--font-outlier);
+}
+.stamp__date {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+/* Baja desde arriba, grande y desenfocado, golpea un poco más pequeño, rebota y la tinta se asienta. */
+.stamp.is-pressing {
+  animation: stamp-press var(--dur-focal) var(--ease-out) var(--dur-short) backwards;
+}
+/* El papel acusa el golpe: la frase de al lado se hunde un pelo justo en el impacto. */
+.progress.is-stamped .progress__done > p {
+  animation: stamp-thud var(--dur-medium) var(--ease-out) calc(var(--dur-short) + var(--dur-focal) * 0.48);
+}
+
+/* ---------------------------------------------------------------- Registros */
+.sessions {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sessions li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6rem auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.sessions li:hover {
+  background: color-mix(in oklab, var(--color-paper-2) 80%, transparent);
+}
+/* Un registro nuevo baja a su sitio arriba y se ilumina un momento; uno borrado se desliza y se va. */
+.sessions li.is-new {
+  animation:
+    session-in var(--dur-medium) var(--ease-spring) backwards,
+    session-glow calc(var(--dur-focal) * 2) var(--ease-out) backwards;
+}
+.sessions li.is-leaving {
+  animation: session-out var(--dur-short) var(--ease-in) forwards;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .sessions li .icon-btn {
+    opacity: 0.5;
+    transition:
+      opacity var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out),
+      background-color var(--dur-short) var(--ease-out);
+  }
+  .sessions li:hover .icon-btn,
+  .sessions li .icon-btn:focus-visible {
+    opacity: 1;
+  }
+}
+
+.book-notes__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.review__stars {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.review__text {
+  max-width: var(--measure);
+}
+.data-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-md) var(--space-lg);
+  margin: 0;
+}
+.data-list dt {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.data-list dd {
+  margin: 0;
+}
+.data-list__wide {
+  grid-column: 1 / -1;
+}
+.data-list__wide dd {
+  max-width: var(--measure);
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------------- Piezas compartidas (Bits.tsx) */
+/* Barra de progreso: el relleno ocupa toda la pista y se escala desde la izquierda. */
+.pbar > .pbar__fill {
+  width: 100%;
+  transform: scaleX(var(--pct, 0));
+  transform-origin: left center;
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.pbar.is-full > .pbar__fill {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-gold) 70%, var(--color-ink-2)), var(--color-gold));
+}
+
+/* Estrellas: al pasar por encima se ve la nota que quedaría, en un rojo más claro. */
+.stars--edit .stars__one::after {
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.stars.is-preview .stars__one::after {
+  background-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-gold));
+}
+/* Al puntuar, la estrella salta (WAAPI, --ease-pop) y suelta seis motas doradas. */
+.stars__burst {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  pointer-events: none;
+}
+.stars__burst > span {
+  position: absolute;
+  top: calc(50% - 2.5px);
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  opacity: 0;
+  animation: star-fleck calc(var(--dur-long) * 1.3) var(--ease-out);
+}
+.stars__burst > span:nth-child(even) {
+  width: 4px;
+  height: 4px;
+  background: var(--color-accent);
+}
+
+/* Contador: la cifra vieja sale por un lado y la nueva entra por el otro. */
+.stepper__roll {
+  display: inline-grid;
+  overflow: hidden;
+}
+.stepper__num {
+  grid-area: 1 / 1;
+}
+.stepper__roll[data-dir='up'] {
+  --roll: 0.9em;
+}
+.stepper__roll[data-dir='down'] {
+  --roll: -0.9em;
+}
+.stepper__num--in {
+  animation: roll-in var(--dur-short) var(--ease-out) backwards;
+}
+.stepper__num--out {
+  animation: roll-out var(--dur-micro) var(--ease-in) forwards;
+}
+
+/* Notas (Notes.tsx): una nota recién escrita se posa en la lista; el corazón salta al marcarla. */
+.note.is-fresh {
+  animation: note-place var(--dur-medium) var(--ease-out) backwards;
+}
+.note__heart {
+  display: inline-grid;
+}
+
+/* ---------------------------------------------------------------- Animaciones */
+@keyframes ficha-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+@keyframes ficha-view-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--view-x, var(--rise)));
+  }
+}
+@keyframes ficha-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) rotate(-15deg) scale(1.7);
+    filter: blur(3px);
+    /* La curva de --ease-in, escrita aquí porque Chromium no admite var() en la curva de un fotograma. */
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+  }
+  48% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(0.94);
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  66% {
+    transform: rotate(-7.4deg) scale(1.02);
+  }
+  100% {
+      transform: rotate(-7deg) scale(1);
+  }
+}
+@keyframes stamp-thud {
+  30% {
+    transform: translateY(1.5px);
+  }
+}
+@keyframes session-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -1));
+  }
+}
+@keyframes session-glow {
+  from {
+    background-color: color-mix(in oklab, var(--color-gold-2) 45%, transparent);
+  }
+}
+@keyframes session-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--rise));
+  }
+}
+/* Las motas salen rápido y frenan; siguen visibles casi todo el viaje y se apagan al final. */
+@keyframes star-fleck {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--s) * -0.35)) scale(1);
+  }
+  12%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--s) * -1.1)) scale(0.45);
+  }
+}
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--roll, 0.9em));
+  }
+}
+@keyframes roll-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--roll, 0.9em) * -1));
+  }
+}
+@keyframes note-place {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -1)) scale(0.985);
+  }
+}
+
+@media (max-width: 60rem) {
+  .detail__card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .sessions li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .sessions li > .muted {
+    display: none;
+  }
+  .progress__more {
+    margin-left: 0;
+  }
+  .meta-box + .meta-box {
+    padding-left: var(--space-md);
+  }
+}
+
+/* ---------------------------------------------------------------- Tema oscuro */
+/* La tinta del sello se aclara para leerse sobre el papel oscuro, sin multiplicar. */
+:root[data-theme='dark'] .stamp {
+  --stamp-ink: var(--color-accent-fg);
+  mix-blend-mode: normal;
+}
+
+/* ---------------------------------------------------------------- Movimiento reducido */
+/* data-motion en <html> (Ajustes o el sistema): sin desplazamientos; lo que importa llega con un fundido. */
+:root[data-motion='reduced'] .detail__info > *,
+:root[data-motion='reduced'] .tabs__view,
+:root[data-motion='reduced'] .note.is-fresh,
+:root[data-motion='reduced'] .stepper__num--in {
+  animation: ficha-fade var(--dur-short) linear backwards;
+}
+:root[data-motion='reduced'] .stamp.is-pressing {
+  animation: ficha-fade var(--dur-medium) linear var(--dur-short) backwards;
+}
+:root[data-motion='reduced'] .sessions li.is-new {
+  animation: session-glow calc(var(--dur-focal) * 2) var(--ease-out) backwards;
+}
+:root[data-motion='reduced'] .tabs[data-ink='on'] .tabs__ink,
+:root[data-motion='reduced'] .progress__fill,
+:root[data-motion='reduced'] .pbar > .pbar__fill,
+:root[data-motion='reduced'] .progress__slider::-webkit-slider-thumb {
+  transition: none;
+}
+:root[data-motion='reduced'] .progress__slider::-webkit-slider-thumb {
+  transform: none;
+}
+:root[data-motion='reduced'] .progress.is-stamped .progress__done > p {
+  animation: none;
+}
+:root[data-motion='reduced'] .stepper__num--out,
+:root[data-motion='reduced'] .stars__burst {
+  display: none;
+}
+
+/* El anillo de foco de las pestañas se dibuja dentro: la fila hace scroll y lo recortaría. */
+.tabs button:focus-visible {
+  outline-offset: -3px;
+}
+/* En pantallas estrechas caben las cuatro pestañas; si aun así no, el borde derecho se desvanece. */
+@media (max-width: 30rem) {
+  .tabs button {
+    padding: 0 var(--space-xs);
+  }
+  .tabs {
+    -webkit-mask-image: linear-gradient(90deg, var(--color-ink) calc(100% - var(--space-lg)), transparent);
+    mask-image: linear-gradient(90deg, var(--color-ink) calc(100% - var(--space-lg)), transparent);
+  }
+  .detail__meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .meta-box,
+  .meta-box + .meta-box {
+    padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+    border-left: 0;
+  }
+  .meta-box:nth-child(2n) {
+    padding-left: var(--space-sm);
+    border-left: var(--rule-hair) solid var(--color-rule);
+  }
+  .meta-box:nth-child(n + 3) {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+}

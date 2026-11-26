@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from './auth'
+import { useSegmentThumb } from '../components/formularios/useSegmentThumb'
 
 type Mode = 'entrar' | 'crear' | 'recuperar'
 
@@ -13,6 +14,9 @@ export function AuthScreen() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(loadError)
   const [info, setInfo] = useState<string | null>(null)
+  /** Cuenta los fallos: el aviso se monta de nuevo con cada uno y vuelve a sacudirse. */
+  const [failures, setFailures] = useState(0)
+  const tabs = useSegmentThumb(mode)
   const form = useRef<HTMLFormElement>(null)
   const firstRender = useRef(true)
 
@@ -34,6 +38,7 @@ export function AuthScreen() {
       await fn()
     } catch (err) {
       setError(api.authMessage(err))
+      setFailures((n) => n + 1)
     } finally {
       setBusy(false)
     }
@@ -71,7 +76,7 @@ export function AuthScreen() {
         <p className="muted auth__sub">Tu rincón de lectura, guardado en tu cuenta y en todos tus dispositivos.</p>
 
         {mode !== 'recuperar' && (
-          <div className="segmented auth__tabs" role="group" aria-label="Acceso">
+          <div className="segmented auth__tabs" role="group" aria-label="Acceso" ref={tabs}>
             <button type="button" aria-pressed={mode === 'entrar'} className={mode === 'entrar' ? 'is-on' : ''} onClick={() => switchTo('entrar')}>
               Entrar
             </button>
@@ -86,7 +91,7 @@ export function AuthScreen() {
             <p className="muted small">Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.</p>
           )}
           {mode === 'crear' && (
-            <label className="field">
+            <label className="field field--appear">
               <span>Tu nombre</span>
               <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} />
             </label>
@@ -116,7 +121,7 @@ export function AuthScreen() {
           )}
 
           {error && (
-            <p className="error" role="alert">
+            <p className="error auth__error" role="alert" key={failures}>
               {error}
             </p>
           )}

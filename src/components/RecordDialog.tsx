@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Modal } from './Modal'
 import { useLibrary } from '../store'
 import { keyToIso, todayKey } from '../utils'
+import { useSegmentThumb } from './formularios/useSegmentThumb'
 
 /** Registrar una sesión de lectura: páginas (sumadas o hasta una página), minutos y fecha. */
 export function RecordDialog({
@@ -19,6 +20,7 @@ export function RecordDialog({
   const [value, setValue] = useState('')
   const [minutes, setMinutes] = useState(initialMinutes ? String(initialMinutes) : '')
   const [date, setDate] = useState(todayKey())
+  const modeToggle = useSegmentThumb(mode)
 
   if (!book) return null
   const left = book.totalPages - book.pagesRead
@@ -41,7 +43,7 @@ export function RecordDialog({
         {book.title}. Vas por la página {book.pagesRead} de {book.totalPages}.
       </p>
       <form className="form" onSubmit={submit}>
-        <div className="segmented" role="radiogroup" aria-label="Cómo indicar las páginas">
+        <div className="segmented" role="radiogroup" aria-label="Cómo indicar las páginas" ref={modeToggle}>
           <button type="button" role="radio" aria-checked={mode === 'sumar'} className={mode === 'sumar' ? 'is-on' : ''} onClick={() => setMode('sumar')}>
             Páginas leídas
           </button>
@@ -71,8 +73,8 @@ export function RecordDialog({
           <span>Fecha</span>
           <input type="date" value={date} max={todayKey()} onChange={(e) => setDate(e.target.value || todayKey())} />
         </label>
-        {pages > left && <p className="muted small">Solo quedan {left} páginas; se sumarán {left} y el libro quedará terminado.</p>}
-        {mode === 'hasta' && n > 0 && pages <= 0 && <p className="error">Esa página es anterior a la que llevas.</p>}
+        {pages > left && <p className="muted small field--appear">Solo quedan {left} páginas; se sumarán {left} y el libro quedará terminado.</p>}
+        {mode === 'hasta' && n > 0 && pages <= 0 && <p className="error field--appear">Esa página es anterior a la que llevas.</p>}
         <div className="form-actions">
           <button type="button" className="btn btn--ghost" onClick={onClose}>
             Cancelar

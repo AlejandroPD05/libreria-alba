@@ -1,0 +1,85 @@
+/* Hallmark · part of the stamped stylesheet: the stamp and its log are the first lines of src/styles.css, which imports this file */
+/* ---------------------------------------------------------------- Base de la app */
+body {
+  min-height: 100dvh;
+}
+/* La luz de la lámpara y la viñeta (::before) y el grano del papel (::after) van detrás de todo. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(ellipse var(--lamp-size) at var(--lamp-x) var(--lamp-y), var(--lamp-color), transparent 72%),
+    radial-gradient(ellipse 130% 100% at 50% 30%, transparent 58%, var(--vignette));
+  transition: --lamp-color 1.6s var(--ease-in-out), --vignette 1.6s var(--ease-in-out);
+}
+body::after {
+  background-image: var(--texture-grain);
+  opacity: var(--grain-opacity);
+}
+
+.icon {
+  flex: none;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+.small {
+  font-size: var(--text-sm);
+}
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+.empty-line {
+  margin: 0;
+  color: var(--color-muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.figure {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- Vacíos: Biblioteca y Cuaderno */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-xl) 0;
+}
+.empty > p,
+.empty > h2 {
+  max-width: 40rem;
+}
+.empty__orn {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-accent-fg);
+}
+.empty h2 {
+  font-size: var(--text-2xl);
+}
+.empty p {
+  color: var(--color-muted);
+}
+
+/* Volver a una página ya vista en esta visita: sin animaciones de entrada (useCalmReturn en motion.ts). */
+[data-calm] * {
+  animation: none !important;
+}

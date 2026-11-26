@@ -2,14 +2,17 @@
 
 Base de datos personal de libros con estanterías, libro en 3D y progreso de lectura.
 
-**Publicada en <https://libreria-alba.web.app>** (proyecto de Firebase `libreria-alba`, plan Spark gratuito, Firestore en `europe-southwest1` Madrid).
+**Publicada en <https://libreria-alba.web.app>** (proyecto de Firebase `libreria-alba`, plan Spark gratuito, Firestore en `europe-southwest1` Madrid). Se puede instalar como app en el móvil o el ordenador.
+
+Código en un repositorio privado de GitHub: <https://github.com/AlejandroPD05/libreria-alba>. Para retomar el proyecto, lee también [`PROGRESS.md`](PROGRESS.md) (estado y decisiones) y [`AGENTS.md`](AGENTS.md) (normas para trabajar en él).
 
 ## Uso
 
 ```bash
 npm install
 npm run dev        # http://127.0.0.1:5187 (con .env.local si existe)
-npm run build      # comprueba tipos y genera dist/ (sitio estático)
+npm run build      # comprueba tipos y genera dist/ (sitio estático con service worker)
+npm run preview    # sirve dist/ en http://127.0.0.1:4173: aquí se prueba la app instalable y sin conexión
 
 # Probar las cuentas sin tocar la nube (necesita Java 21+):
 npm run emulators  # Auth + Firestore locales, panel en http://127.0.0.1:4000
@@ -18,7 +21,7 @@ npm run dev:emu    # la app conectada a los emuladores (usa .env.emulators)
 
 ## Qué hace
 
-Inspirada en el funcionamiento de apps de seguimiento de lectura (tipo Bookmory), con estética de biblioteca antigua.
+Inspirada en el funcionamiento de apps de seguimiento de lectura (tipo Bookmory), con estética de biblioteca antigua: «Biblioteca al atardecer», con una luz de lámpara que cambia con la hora del día, papel con grano, sombras suaves, estanterías de madera iluminadas y modo noche.
 
 - **Inicio**: saludo, racha de días leyendo, meta diaria de páginas y reto anual de libros, libros "sobre la mesa" con registro rápido y cronómetro, libro al azar de "Por leer", nota al azar y terminados recientes.
 - **Biblioteca**: estanterías (por género o etiqueta libre; un libro puede estar en varias) o vista en cuadrícula, búsqueda, filtros por estado (lista de deseos, por leer, leyendo, en pausa, abandonado, terminado) y orden.
@@ -28,9 +31,19 @@ Inspirada en el funcionamiento de apps de seguimiento de lectura (tipo Bookmory)
 - **Estadísticas**: por año: terminados, páginas, tiempo, días con lectura, valoración media, páginas y libros por mes, por estantería, autores, formato y valoraciones.
 - **Cuaderno**: citas, resúmenes, pensamientos y preguntas de todos los libros, con favoritas y búsqueda.
 - **Cuentas** (opcional): crear cuenta con correo y contraseña o con Google, recuperar contraseña, cerrar sesión y borrar la cuenta. Con sesión iniciada la biblioteca se guarda en la nube y se sincroniza al momento entre dispositivos; sin conexión sigue funcionando y sube los cambios al volver. También se puede usar sin cuenta.
-- **Ajustes**: cuenta, metas y copia de seguridad (descargar/restaurar JSON).
+- **Ajustes**: apariencia (tema Claro, Oscuro o Automático; animaciones Completas, Reducidas o Automático), cuenta, instalar la app, metas y copia de seguridad (descargar/restaurar JSON).
+- **Animaciones**: al abrir un libro, sale de la estantería (o de su portada) y vuela girando hasta el libro 3D de la ficha, y al volver se encoge hasta su sitio; las páginas se deslizan hacia la sección elegida; los lomos se asoman al pasar el ratón; al terminar un libro se estampa un sello de «Terminado»; los contadores de Inicio se llenan la primera vez de cada visita; al autorrellenar una ficha los campos se iluminan uno tras otro. Con «Reducidas» nada se desplaza. Si el dispositivo pide reducir el movimiento, «Automático» lo respeta.
+- **App instalable**: se instala con su propio icono, abre a pantalla completa y funciona sin conexión. Cuando se publica una versión nueva avisa arriba con «Actualizar» o «Ahora no»; solo se recarga la pestaña que lo pide.
 - **Añadir un libro escribiendo su título, autor o ISBN** (por ejemplo «Don Quijote»): busca solo en Open Library mientras escribes, prefiere ediciones en español y, al elegir una, rellena título, autor, páginas, editorial, año, ISBN, idioma, sinopsis (de Open Library o, si no está en español, de Wikipedia) y las estanterías cuyo género encaja. La portada se descarga y se guarda con el libro.
-- **Lomo y contraportada:** ninguna API gratuita los ofrece para ediciones modernas (solo DILVE, de pago y para profesionales), así que se componen con los datos reales: el lomo toma el color de la portada y lleva título, autor y editorial; la contraportada lleva la sinopsis, la editorial y el código de barras EAN-13 real del ISBN. Se puede subir una foto de la contraportada en «Editar».
+- **Lomo y contraportada:** ninguna API gratuita los ofrece para ediciones modernas (solo DILVE, de pago y para profesionales), así que se componen con los datos reales: al elegir el libro en la búsqueda, el lomo toma el color de la portada (si la subes a mano, el color se elige en «Color del lomo»); lleva título, autor y editorial; la contraportada lleva la sinopsis, la editorial y el código de barras EAN-13 real del ISBN. Se puede subir una foto de la contraportada en «Editar».
+
+## Instalar en el móvil o el ordenador
+
+- **Android, Windows o Mac con Chrome o Edge**: en Ajustes aparece «Instalar la app». Si no sale, el menú del navegador tiene «Instalar app» o «Añadir a pantalla de inicio».
+- **iPhone o iPad**: abre la web en Safari, toca Compartir y elige «Añadir a pantalla de inicio».
+- **Sin cuenta, en iPhone** la app instalada no ve lo guardado en Safari y empieza vacía. Antes de instalarla, crea una cuenta en Safari y acepta «Subir a mi cuenta» cuando la app lo ofrezca (o usa «Subir lo guardado en este navegador…» en Ajustes), o descarga una copia y restáurala dentro de la app.
+
+El service worker solo existe en la versión compilada: con `npm run dev` no hay instalación ni modo sin conexión. Para probarlos, `npm run build` y `npm run preview`.
 
 ## Datos
 
@@ -38,6 +51,8 @@ Inspirada en el funcionamiento de apps de seguimiento de lectura (tipo Bookmory)
 - **Con cuenta**: Cloud Firestore de Firebase, en `users/{uid}` con las subcolecciones `shelves`, `books`, `covers` (portadas en base64, un documento por libro) y `notes`. Solo se escriben los documentos que cambian. Las reglas de `firestore.rules` solo dejan a cada persona leer y escribir lo suyo.
 - Al entrar por primera vez en una cuenta vacía, la app ofrece subir lo que hubiera en el navegador. Desde Ajustes se puede hacer en cualquier momento.
 - "Descargar copia" baja un JSON y "Restaurar copia" lo carga (con cuenta, sustituye lo que hay en la nube).
+- El plan gratuito de Firebase no hace copias automáticas: conviene descargar una de vez en cuando.
+- En `localStorage` solo quedan preferencias del navegador: el tema (`libreria.theme`), las animaciones (`libreria.motion`), la vista de la biblioteca (`libreria.view`), el cronómetro en marcha (`libreria.timer.v1` sin cuenta y `libreria.timer.v1.{uid}` en cada cuenta), el modo sin cuenta (`libreria.guest`) y si ya se ofreció subir los datos a una cuenta (`libreria.import.{uid}`).
 
 ## Activar las cuentas (Firebase, gratis)
 
@@ -64,5 +79,7 @@ npm run deploy   # compila y sube a Firebase Hosting + reglas de Firestore
 ```
 
 Queda en `https://<tu-proyecto>.web.app`. Firebase Hosting en Spark incluye 10 GB de almacenamiento y 360 MB de transferencia al día.
+
+Hay que publicar desde un equipo que tenga `.env.local`: sin él la web compilada no lleva la configuración de Firebase y funciona solo en el navegador, sin cuentas. `firebase.json` sirve sin caché `/`, `index.html`, `sw.js`, `workbox-*.js` y el manifiesto, y con caché de un año lo de `/assets/` (lleva hash en el nombre), para que las versiones nuevas lleguen enseguida.
 
 Si alguna vez se supera un límite diario de Firestore, deja de guardar hasta que se renueva la cuota (hacia la medianoche, hora del Pacífico). En el plan Spark nunca se cobra nada.

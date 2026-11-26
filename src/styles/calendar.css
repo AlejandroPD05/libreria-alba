@@ -1,0 +1,384 @@
+/* ---------------------------------------------------------------- Calendario */
+.calendar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+}
+.calendar__nav h2 {
+  min-width: 13rem;
+  text-align: center;
+  font-size: var(--text-2xl);
+}
+/* El nombre del mes: entra desde el lado hacia el que se pasó la hoja. */
+.calendar__month {
+  display: inline-block;
+}
+.calendar__month::first-letter {
+  text-transform: uppercase;
+}
+.calendar__month[data-dir='next'] {
+  animation: cal-from-next var(--dur-medium) var(--ease-out) backwards;
+}
+.calendar__month[data-dir='prev'] {
+  animation: cal-from-prev var(--dur-medium) var(--ease-out) backwards;
+}
+.calendar__nav .btn {
+  margin-left: auto;
+}
+
+/* Las cifras del mes (y de las estadísticas): una fila de libro de cuentas entre dos filetes. */
+.calendar__summary,
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.calendar__summary > div,
+.tile {
+  padding: var(--space-md) var(--space-lg);
+}
+.calendar__summary > div:first-child,
+.tile:first-child {
+  padding-left: 0;
+}
+.calendar__summary > div + div,
+.tile + .tile {
+  border-left: var(--rule-hair) solid var(--color-rule);
+}
+.calendar__summary dt,
+.tile dt {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.calendar__summary dd,
+.tile dd {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La rejilla del mes es una hoja de papel bajo la lámpara: esquinas suaves y una sombra honda y blanda. */
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: hidden;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(90% 70% at 88% -8%, color-mix(in oklab, var(--color-gold-2) 16%, transparent), transparent 66%),
+    color-mix(in oklab, var(--color-paper-2) 60%, transparent);
+  box-shadow: var(--shadow-1);
+}
+/* Sin doble filete contra el borde de la hoja: la última columna y la última fila no lo dibujan. */
+.calendar__grid > :nth-child(7n) {
+  border-right: 0;
+}
+.calendar__grid > :nth-last-child(-n + 7) {
+  border-bottom: 0;
+}
+.calendar__wd {
+  padding: var(--space-xs) 0;
+  border-right: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: color-mix(in oklab, var(--color-paper-3) 45%, transparent);
+  text-align: center;
+  font: 600 var(--text-sm) / 1.3 var(--font-outlier);
+  color: var(--color-ink-2);
+}
+.calendar__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  min-height: 5.75rem;
+  padding: var(--space-xs);
+  border: 0;
+  border-right: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background-color: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.calendar__cell:focus-visible {
+  outline-offset: -3px;
+}
+.calendar__cell:hover {
+  background-color: color-mix(in oklab, var(--color-paper-3) 55%, transparent);
+}
+.calendar__cell:active {
+  background-color: var(--color-paper-3);
+}
+.calendar__cell--empty {
+  background-color: color-mix(in oklab, var(--color-paper-3) 22%, transparent);
+  cursor: default;
+}
+.calendar__cell--empty:hover {
+  background-color: color-mix(in oklab, var(--color-paper-3) 22%, transparent);
+}
+/* El día elegido: un marco redondeado que se posa con un pequeño rebote. */
+.calendar__cell::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 var(--rule-bar) var(--color-ink);
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-micro) var(--ease-in),
+    transform var(--dur-micro) var(--ease-in);
+}
+.calendar__cell.is-selected::after {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-medium) var(--ease-spring);
+}
+.calendar__day {
+  font: 600 var(--text-sm) / 1 var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}
+/* Hoy: la luz de la lámpara cae sobre la casilla y el número lleva el sello rojo. */
+.calendar__cell.is-today {
+  background-image: radial-gradient(120% 100% at 24% 0%, color-mix(in oklab, var(--color-gold-2) 38%, transparent), transparent 72%);
+}
+.calendar__cell.is-today .calendar__day {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--color-accent) 16%, transparent),
+    var(--shadow-1);
+}
+.calendar__covers {
+  display: flex;
+  width: 100%;
+  margin-top: auto;
+}
+.calendar__covers .cover {
+  flex: none;
+  width: 2.125rem;
+  box-shadow: var(--shadow-book);
+  transition: transform var(--dur-short) var(--ease-out);
+  /* Se posan en diagonal por el mes; dentro de la casilla, una tras otra. */
+  animation: cal-settle var(--dur-medium) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.calendar__covers .cover:nth-child(2) {
+  animation-delay: calc(var(--i, 0) * var(--stagger) + 40ms);
+}
+.calendar__covers .cover:nth-child(3) {
+  animation-delay: calc(var(--i, 0) * var(--stagger) + 80ms);
+}
+.calendar__covers .cover + .cover {
+  margin-left: calc(var(--space-md) * -1);
+}
+/* Al pasar por encima, las portadas del día se abren un poco en abanico. */
+.calendar__cell:hover .calendar__covers .cover,
+.calendar__cell:focus-visible .calendar__covers .cover {
+  transform: translateY(-2px);
+}
+.calendar__cell:hover .calendar__covers .cover + .cover,
+.calendar__cell:focus-visible .calendar__covers .cover + .cover {
+  transform: translate(3px, -2px) rotate(3deg);
+}
+.calendar__cell:hover .calendar__covers .cover + .cover + .cover,
+.calendar__cell:focus-visible .calendar__covers .cover + .cover + .cover {
+  transform: translate(6px, -1px) rotate(6deg);
+}
+
+/* El mes nuevo entra desde el lado hacia el que se pasó la hoja; la rejilla, quieta. */
+.calendar__grid[data-dir='next'] .calendar__day,
+.calendar__grid[data-dir='next'] .calendar__covers {
+  animation: cal-from-next var(--dur-medium) var(--ease-out) backwards;
+}
+.calendar__grid[data-dir='prev'] .calendar__day,
+.calendar__grid[data-dir='prev'] .calendar__covers {
+  animation: cal-from-prev var(--dur-medium) var(--ease-out) backwards;
+}
+
+/* La cinta del libro terminado, como el punto de lectura que asoma: se despliega hacia abajo. */
+.calendar__ribbon {
+  position: absolute;
+  top: 0;
+  right: var(--space-xs);
+  width: 10px;
+  height: 18px;
+  background: linear-gradient(90deg, var(--color-accent), color-mix(in oklab, var(--color-accent) 78%, var(--color-gold-2)) 55%, var(--color-accent));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+  animation: cal-ribbon var(--dur-long) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + 160ms);
+}
+.calendar__ribbon--inline {
+  position: static;
+  display: inline-block;
+  flex: none;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + 120ms);
+}
+
+.day-detail {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: var(--rule-bar) solid var(--color-ink);
+}
+.day-detail h2::first-letter {
+  text-transform: uppercase;
+}
+/* Al elegir otro día, su detalle se abre: el título se funde y las filas suben una tras otra. */
+.day-detail h2,
+.day-detail .empty-line {
+  animation: cal-fade var(--dur-short) var(--ease-out) backwards;
+}
+.day-detail__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-detail__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-block: var(--space-xs);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-variant-numeric: tabular-nums;
+  animation: cal-rise var(--dur-medium) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+.day-detail__list li > .link-btn {
+  margin-right: auto;
+}
+/* El color del libro, como un lomo diminuto con su brillo. */
+.day-detail__dot {
+  flex: none;
+  width: 8px;
+  height: 1.375rem;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset -2px 0 0 color-mix(in oklab, var(--color-ink) 22%, transparent),
+    inset 2px 0 0 color-mix(in oklab, var(--color-paper) 30%, transparent);
+}
+
+@keyframes cal-from-next {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * 1.6));
+  }
+}
+@keyframes cal-from-prev {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * -1.6));
+  }
+}
+@keyframes cal-settle {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -0.8)) rotate(-4deg);
+  }
+}
+@keyframes cal-ribbon {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 50% 0, 0 0);
+  }
+}
+@keyframes cal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-sm));
+  }
+}
+@keyframes cal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .calendar__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calendar__summary > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .calendar__summary > div:nth-child(n + 3) {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+  .calendar__nav h2 {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-xl);
+  }
+  .calendar__cell {
+    min-height: 3.875rem;
+    padding: var(--space-2xs);
+  }
+  .calendar__cell::after {
+    inset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .calendar__covers .cover {
+    width: 1.375rem;
+  }
+  .calendar__covers .cover + .cover {
+    margin-left: calc(var(--space-sm) * -1);
+  }
+  .calendar__ribbon {
+    right: var(--space-2xs);
+    width: 8px;
+    height: 14px;
+  }
+}
+
+/* ------------------------------------------------ Noche: la hoja del mes, iluminada por la lámpara */
+:root[data-theme='dark'] .calendar__grid {
+  background:
+    radial-gradient(90% 70% at 88% -8%, color-mix(in oklab, var(--color-gold) 14%, transparent), transparent 66%),
+    color-mix(in oklab, var(--color-paper-2) 78%, transparent);
+}
+:root[data-theme='dark'] .calendar__wd {
+  background: color-mix(in oklab, var(--color-paper-3) 60%, transparent);
+}
+:root[data-theme='dark'] .calendar__cell.is-today {
+  background-image: radial-gradient(120% 100% at 24% 0%, color-mix(in oklab, var(--color-gold) 26%, transparent), transparent 72%);
+}
+:root[data-theme='dark'] .calendar__cell.is-today .calendar__day {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--color-gold) 22%, transparent),
+    0 0 14px color-mix(in oklab, var(--color-gold) 34%, transparent);
+}
+
+/* ------------------------------------------------ Movimiento reducido: data-motion en <html> */
+/* Nada se desplaza: el mes nuevo, las portadas, la cinta y las filas del día solo se funden. */
+:root[data-motion='reduced'] .calendar__month[data-dir],
+:root[data-motion='reduced'] .calendar__grid[data-dir] .calendar__day,
+:root[data-motion='reduced'] .calendar__grid[data-dir] .calendar__covers,
+:root[data-motion='reduced'] .calendar__covers .cover,
+:root[data-motion='reduced'] .calendar__ribbon,
+:root[data-motion='reduced'] .day-detail__list li {
+  animation: cal-fade var(--dur-short) var(--ease-out) backwards;
+}
+:root[data-motion='reduced'] .calendar__cell::after,
+:root[data-motion='reduced'] .calendar__cell.is-selected::after {
+  transform: none;
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+:root[data-motion='reduced'] .calendar__cell .calendar__covers .cover {
+  transform: none;
+  transition: none;
+}

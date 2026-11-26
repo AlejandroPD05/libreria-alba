@@ -1,15 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Modal, ConfirmModal } from './Modal'
 import { Icon } from './Icon'
 import { useLibrary } from '../store'
 import { NOTE_LABEL, NOTE_TYPES, type Note, type NoteType } from '../types'
 import { formatDate } from '../utils'
+import { pop } from './ficha/anim'
+import { useSegmentThumb } from './formularios/useSegmentThumb'
 
 export function NoteDialog({ bookId, note, onClose }: { bookId: string; note?: Note; onClose: () => void }) {
   const { dispatch } = useLibrary()
   const [type, setType] = useState<NoteType>(note?.type ?? 'cita')
   const [text, setText] = useState(note?.text ?? '')
   const [page, setPage] = useState(note?.page ? String(note.page) : '')
+  const typeToggle = useSegmentThumb(type)
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -24,7 +27,7 @@ export function NoteDialog({ bookId, note, onClose }: { bookId: string; note?: N
   return (
     <Modal title={note ? 'Editar nota' : 'Nueva nota'} onClose={onClose}>
       <form className="form" onSubmit={submit}>
-        <div className="segmented" role="radiogroup" aria-label="Tipo de nota">
+        <div className="segmented" role="radiogroup" aria-label="Tipo de nota" ref={typeToggle}>
           {NOTE_TYPES.map((t) => (
             <button key={t} type="button" role="radio" aria-checked={type === t} className={type === t ? 'is-on' : ''} onClick={() => setType(t)}>
               {NOTE_LABEL[t]}
@@ -56,9 +59,12 @@ export function NoteCard({ note, bookTitle, onOpenBook }: { note: Note; bookTitl
   const { dispatch } = useLibrary()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // Una nota recién escrita (hace unos segundos) se posa en la lista al aparecer; las demás ya estaban.
+  const [fresh] = useState(() => Date.now() - Date.parse(note.createdAt) < 4000)
+  const heart = useRef<HTMLSpanElement>(null)
 
   return (
-    <article className={`note note--${note.type}`}>
+    <article className={`note note--${note.type}${fresh ? ' is-fresh' : ''}`}>
       <header className="note__head">
         <span className="note__type">{NOTE_LABEL[note.type]}</span>
         {note.page && <span className="muted small">p. {note.page}</span>}
@@ -68,9 +74,15 @@ export function NoteCard({ note, bookTitle, onOpenBook }: { note: Note; bookTitl
             className={`icon-btn${note.favorite ? ' is-fav' : ''}`}
             aria-pressed={note.favorite}
             aria-label={note.favorite ? 'Quitar de favoritas' : 'Marcar como favorita'}
-            onClick={() => dispatch({ type: 'updateNote', id: note.id, patch: { favorite: !note.favorite } })}
+            onClick={() => {
+              dispatch({ type: 'updateNote', id: note.id, patch: { favorite: !note.favorite } })
+              // Al marcarla, el corazón salta; al quitarla, solo se encoge un poco y vuelve.
+              pop(heart.current, note.favorite ? 0.85 : 0.5, note.favorite ? 200 : 420)
+            }}
           >
-            <Icon name="heart" size={17} filled={note.favorite} />
+            <span className="note__heart" ref={heart}>
+              <Icon name="heart" size={17} filled={note.favorite} />
+            </span>
           </button>
           <button type="button" className="icon-btn" aria-label="Editar nota" onClick={() => setEditing(true)}>
             <Icon name="edit" size={17} />

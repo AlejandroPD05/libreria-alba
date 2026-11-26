@@ -1,3 +1,4 @@
+import { useCalmReturn } from '../motion'
 import { useState } from 'react'
 import { useLibrary } from '../store'
 import { NOTE_LABEL, NOTE_TYPES, type NoteType } from '../types'
@@ -12,6 +13,7 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
   const [query, setQuery] = useState('')
   const [pickBook, setPickBook] = useState(false)
   const [newFor, setNewFor] = useState<string | null>(null)
+  const calm = useCalmReturn('cuaderno', filter, query)
   const titles = new Map(state.books.map((b) => [b.id, b.title]))
   const q = norm(query.trim())
 
@@ -22,7 +24,7 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
   )
 
   return (
-    <div className="notes-page">
+    <div className="notes-page" data-calm={calm || undefined}>
       <header className="page-head">
         <div>
           <h1>Cuaderno</h1>
@@ -34,6 +36,7 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
           <div className="page-head__actions">
             {pickBook ? (
               <select
+                className="notes-pick"
                 autoFocus
                 defaultValue=""
                 onChange={(e) => {
@@ -68,7 +71,7 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
         </label>
         <div className="chips toolbar__status">
           {(['todas', 'favoritas', ...NOTE_TYPES] as const).map((t) => (
-            <button key={t} type="button" className={`chip${filter === t ? ' is-on' : ''}`} onClick={() => setFilter(t)}>
+            <button key={t} type="button" className={`chip${filter === t ? ' is-on' : ''}`} aria-pressed={filter === t} onClick={() => setFilter(t)}>
               {t === 'todas' ? 'Todas' : t === 'favoritas' ? 'Favoritas' : NOTE_LABEL[t]}
             </button>
           ))}
@@ -86,7 +89,8 @@ export function NotesPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
           </p>
         </div>
       ) : (
-        <div className="notes-list notes-list--masonry">
+        // Con cada filtro las tarjetas se montan de nuevo y vuelven a posarse, una tras otra.
+        <div className="notes-list notes-list--masonry" key={filter}>
           {notes.map((n) => (
             <NoteCard key={n.id} note={n} bookTitle={titles.get(n.bookId)} onOpenBook={() => onOpenBook(n.bookId)} />
           ))}

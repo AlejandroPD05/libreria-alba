@@ -1,14 +1,35 @@
-import { useMemo, useState } from 'react'
+import { useCalmReturn } from '../motion'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLibrary } from '../store'
 import { finishedInYear } from '../derive'
 import { FORMAT_LABEL, type BookFormat } from '../types'
 import { MONTHS_SHORT, formatMinutes } from '../utils'
 import { Cover } from '../components/Bits'
 import { Icon } from '../components/Icon'
+import { CountUp } from '../components/inicio/CountUp'
+
+/** Los doce meses reparten su escalonado en ocho pasos como mucho, para que el año entero tarde poco. */
+const step = (i: number) => (i * 8) / 11
+
+/** Una inclinación pequeña y fija para cada libro de la pila, como al apilarlos a mano. */
+const tilt = (id: string) => {
+  let h = 0
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0
+  return `${((Math.abs(h) % 5) - 2) * 1.2}deg`
+}
+
+const avgLabel = (n: number) => `${n.toLocaleString('es-ES', { maximumFractionDigits: 1 })} de 5`
 
 export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) {
   const { state } = useLibrary()
   const [year, setYear] = useState(new Date().getFullYear())
+  // Hacia dónde se cambió de año: la cifra entra desde ese lado.
+  const [dir, setDir] = useState<'next' | 'prev' | null>(null)
+  const calm = useCalmReturn('estadisticas', year)
+  const go = (d: number) => {
+    setDir(d > 0 ? 'next' : 'prev')
+    setYear((y) => y + d)
+  }
 
   const data = useMemo(() => {
     const pagesByMonth = Array(12).fill(0) as number[]
@@ -61,17 +82,21 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
   const maxBooks = Math.max(1, ...data.booksByMonth.map((m) => m.length))
 
   return (
-    <div className="stats-page">
+    <div className="stats-page" data-calm={calm || undefined}>
       <header className="page-head">
         <div>
           <h1>Estadísticas</h1>
         </div>
         <div className="year-picker">
-          <button type="button" className="icon-btn" onClick={() => setYear((y) => y - 1)} aria-label="Año anterior">
+          <button type="button" className="icon-btn" onClick={() => go(-1)} aria-label="Año anterior">
             <Icon name="left" />
           </button>
-          <strong>{year}</strong>
-          <button type="button" className="icon-btn" onClick={() => setYear((y) => y + 1)} aria-label="Año siguiente" disabled={year >= new Date().getFullYear()}>
+          <strong aria-live="polite">
+            <span key={year} className="year-picker__n" data-dir={dir ?? undefined}>
+              {year}
+            </span>
+          </strong>
+          <button type="button" className="icon-btn" onClick={() => go(1)} aria-label="Año siguiente" disabled={year >= new Date().getFullYear()}>
             <Icon name="right" />
           </button>
         </div>
@@ -79,81 +104,106 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
 
       <dl className="tiles">
         <Tile label="Libros terminados" value={data.finished.length} />
-        <Tile label="Páginas leídas" value={data.pages.toLocaleString('es-ES')} />
-        <Tile label="Tiempo leyendo" value={data.minutes ? formatMinutes(data.minutes) : '0 min'} />
+        <Tile label="Páginas leídas" value={data.pages} />
+        <Tile label="Tiempo leyendo" value={data.minutes} format={(n) => (n >= 1 ? formatMinutes(Math.round(n)) : '0 min')} />
         <Tile label="Días con lectura" value={data.days} />
-        <Tile label="Valoración media" value={data.avg ? `${data.avg.toLocaleString('es-ES', { maximumFractionDigits: 1 })} de 5` : 'Sin valorar'} />
+        <Tile label="Valoración media" value={data.avg} format={(n) => (data.avg ? avgLabel(Math.round(n * 10) / 10) : 'Sin valorar')} />
       </dl>
 
-      <section className="block chart">
-        <header className="block__head">
-          <h2>Páginas por mes</h2>
-        </header>
-        {data.pages === 0 ? (
-          <p className="muted empty-line">Sin datos todavía.</p>
-        ) : (
-        <div className="bars" role="img" aria-label={`Páginas por mes en ${year}`}>
-          {data.pagesByMonth.map((p, i) => (
-            <div key={i} className="bars__col" title={`${MONTHS_SHORT[i]}: ${p} páginas${data.minutesByMonth[i] ? `, ${formatMinutes(data.minutesByMonth[i])}` : ''}`}>
-              <span className="bars__val">{p || ''}</span>
-              <span className="bars__bar" style={{ height: `${(p / maxPages) * 100}%` }} />
-              <span className="bars__label">{MONTHS_SHORT[i]}</span>
-            </div>
-          ))}
-        </div>
-        )}
-      </section>
-
-      <section className="block chart">
-        <header className="block__head">
-          <h2>Libros terminados por mes</h2>
-        </header>
-        {data.finished.length === 0 ? (
-          <p className="muted empty-line">Ningún libro terminado en {year}.</p>
-        ) : (
-          <div className="stacks" style={{ '--rows': maxBooks } as React.CSSProperties}>
-            {data.booksByMonth.map((list, i) => (
-              <div key={i} className="stacks__col">
-                <div className="stacks__pile">
-                  {list.map((f) => (
-                    <button key={f.book.id + f.date} type="button" onClick={() => onOpenBook(f.book.id)} title={f.book.title} aria-label={f.book.title}>
-                      <Cover book={f.book} className="cover--mini" />
-                    </button>
-                  ))}
-                </div>
+      {/* Lo de cada año se vuelve a montar al cambiarlo: el año nuevo se funde y sus barras crecen otra vez. */}
+      <div key={year} className="stats-year">
+        <section className="block chart">
+          <header className="block__head">
+            <h2>Páginas por mes</h2>
+          </header>
+          {data.pages === 0 ? (
+            <p className="muted empty-line">Sin datos todavía.</p>
+          ) : (
+          <div className="bars" role="img" aria-label={`Páginas por mes en ${year}`}>
+            {data.pagesByMonth.map((p, i) => (
+              <div key={i} className="bars__col" style={{ '--i': step(i) } as CSSProperties} title={`${MONTHS_SHORT[i]}: ${p} páginas${data.minutesByMonth[i] ? `, ${formatMinutes(data.minutesByMonth[i])}` : ''}`}>
+                <span className="bars__val">{p || ''}</span>
+                <span className={`bars__bar${p ? '' : ' is-empty'}`} style={{ height: `${(p / maxPages) * 100}%` }} />
                 <span className="bars__label">{MONTHS_SHORT[i]}</span>
               </div>
             ))}
           </div>
+          )}
+        </section>
+
+        <section className="block chart">
+          <header className="block__head">
+            <h2>Libros terminados por mes</h2>
+          </header>
+          {data.finished.length === 0 ? (
+            <p className="muted empty-line">Ningún libro terminado en {year}.</p>
+          ) : (
+            <div className="stacks" style={{ '--rows': maxBooks } as React.CSSProperties}>
+              {data.booksByMonth.map((list, i) => (
+                <div key={i} className="stacks__col">
+                  <div className="stacks__pile">
+                    {list.map((f, j) => (
+                      <button
+                        key={f.book.id + f.date}
+                        type="button"
+                        data-vt-book={f.book.id}
+                        onClick={() => onOpenBook(f.book.id)}
+                        title={f.book.title}
+                        aria-label={f.book.title}
+                        style={{ '--i': Math.min(8, step(i) + j), '--tilt': tilt(f.book.id + f.date) } as CSSProperties}
+                      >
+                        <Cover book={f.book} className="cover--mini" />
+                      </button>
+                    ))}
+                  </div>
+                  <span className="bars__label">{MONTHS_SHORT[i]}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <div className="stats-grid">
+          <Ranking title="Por estantería" rows={data.shelves} />
+          <Ranking title="Autores más leídos" rows={data.authors} />
+          <Ranking title="Formato" rows={data.formats} />
+          <Ranking title="Valoraciones" rows={data.ratings.map(([r, n]) => [String(r), n, <Stars key={r} n={r} />] as const)} />
+        </div>
+
+        {data.longest && (
+          <p className="muted small stats-foot">
+            El más largo de {year}: «{data.longest.title}», {data.longest.totalPages} páginas.
+          </p>
         )}
-      </section>
-
-      <div className="stats-grid">
-        <Ranking title="Por estantería" rows={data.shelves} />
-        <Ranking title="Autores más leídos" rows={data.authors} />
-        <Ranking title="Formato" rows={data.formats} />
-        <Ranking title="Valoraciones" rows={data.ratings.map(([r, n]) => ['★'.repeat(r), n])} />
       </div>
-
-      {data.longest && (
-        <p className="muted small stats-foot">
-          El más largo de {year}: «{data.longest.title}», {data.longest.totalPages} páginas.
-        </p>
-      )}
     </div>
   )
 }
 
-function Tile({ label, value }: { label: string; value: string | number }) {
+function Tile({ label, value, format }: { label: string; value: number; format?: (n: number) => string }) {
   return (
     <div className="tile">
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd>
+        <CountUp value={value} format={format} />
+      </dd>
     </div>
   )
 }
 
-function Ranking({ title, rows }: { title: string; rows: (readonly [string, number])[] }) {
+/** La valoración con estrellas dibujadas (no con un carácter), y su número para quien no las ve. */
+function Stars({ n }: { n: number }) {
+  return (
+    <span className="ranking__stars">
+      {Array.from({ length: n }, (_, i) => (
+        <Icon key={i} name="star" size={14} filled />
+      ))}
+      <span className="sr-only">{n === 1 ? '1 estrella' : `${n} estrellas`}</span>
+    </span>
+  )
+}
+
+function Ranking({ title, rows }: { title: string; rows: (readonly [string, number, ReactNode?])[] }) {
   const max = Math.max(1, ...rows.map((r) => r[1]))
   return (
     <section className="block ranking">
@@ -164,11 +214,11 @@ function Ranking({ title, rows }: { title: string; rows: (readonly [string, numb
         <ul>
           {rows
             .filter((r) => r[1])
-            .map(([k, n]) => (
-              <li key={k}>
-                <span className="ranking__label">{k}</span>
+            .map(([k, n, label], i) => (
+              <li key={k} style={{ '--i': Math.min(8, i), '--p': n / max } as CSSProperties}>
+                <span className="ranking__label">{label ?? k}</span>
                 <span className="ranking__bar">
-                  <span style={{ width: `${(n / max) * 100}%` }} />
+                  <span />
                 </span>
                 <span className="ranking__n">{n}</span>
               </li>

@@ -20,8 +20,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f5e9d6',
-        theme_color: '#f5e9d6',
+        background_color: '#f6e9d5',
+        theme_color: '#f6e9d5',
         categories: ['books', 'lifestyle', 'productivity'],
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

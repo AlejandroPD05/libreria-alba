@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { findOriginInView, nameForTransition, noteOrigin, transition } from './motion'
 import { useLibrary } from './store'
 import { BookDetail } from './components/BookDetail'
 import { Icon, type IconName } from './components/Icon'
@@ -34,6 +36,15 @@ const NAV: { path: string; label: string; icon: IconName }[] = [
 ]
 
 const readPath = () => decodeURIComponent(location.hash.replace(/^#/, '')) || '/'
+const bookIdOf = (p: string) => p.match(/^\/libro\/(.+)$/)?.[1]
+const navIndex = (p: string) => NAV.findIndex((n) => n.path === p)
+
+/** Qué tipo de transición toca: abrir o cerrar un libro, o moverse entre secciones hacia un lado. */
+function transitionKind(from: string, to: string) {
+  if (bookIdOf(to)) return 'open'
+  if (bookIdOf(from)) return 'close'
+  return navIndex(to) >= navIndex(from) ? 'next' : 'prev'
+}
 
 export default function App() {
   const { state, ready, saveError, mode } = useLibrary()
@@ -41,14 +52,44 @@ export default function App() {
   const [path, setPath] = useState(readPath)
   const [settings, setSettings] = useState(false)
   const lastSection = useRef('/')
+  const current = useRef(path)
+  const scrolls = useRef(new Map<string, number>())
+  const topbar = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const onHash = () => {
-      setPath(readPath())
-      window.scrollTo({ top: 0 })
+      const from = current.current
+      const to = readPath()
+      if (from === to) return
+      scrolls.current.set(from, window.scrollY)
+      const kind = transitionKind(from, to)
+      const closing = kind === 'close' ? bookIdOf(from) : undefined
+      // Al cerrar un libro, el 3D vuelve a su lomo o su portada si está a la vista.
+      if (closing) nameForTransition(document.querySelector<HTMLElement>('.book3d__fly'), 'book-fly')
+      current.current = to
+      transition(kind, () => {
+        flushSync(() => setPath(to))
+        // Volver a una sección deja la página donde estaba; ir a otra empieza arriba.
+        window.scrollTo({ top: kind === 'close' ? (scrolls.current.get(to) ?? 0) : 0 })
+        if (closing) nameForTransition(findOriginInView(closing), 'book-fly')
+        // Al abrir, el libro que vuela va por encima del fundido de la página, siempre opaco.
+        if (kind === 'open') nameForTransition(document.querySelector<HTMLElement>('.book3d__book.is-flying')?.parentElement, 'book-fly')
+      })
     }
+    // Recuerda de dónde sale cada libro que se abre (lomo o portada con data-vt-book).
+    const onPress = (e: Event) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('[data-vt-book]')
+      if (el) noteOrigin(el)
+    }
+    const onScroll = () => topbar.current?.classList.toggle('is-scrolled', window.scrollY > 4)
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    document.addEventListener('click', onPress, true)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('hashchange', onHash)
+      document.removeEventListener('click', onPress, true)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
   const go = (p: string) => (location.hash = p)
@@ -77,7 +118,7 @@ export default function App() {
 
   return (
     <div className="shell">
-      <header className="topbar">
+      <header className="topbar" ref={topbar}>
         <a href="#/" className="brand">
           <span className="brand__mark" aria-hidden>
             ❦
@@ -89,6 +130,7 @@ export default function App() {
             <a key={n.path} href={`#${n.path}`} className={section === n.path ? 'is-on' : ''} aria-current={section === n.path ? 'page' : undefined}>
               <Icon name={n.icon} size={18} />
               <span>{n.label}</span>
+              {section === n.path && <span className="nav-ink" aria-hidden />}
             </a>
           ))}
         </nav>
@@ -116,6 +158,7 @@ export default function App() {
           <a key={n.path} href={`#${n.path}`} className={section === n.path ? 'is-on' : ''} aria-current={section === n.path ? 'page' : undefined}>
             <Icon name={n.icon} size={22} />
             <span>{n.label}</span>
+            {section === n.path && <span className="nav-ink" aria-hidden />}
           </a>
         ))}
       </nav>

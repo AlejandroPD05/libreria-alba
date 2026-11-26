@@ -1,0 +1,379 @@
+/* ---------------------------------------------------------------- Estructura */
+.shell {
+  min-height: 100dvh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+  min-height: var(--nav-h);
+  padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+  background: var(--color-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: var(--rule-hair) solid var(--color-hairline-ink);
+  transition: box-shadow var(--dur-medium) var(--ease-out), border-color var(--dur-medium) var(--ease-out);
+  view-transition-name: topbar;
+}
+/* Al bajar, la barra se despega del papel con una sombra suave. */
+.topbar.is-scrolled {
+  border-bottom-color: transparent;
+  box-shadow: var(--shadow-1);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar,
+  .bottomnav {
+    background: var(--color-paper);
+  }
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-right: auto;
+  text-decoration: none;
+  color: var(--color-ink);
+}
+.brand__mark {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1;
+  color: var(--color-accent-fg);
+  transition: transform var(--dur-long) var(--ease-spring);
+}
+.brand:hover .brand__mark {
+  transform: rotate(-14deg) scale(1.08);
+}
+.brand__name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1;
+  white-space: nowrap;
+}
+.topnav {
+  display: flex;
+  align-self: stretch;
+  gap: var(--space-2xs);
+}
+.topnav a,
+.bottomnav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  text-decoration: none;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+.topnav a {
+  position: relative;
+  isolation: isolate;
+  padding-inline: var(--space-sm);
+}
+/* El fondo del hover es una píldora dentro del enlace, no toda la altura de la barra. */
+.topnav a::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-sm) var(--space-2xs);
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+.topnav a:hover::before {
+  opacity: 0.85;
+  transform: none;
+}
+.topnav a:hover,
+.topnav a.is-on {
+  color: var(--color-ink);
+}
+.topnav a .icon {
+  transition: transform var(--dur-medium) var(--ease-spring);
+}
+.topnav a:hover .icon {
+  transform: translateY(-1px) rotate(-6deg);
+}
+/* La tinta roja bajo la sección activa: viaja de una pestaña a otra con la transición de página. */
+.nav-ink {
+  position: absolute;
+  inset: auto var(--space-sm) calc(var(--rule-hair) * -1);
+  height: var(--rule-bar);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+/* La tinta solo viaja cuando de verdad cambia la sección; si no, no alarga la transición. */
+:root[data-vt='next'] .topnav .nav-ink,
+:root[data-vt='prev'] .topnav .nav-ink {
+  view-transition-name: nav-ink;
+}
+.topbar__gear .icon {
+  transition: transform var(--dur-long) var(--ease-spring);
+}
+.topbar__gear:hover .icon {
+  transform: rotate(60deg);
+}
+.topnav a:active,
+.bottomnav a:active {
+  color: var(--color-ink);
+}
+.topbar__gear {
+  color: var(--color-ink-2);
+}
+
+.bottomnav {
+  display: none;
+}
+
+.app {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-xl) var(--gutter) var(--space-3xl);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-muted);
+  animation: lamp-on var(--dur-focal) var(--ease-out) both;
+}
+/* «Encendiendo las lámparas…»: el texto aparece como cuando se enciende una luz. */
+@keyframes lamp-on {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.banner-error,
+.banner-offline {
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid currentColor;
+}
+.banner-error {
+  color: var(--color-error);
+  background: var(--color-error-paper);
+}
+.banner-offline {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  border-color: var(--color-rule);
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-lg);
+  border-bottom: var(--rule-bar) solid var(--color-ink);
+}
+.page-head h1 {
+  font-size: var(--text-3xl);
+}
+.page-head__meta {
+  margin-top: var(--space-2xs);
+  font: 600 var(--text-sm) / 1.3 var(--font-outlier);
+  color: var(--color-muted);
+}
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+@media (max-width: 60rem) {
+  .topnav {
+    display: none;
+  }
+  .topbar {
+    min-height: 56px;
+  }
+  .bottomnav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-sticky-nav);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: var(--space-2xs) var(--space-2xs) calc(var(--space-2xs) + env(safe-area-inset-bottom));
+    background: var(--color-glass);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    border-top: var(--rule-hair) solid var(--color-hairline-ink);
+    box-shadow: var(--shadow-1);
+    view-transition-name: bottomnav;
+  }
+  .bottomnav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-3xs);
+    position: relative;
+    min-height: 52px;
+    font-size: var(--text-xs);
+  }
+  .bottomnav a.is-on {
+    color: var(--color-ink);
+  }
+  .bottomnav a .icon {
+    transition: transform var(--dur-medium) var(--ease-spring);
+  }
+  .bottomnav a:active .icon {
+    transform: scale(0.88);
+  }
+  .bottomnav a.is-on .icon {
+    transform: translateY(-1px);
+  }
+  .bottomnav .nav-ink {
+    inset: calc(var(--space-2xs) * -1) 30% auto;
+  }
+  :root[data-vt='next'] .bottomnav .nav-ink,
+  :root[data-vt='prev'] .bottomnav .nav-ink {
+    view-transition-name: tab-ink;
+  }
+  /* Con el cronómetro en marcha, el final de la página queda por encima de la píldora. */
+  :root:has(.timer-pill) .app {
+    padding-bottom: calc(var(--bottomnav-h) + var(--timer-h) + var(--space-xl) + env(safe-area-inset-bottom));
+  }
+  /* Lo que coge el foco con el teclado no se queda debajo de la barra inferior. */
+  html {
+    scroll-padding-bottom: calc(var(--bottomnav-h) + var(--space-md) + env(safe-area-inset-bottom));
+  }
+  .app {
+    padding-bottom: calc(var(--space-4xl) - var(--space-xl));
+  }
+}
+
+@media (max-width: 40rem) {
+  .brand__name {
+    font-size: var(--text-lg);
+  }
+}
+
+/* ---------------------------------------------------------------- Transiciones de página
+   Entre secciones la página se desliza un poco hacia el lado al que se va; al abrir un libro,
+   el libro vuela (src/motion.ts) y el resto se funde. La barra y la tinta de la pestaña viajan aparte. */
+::view-transition-old(root) {
+  animation: vt-out var(--dur-short) var(--ease-in) both;
+}
+::view-transition-new(root) {
+  animation: vt-in var(--dur-medium) var(--ease-out) both;
+}
+:root[data-vt='next']::view-transition-old(root) {
+  animation-name: vt-out-left;
+}
+:root[data-vt='next']::view-transition-new(root) {
+  animation-name: vt-in-right;
+}
+:root[data-vt='prev']::view-transition-old(root) {
+  animation-name: vt-out-right;
+}
+:root[data-vt='prev']::view-transition-new(root) {
+  animation-name: vt-in-left;
+}
+/* Cambio de tema: la pantalla anterior se desvanece despacio sobre la nueva, como una lámpara. */
+:root[data-vt='theme']::view-transition-old(root) {
+  z-index: 1;
+  animation: vt-out var(--dur-long) var(--ease-in-out) both;
+}
+:root[data-vt='theme']::view-transition-new(root) {
+  animation: none;
+}
+/* En el cambio de tema la pantalla entera es una sola foto: nada flota por encima de un diálogo abierto. */
+:root[data-vt='theme'] :is(.topbar, .bottomnav, .nav-ink, .timer-pill, .update-banner) {
+  view-transition-name: none;
+}
+::view-transition-group(topbar),
+::view-transition-group(bottomnav) {
+  animation-duration: var(--dur-short);
+}
+::view-transition-group(nav-ink),
+::view-transition-group(tab-ink) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-spring);
+}
+::view-transition-group(book-fly) {
+  animation-duration: var(--dur-long);
+  animation-timing-function: var(--ease-out);
+}
+:root[data-vt='open']::view-transition-new(book-fly) {
+  animation: none;
+}
+/* Al volver, el libro y el lomo se ven enteros (sin estirarse) mientras el 3D se encoge hacia su sitio. */
+:root[data-vt='close']::view-transition-old(book-fly),
+:root[data-vt='close']::view-transition-new(book-fly) {
+  block-size: 100%;
+  object-fit: contain;
+}
+:root[data-vt='close']::view-transition-old(book-fly) {
+  animation: vt-out var(--dur-short) var(--ease-in) both;
+}
+:root[data-vt='close']::view-transition-new(book-fly) {
+  animation: vt-in var(--dur-long) var(--ease-out) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-sm));
+  }
+}
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * -1.6));
+  }
+}
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * 1.6));
+  }
+}
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * 2.4));
+  }
+}
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * -2.4));
+  }
+}
+
+/* Movimiento reducido (Ajustes o el sistema): data-motion en <html> */
+/* Sin desplazamientos: las páginas solo se funden y la tinta salta. */
+:root[data-motion='reduced']::view-transition-group(*) {
+  animation-duration: 0s !important;
+}
+:root[data-motion='reduced'] .loading {
+  animation-name: vt-out;
+  animation-direction: reverse;
+}
+:root[data-motion='reduced'] .topnav a::before,
+:root[data-motion='reduced'] .brand__mark,
+:root[data-motion='reduced'] .topnav a .icon,
+:root[data-motion='reduced'] .topbar__gear .icon,
+:root[data-motion='reduced'] .bottomnav a .icon {
+  transform: none !important;
+}

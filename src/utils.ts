@@ -227,3 +227,19 @@ export const greeting = () => {
   const h = new Date().getHours()
   return h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches'
 }
+
+/**
+ * Tinta legible sobre un color de lomo o de tapa: oscura sobre los claros (oro, ocre) y crema
+ * sobre los oscuros. Devuelve una variable CSS, no un color.
+ */
+export function inkOn(hex: string | undefined): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? '')
+  if (!m) return 'var(--color-band-ink)'
+  const n = parseInt(m[1], 16)
+  const lin = (c: number) => {
+    const v = c / 255
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  }
+  const y = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  return y > 0.2 ? 'var(--color-band)' : 'var(--color-band-ink)'
+}

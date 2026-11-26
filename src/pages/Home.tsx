@@ -1,14 +1,66 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useLibrary } from '../store'
 import { finishedInYear, pagesOn, sessionsByDay } from '../derive'
 import { greeting, percent, streak, todayKey } from '../utils'
 import { NOTE_LABEL, type Book } from '../types'
-import { Cover, ProgressBar } from '../components/Bits'
+import { Cover } from '../components/Bits'
 import { Icon } from '../components/Icon'
 import { RecordDialog } from '../components/RecordDialog'
 import { useTimer } from '../components/Timer'
+import { useCountUp } from '../components/inicio/useCountUp'
+import { noteOrigin, reducedMotion } from '../motion'
 import { SettingsDialog } from './Settings'
 import { useAuth } from '../cloud/auth'
+
+/*
+ * La primera vez que se abre Inicio en la sesión, el libro de cuentas se enciende: prende la vela,
+ * las reglas de las metas se llenan y las cifras cuentan hasta su valor. Las visitas siguientes
+ * lo encuentran ya encendido y tranquilo.
+ */
+const LIT_KEY = 'libreria.home.lit'
+let unlit = (() => {
+  try {
+    return !sessionStorage.getItem(LIT_KEY)
+  } catch {
+    return false
+  }
+})()
+
+/** Otro número al azar que no caiga en el mismo elemento de una lista de `len`. */
+function reroll(seed: number, len: number) {
+  if (len < 2) return Math.random()
+  let next = seed
+  while (Math.floor(next * len) === Math.floor(seed * len)) next = Math.random()
+  return next
+}
+
+/**
+ * Cambio con salida y entrada: la ficha que se va se vuelve (`out`), y la nueva entra ya montada
+ * con su propia animación (`n` cuenta los cambios y sirve de clave). Sin movimiento, cambia al momento.
+ */
+function useSwap(ms = 140) {
+  const [out, setOut] = useState(false)
+  const [n, setN] = useState(0)
+  const timer = useRef(0)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const run = (change: () => void) => {
+    if (out) return
+    if (reducedMotion()) {
+      change()
+      setN((x) => x + 1)
+      return
+    }
+    setOut(true)
+    timer.current = window.setTimeout(() => {
+      change()
+      setN((x) => x + 1)
+      setOut(false)
+    }, ms)
+  }
+  /** Para cambios que no pueden esperar (empezar un libro): solo la entrada. */
+  const bump = () => setN((x) => x + 1)
+  return { out, n, run, bump }
+}
 
 export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; onGo: (path: string) => void }) {
   const { state, dispatch } = useLibrary()
@@ -20,6 +72,20 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
   const [goalsOpen, setGoalsOpen] = useState(false)
   const [seed, setSeed] = useState(() => Math.random())
   const [noteSeed, setNoteSeed] = useState(() => Math.random())
+  const [rolls, setRolls] = useState({ book: 0, note: 0 })
+  const draw = useSwap()
+  const card = useSwap()
+
+  const [lighting] = useState(() => unlit && !reducedMotion())
+  useEffect(() => {
+    if (!unlit) return
+    unlit = false
+    try {
+      sessionStorage.setItem(LIT_KEY, '1')
+    } catch {
+      // Sin almacenamiento de sesión se encenderá en cada carga, que tampoco molesta.
+    }
+  }, [])
 
   const byDay = useMemo(() => sessionsByDay(state), [state])
   const days = useMemo(() => new Set([...byDay.keys()]), [byDay])
@@ -38,7 +104,17 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
     .slice(0, 8)
   const { dailyPages, yearlyBooks } = state.goals
 
+  // Los libros que ya estaban sobre la mesa al llegar no se animan; uno que se empieza ahora se posa.
+  const [onDesk] = useState(() => new Set(reading.map((b) => b.id)))
+
   const date = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+
+  // El título también abre el libro: que vuele desde su portada, no desde el texto.
+  const openFromCard = (e: MouseEvent<HTMLElement>, id: string) => {
+    const cover = e.currentTarget.closest('.reading-card')?.querySelector<HTMLElement>('[data-vt-book]')
+    if (cover) noteOrigin(cover)
+    onOpenBook(id)
+  }
 
   return (
     <div className="home">
@@ -57,15 +133,29 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
               : 'La biblioteca está en silencio. ¿Qué tal si abres un libro?'}
           </p>
         </div>
-        <dl className="ledger">
+        <dl className={`ledger${lighting ? ' is-lighting' : ''}`}>
           <div className="ledger__row" title="Días seguidos con algún registro de lectura">
             <dt>Racha</dt>
             <dd>
-              <span className="ledger__figure figure">{run}</span>
+              <span className="ledger__figure figure">
+                <Count value={run} lighting={lighting} index={0} />
+              </span>
               <span className="ledger__unit">{run === 1 ? 'día seguido' : 'días seguidos'}</span>
+              <span className={`candle${run ? ' is-lit' : ''}`} aria-hidden>
+                <Icon name="candle" size={20} />
+              </span>
             </dd>
           </div>
-          <GoalRow label="Hoy" value={todayPages} goal={dailyPages} unit="páginas" empty="sin meta diaria" onSet={() => setGoalsOpen(true)} />
+          <GoalRow
+            label="Hoy"
+            value={todayPages}
+            goal={dailyPages}
+            unit="páginas"
+            empty="sin meta diaria"
+            onSet={() => setGoalsOpen(true)}
+            lighting={lighting}
+            index={1}
+          />
           <GoalRow
             label={`Reto ${year}`}
             value={finishedThisYear}
@@ -73,6 +163,8 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
             unit="libros"
             empty="sin reto anual"
             onSet={() => setGoalsOpen(true)}
+            lighting={lighting}
+            index={2}
           />
         </dl>
       </header>
@@ -88,34 +180,54 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
           <p className="muted empty-line">Ningún libro en lectura. Marca uno como «Leyendo» desde la biblioteca.</p>
         ) : (
           <div className="reading-cards">
-            {reading.map((b) => (
-              <article key={b.id} className="reading-card well">
-                <button type="button" className="reading-card__cover" onClick={() => onOpenBook(b.id)} aria-label={`Abrir ${b.title}`}>
-                  <Cover book={b} priority />
-                </button>
-                <div className="reading-card__body">
-                  <h3>
-                    <button type="button" className="reading-card__title" onClick={() => onOpenBook(b.id)}>
-                      {b.title}
-                    </button>
-                  </h3>
-                  <span className="muted small">{b.author}</span>
-                  <span className="reading-card__pct figure">{percent(b.pagesRead, b.totalPages)}%</span>
-                  <ProgressBar book={b} />
-                  <span className="small muted">
-                    Página {b.pagesRead} de {b.totalPages}
-                  </span>
-                  <div className="reading-card__actions">
-                    <button type="button" className="btn btn--sm" onClick={() => setRecordFor(b.id)}>
-                      <Icon name="feather" size={15} /> Registrar
-                    </button>
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => start(b.id)} disabled={timer?.bookId === b.id}>
-                      <Icon name="timer" size={15} /> {timer?.bookId === b.id ? 'En marcha' : 'Cronómetro'}
-                    </button>
+            {reading.map((b) => {
+              const pct = percent(b.pagesRead, b.totalPages)
+              return (
+                <article
+                  key={b.id}
+                  className={`reading-card${onDesk.has(b.id) ? '' : ' is-new'}`}
+                  onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget) onDesk.add(b.id)
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="reading-card__cover"
+                    data-vt-book={b.id}
+                    onClick={() => onOpenBook(b.id)}
+                    aria-label={`Abrir ${b.title}`}
+                  >
+                    <Cover book={b} priority />
+                  </button>
+                  <div className="reading-card__body">
+                    <h3>
+                      <button type="button" className="reading-card__title" onClick={(e) => openFromCard(e, b.id)}>
+                        {b.title}
+                      </button>
+                    </h3>
+                    <span className="muted small">{b.author}</span>
+                    <span className="reading-card__pct figure">{pct}%</span>
+                    <Meter value={pct} />
+                    <span className="small muted">
+                      Página {b.pagesRead} de {b.totalPages}
+                    </span>
+                    <div className="reading-card__actions">
+                      <button type="button" className="btn btn--sm" onClick={() => setRecordFor(b.id)}>
+                        <Icon name="feather" size={15} /> Registrar
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => start(b.id)}
+                        disabled={timer?.bookId === b.id}
+                      >
+                        <Icon name="timer" size={15} /> {timer?.bookId === b.id ? 'En marcha' : 'Cronómetro'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         )}
       </section>
@@ -125,21 +237,45 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
           <header className="block__head">
             <h2 id="que-leo">¿Qué leo ahora?</h2>
             {tbr.length > 1 && (
-              <button type="button" className="icon-btn" onClick={() => setSeed(Math.random())} aria-label="Sacar otro libro" title="Otro">
-                <Icon name="dice" />
+              <button
+                type="button"
+                className="icon-btn dice-btn"
+                onClick={() => {
+                  setRolls((r) => ({ ...r, book: r.book + 1 }))
+                  draw.run(() => setSeed((s) => reroll(s, tbr.length)))
+                }}
+                aria-label="Sacar otro libro"
+                title="Otro"
+              >
+                <span key={rolls.book} className={`dice${rolls.book ? ' is-rolling' : ''}`}>
+                  <Icon name="dice" />
+                </span>
               </button>
             )}
           </header>
           {pick ? (
-            <div className="draw__pick">
-              <button type="button" className="draw__cover" onClick={() => onOpenBook(pick.id)} aria-label={`Abrir ${pick.title}`}>
+            <div key={`${pick.id}-${draw.n}`} className={`draw__pick${draw.n ? ' is-in' : ''}${draw.out ? ' is-out' : ''}`}>
+              <button
+                type="button"
+                className="draw__cover"
+                data-vt-book={pick.id}
+                onClick={() => onOpenBook(pick.id)}
+                aria-label={`Abrir ${pick.title}`}
+              >
                 <Cover book={pick} />
               </button>
-              <div>
+              <div className="draw__text">
                 <h3 className="draw__title">{pick.title}</h3>
                 <span className="muted">{pick.author}</span>
                 <span className="muted small">{pick.totalPages} páginas</span>
-                <button type="button" className="btn btn--sm" onClick={() => dispatch({ type: 'setStatus', id: pick.id, status: 'leyendo' })}>
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  onClick={() => {
+                    dispatch({ type: 'setStatus', id: pick.id, status: 'leyendo' })
+                    draw.bump()
+                  }}
+                >
                   Empezar a leerlo
                 </button>
               </div>
@@ -153,13 +289,24 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
           <header className="block__head">
             <h2 id="nota-azar">Una nota al azar</h2>
             {state.notes.length > 1 && (
-              <button type="button" className="icon-btn" onClick={() => setNoteSeed(Math.random())} aria-label="Otra nota" title="Otra">
-                <Icon name="dice" />
+              <button
+                type="button"
+                className="icon-btn dice-btn"
+                onClick={() => {
+                  setRolls((r) => ({ ...r, note: r.note + 1 }))
+                  card.run(() => setNoteSeed((s) => reroll(s, state.notes.length)))
+                }}
+                aria-label="Otra nota"
+                title="Otra"
+              >
+                <span key={rolls.note} className={`dice${rolls.note ? ' is-rolling' : ''}`}>
+                  <Icon name="dice" />
+                </span>
               </button>
             )}
           </header>
           {note ? (
-            <figure>
+            <figure key={`${note.id}-${card.n}`} className={`index-card${card.n ? ' is-in' : ''}${card.out ? ' is-out' : ''}`}>
               <blockquote>{note.text}</blockquote>
               <figcaption>
                 {NOTE_LABEL[note.type]}
@@ -187,7 +334,7 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
           </header>
           <div className="cover-row">
             {recent.map((b) => (
-              <button key={b.id} type="button" onClick={() => onOpenBook(b.id)} aria-label={b.title} title={b.title}>
+              <button key={b.id} type="button" data-vt-book={b.id} onClick={() => onOpenBook(b.id)} aria-label={b.title} title={b.title}>
                 <Cover book={b} />
               </button>
             ))}
@@ -201,6 +348,21 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
   )
 }
 
+/** Una cifra del libro de cuentas: cuenta desde cero cuando se enciende y, después, de un valor al siguiente. */
+function Count({ value, lighting, index }: { value: number; lighting: boolean; index: number }) {
+  const shown = useCountUp(value, { start: lighting ? 0 : value, delay: lighting ? index * 120 : 0, duration: lighting ? 640 : 420 })
+  return <>{Math.round(shown)}</>
+}
+
+/** Regla de progreso: el relleno se desliza (transform) en vez de cambiar de ancho, así crece con suavidad. */
+function Meter({ value, thin }: { value: number; thin?: boolean }) {
+  return (
+    <span className={`pbar meter${thin ? ' pbar--thin' : ''}${value >= 100 ? ' is-full' : ''}`} role="presentation">
+      <span style={{ '--p': Math.min(100, value) / 100 } as React.CSSProperties} />
+    </span>
+  )
+}
+
 /** Una meta como fila del libro de cuentas: la cifra, la meta y una regla de progreso. */
 function GoalRow({
   label,
@@ -209,6 +371,8 @@ function GoalRow({
   unit,
   empty,
   onSet,
+  lighting,
+  index,
 }: {
   label: string
   value: number
@@ -216,23 +380,21 @@ function GoalRow({
   unit: string
   empty: string
   onSet: () => void
+  lighting: boolean
+  index: number
 }) {
   const pct = goal ? Math.min(100, Math.round((value / goal) * 100)) : 0
   return (
-    <div className="ledger__row">
+    <div className="ledger__row" style={{ '--i': index } as React.CSSProperties}>
       <dt>{label}</dt>
       <dd>
         <button type="button" className="goal" onClick={onSet} title="Ajustar metas">
           <span className={`ledger__figure figure${goal ? '' : ' ledger__figure--idle'}`}>
-            {value}
+            <Count value={value} lighting={lighting} index={index} />
             {goal ? <span className="ledger__of"> de {goal}</span> : null}
           </span>
           <span className="ledger__unit">{goal ? `${unit}, ${pct}%` : empty}</span>
-          {goal ? (
-            <span className="pbar pbar--thin" role="presentation">
-              <span style={{ width: `${pct}%` }} />
-            </span>
-          ) : null}
+          {goal ? <Meter value={pct} thin /> : null}
         </button>
       </dd>
     </div>

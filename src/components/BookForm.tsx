@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { Modal } from './Modal'
 import { Icon } from './Icon'
 import { Stars, Stepper } from './Bits'
@@ -6,6 +6,10 @@ import { useLibrary } from '../store'
 import { FORMAT_LABEL, STATUSES, STATUS_LABEL, type Book, type BookDraft, type BookFormat, type ReadingStatus } from '../types'
 import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
 import { fetchBookDetails, isPartialIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
+import { Autofill, NO_WAVE, useChangeCount, waveAttrs, type FillWave } from './formularios/Autofill'
+
+/** Orden en que se ven los campos que rellena el buscador: así se encienden, de arriba abajo. */
+const FILL_ORDER = ['title', 'author', 'totalPages', 'coverFront', 'color', 'publisher', 'year', 'isbn', 'language', 'synopsis'] as const
 
 interface Props {
   shelfId?: string
@@ -41,6 +45,8 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
   const [error, setError] = useState<string | null>(null)
   /** Color sacado de la portada al completar la ficha; su muestra se puede volver a elegir. */
   const [coverColor, setCoverColor] = useState<string | null>(null)
+  /** Campos que acaba de rellenar el buscador, para encenderlos uno tras otro. */
+  const [wave, setWave] = useState<FillWave>(NO_WAVE)
   const titleRef = useRef<HTMLInputElement>(null)
 
   // Valores actuales en una ref: la ficha se completa de forma asíncrona y no debe leer estado viejo.
@@ -143,6 +149,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
       }
     }
     setCoverColor(cover?.color ?? null)
+    setWave((w) => ({ gen: w.gen + 1, keys: FILL_ORDER.filter((k) => filled[k] !== undefined) }))
 
     // Estanterías: fuera las que añadió la elección anterior, dentro las del género de esta.
     const wanted = new Set(d.genres.map((g) => g.toLowerCase()))
@@ -156,6 +163,9 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
     titleRef.current?.focus()
   }
 
+  // La muestra del color de la portada se coloca en su balda cuando le toca en la tanda.
+  const coverWave = waveAttrs(wave, wave.keys.includes('color') ? 'color' : 'coverFront')
+
   const toggleShelf = (id: string) => setShelfIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   return (
@@ -163,24 +173,30 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
       {!book && <BookSearch onStart={() => (startRef.current = { ...valuesRef.current })} onPick={fillFrom} />}
       <form onSubmit={submit} className="form form--grid">
         <div className="form__covers">
-          <CoverInput label="Portada" value={coverFront} onChange={setCoverFront} onError={setError} />
+          <CoverInput label="Portada" value={coverFront} onChange={setCoverFront} onError={setError} wave={wave} />
           <CoverInput label="Contraportada" value={coverBack} onChange={setCoverBack} onError={setError} />
         </div>
 
         <div className="form__fields">
           <label className="field">
             <span>Título *</span>
-            <input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={160} />
+            <Autofill wave={wave} name="title">
+              <input ref={titleRef} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={160} />
+            </Autofill>
           </label>
           <label className="field">
             <span>Autor/a</span>
-            <input value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={160} />
+            <Autofill wave={wave} name="author">
+              <input value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={160} />
+            </Autofill>
           </label>
 
           <div className="field-row field-row--3">
             <label className="field">
               <span>Páginas *</span>
-              <input type="number" inputMode="numeric" min={1} step={1} value={totalPages} onChange={(e) => setTotalPages(e.target.value)} required />
+              <Autofill wave={wave} name="totalPages">
+                <input type="number" inputMode="numeric" min={1} step={1} value={totalPages} onChange={(e) => setTotalPages(e.target.value)} required />
+              </Autofill>
             </label>
             <label className="field">
               <span>Formato</span>
@@ -211,19 +227,19 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
 
           <div className="field-row field-row--3">
             {tracksPages && (
-              <label className="field">
+              <label className="field field--appear">
                 <span>Páginas leídas</span>
                 <input type="number" inputMode="numeric" min={0} max={total || undefined} value={pagesRead} onChange={(e) => setPagesRead(e.target.value)} />
               </label>
             )}
             {status !== 'deseado' && status !== 'por-leer' && (
-              <label className="field">
+              <label className="field field--appear">
                 <span>Empezado</span>
                 <input type="date" value={startDate} max={todayKey()} onChange={(e) => setStartDate(e.target.value)} />
               </label>
             )}
             {status === 'terminado' && (
-              <label className="field">
+              <label className="field field--appear">
                 <span>Terminado</span>
                 <input type="date" value={endDate} max={todayKey()} onChange={(e) => setEndDate(e.target.value)} />
               </label>
@@ -265,9 +281,11 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
             <div className="swatches">
               {coverColor && (
                 <button
+                  key={coverColor}
                   type="button"
-                  className={`swatch${color === coverColor ? ' is-on' : ''}`}
-                  style={{ background: coverColor }}
+                  className={`swatch swatch--cover${color === coverColor ? ' is-on' : ''}`}
+                  data-filled={coverWave['data-filled']}
+                  style={{ ...coverWave.style, background: coverColor }}
                   aria-label="Color tomado de la portada"
                   aria-pressed={color === coverColor}
                   title="De la portada"
@@ -292,26 +310,36 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
             <div className="field-row">
               <label className="field">
                 <span>Editorial</span>
-                <input value={publisher} onChange={(e) => setPublisher(e.target.value)} maxLength={120} />
+                <Autofill wave={wave} name="publisher">
+                  <input value={publisher} onChange={(e) => setPublisher(e.target.value)} maxLength={120} />
+                </Autofill>
               </label>
               <label className="field">
                 <span>Año</span>
-                <input type="number" inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value)} />
+                <Autofill wave={wave} name="year">
+                  <input type="number" inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value)} />
+                </Autofill>
               </label>
               <label className="field">
                 <span>ISBN</span>
-                <input value={isbn} onChange={(e) => setIsbn(e.target.value)} maxLength={20} autoComplete="off" />
+                <Autofill wave={wave} name="isbn">
+                  <input value={isbn} onChange={(e) => setIsbn(e.target.value)} maxLength={20} autoComplete="off" />
+                </Autofill>
               </label>
               <label className="field">
                 <span>Idioma</span>
-                <input value={language} onChange={(e) => setLanguage(e.target.value)} maxLength={40} />
+                <Autofill wave={wave} name="language">
+                  <input value={language} onChange={(e) => setLanguage(e.target.value)} maxLength={40} />
+                </Autofill>
               </label>
             </div>
           </details>
 
           <label className="field">
             <span>Sinopsis (se ve en la contraportada si no hay foto)</span>
-            <textarea value={synopsis} onChange={(e) => setSynopsis(e.target.value)} rows={4} maxLength={2000} />
+            <Autofill wave={wave} name="synopsis">
+              <textarea value={synopsis} onChange={(e) => setSynopsis(e.target.value)} rows={4} maxLength={2000} />
+            </Autofill>
           </label>
 
           {error && <p className="error">{error}</p>}
@@ -331,45 +359,81 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
   )
 }
 
+const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types).includes('Files')
+
 function CoverInput({
   label,
   value,
   onChange,
   onError,
+  wave = NO_WAVE,
 }: {
   label: string
   value?: string
   onChange: (v: string | undefined) => void
   onError: (e: string | null) => void
+  wave?: FillWave
 }) {
   const input = useRef<HTMLInputElement>(null)
+  const [over, setOver] = useState(false)
+  // Cada imagen nueva se monta de nuevo y se revela; la que ya estaba al abrir, no.
+  const version = useChangeCount(value)
+  const take = async (f?: File) => {
+    if (!f) return
+    try {
+      onChange(await fileToDataUrl(f))
+      onError(null)
+    } catch (err) {
+      onError((err as Error).message)
+    }
+  }
   return (
     <div className="cover-input">
-      <button type="button" className="cover-input__drop" onClick={() => input.current?.click()} aria-label={`Elegir ${label.toLowerCase()}`}>
+      <button
+        type="button"
+        className={`cover-input__drop${value ? ' has-image' : ''}${over ? ' is-over' : ''}`}
+        onClick={() => input.current?.click()}
+        aria-label={`Elegir ${label.toLowerCase()}`}
+        onDragEnter={(e) => {
+          if (!hasFiles(e)) return
+          e.preventDefault()
+          setOver(true)
+        }}
+        onDragOver={(e) => {
+          if (!hasFiles(e)) return
+          e.preventDefault()
+          e.dataTransfer.dropEffect = 'copy'
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false)
+        }}
+        onDrop={(e) => {
+          e.preventDefault()
+          setOver(false)
+          take(Array.from(e.dataTransfer.files).find((f) => f.type.startsWith('image/')))
+        }}
+      >
         {value ? (
-          <img src={value} alt="" />
+          <img key={version} src={value} alt="" data-develop={version > 0 || undefined} {...waveAttrs(wave, 'coverFront')} />
         ) : (
-          <span>
-            ＋<br />
-            {label}
+          <span className="cover-input__empty">
+            <Icon name="plus" size={22} />
+            <span>{label}</span>
           </span>
         )}
+        <span className="cover-input__over" aria-hidden="true">
+          Suéltala aquí
+        </span>
       </button>
       <input
         ref={input}
         type="file"
         accept="image/*"
         hidden
-        onChange={async (e) => {
+        onChange={(e) => {
           const f = e.target.files?.[0]
           e.target.value = ''
-          if (!f) return
-          try {
-            onChange(await fileToDataUrl(f))
-            onError(null)
-          } catch (err) {
-            onError((err as Error).message)
-          }
+          take(f)
         }}
       />
       {value && (
@@ -514,10 +578,25 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
       <p id="ol-status" className={`small ${error ? 'error' : 'muted'}`} role="status">
         {status}
       </p>
-      {hits && hits.length > 0 && (
+      {searching ? (
+        // Solo mientras Open Library responde de verdad: filas vacías con un brillo lento.
+        <ul className="ol-search__hits ol-search__hits--loading" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <li key={i} style={{ '--i': i } as CSSProperties}>
+              <span className="ol-skel">
+                <span className="ol-skel__cover" />
+                <span className="ol-skel__lines">
+                  <span />
+                  <span />
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : hits && hits.length > 0 ? (
         <ul className="ol-search__hits">
-          {hits.map((h) => (
-            <li key={h.key}>
+          {hits.map((h, i) => (
+            <li key={h.key} style={{ '--i': i } as CSSProperties}>
               <button
                 type="button"
                 className={done?.key === h.key ? 'is-on' : ''}
@@ -525,7 +604,13 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
                 aria-disabled={!!filling || undefined}
                 aria-busy={filling === h.key || undefined}
               >
-                {thumbUrl(h) ? <img src={thumbUrl(h)} alt="" loading="lazy" width={32} height={46} /> : <span className="ol-noimg" aria-hidden="true">❦</span>}
+                {thumbUrl(h) ? (
+                  <img src={thumbUrl(h)} alt="" loading="lazy" width={32} height={46} />
+                ) : (
+                  <span className="ol-noimg" aria-hidden="true">
+                    <Icon name="books" size={16} />
+                  </span>
+                )}
                 <span>
                   <strong>{h.title}</strong>
                   <small>
@@ -535,11 +620,16 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
                     {h.language && h.language !== 'Español' ? ` (${h.language})` : ''}
                   </small>
                 </span>
+                {done?.key === h.key && (
+                  <span className="ol-hit__check" aria-hidden="true">
+                    <Icon name="check" size={16} />
+                  </span>
+                )}
               </button>
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
     </div>
   )
 }

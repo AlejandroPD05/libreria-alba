@@ -22,6 +22,7 @@ button, input, select, textarea { font: inherit; }
 [data-slot]:has(> img) > :not(img):not([data-keep]) { display: none !important; }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
-@media (prefers-reduced-motion: reduce) { *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) { --rise: 0px; --rise-sm: 0px; --pop-from: 1; --press-scale: 1; --stagger: 0ms; } :root:not([data-motion]) *, :root:not([data-motion]) *::before, :root:not([data-motion]) *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+:root[data-motion='reduced'] { --rise: 0px; --rise-sm: 0px; --pop-from: 1; --press-scale: 1; --stagger: 0ms; } :root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after { animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 /* photographs: warm high=-12 */
 [data-slot] > img { filter: sepia(0.28) saturate(0.94) brightness(0.96); }
