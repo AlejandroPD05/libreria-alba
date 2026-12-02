@@ -7,7 +7,7 @@ import { cloudEnabled } from '../cloud/config'
 import { UploadLocalButton } from '../cloud/CloudImport'
 import { timerKey } from '../components/Timer'
 import { useInstall } from '../pwa'
-import { systemReducesMotion, useMotionPref, useThemePref, type MotionPref, type ThemePref } from '../theme'
+import { SKINS, systemReducesMotion, useMotionPref, useSkin, useThemePref, type MotionPref, type ThemePref } from '../theme'
 import { Icon, type IconName } from '../components/Icon'
 import { useSegmentThumb } from '../components/formularios/useSegmentThumb'
 
@@ -362,6 +362,7 @@ const MOTIONS: { value: MotionPref; label: string }[] = [
 function AppearanceSection() {
   const [pref, setPref] = useThemePref()
   const [motion, setMotion] = useMotionPref()
+  const [skin, setSkin] = useSkin()
   const themeThumb = useSegmentThumb(pref)
   const motionThumb = useSegmentThumb(motion)
   return (
@@ -369,10 +370,58 @@ function AppearanceSection() {
       <h3 className="settings__h" id="apariencia">
         Apariencia
       </h3>
+
+      <h4 className="appearance__sub" id="tema">
+        Tema
+      </h4>
+      <div
+        className="skin-picker"
+        role="radiogroup"
+        aria-labelledby="tema"
+        onKeyDown={radioKeys(
+          SKINS.map((s) => s.value),
+          skin,
+          setSkin,
+        )}
+      >
+        {SKINS.map((s) => (
+          <button
+            key={s.value}
+            type="button"
+            role="radio"
+            aria-checked={skin === s.value}
+            tabIndex={skin === s.value ? 0 : -1}
+            className={`skin-card skin-card--${s.value}${skin === s.value ? ' is-on' : ''}`}
+            onClick={() => setSkin(s.value)}
+          >
+            <span className="skin-card__preview" aria-hidden="true">
+              <span className="skin-card__half skin-card__half--light">
+                <span className="skin-card__ink" />
+                <span className="skin-card__accent" />
+              </span>
+              <span className="skin-card__half skin-card__half--dark">
+                <span className="skin-card__ink" />
+                <span className="skin-card__accent" />
+              </span>
+            </span>
+            <span className="skin-card__name">{s.label}</span>
+            <span className="skin-card__modes">{s.summary}</span>
+            {skin === s.value && (
+              <span className="skin-card__check" aria-hidden="true">
+                <Icon name="check" size={14} />
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      <h4 className="appearance__sub" id="modo">
+        Modo
+      </h4>
       <div
         className="segmented appearance__choice"
         role="radiogroup"
-        aria-labelledby="apariencia"
+        aria-labelledby="modo"
         ref={themeThumb}
         onKeyDown={radioKeys(
           THEMES.map((t) => t.value),

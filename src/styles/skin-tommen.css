@@ -1,0 +1,586 @@
+/* ---------------------------------------------------------------- Tema Los chicos de Tommen: Tommen College (claro) y noche en Ballylaggin (oscuro)
+   Todo cuelga de :root[data-skin='tommen'] (y [data-theme='dark'] para el modo oscuro).
+   Este archivo se importa el último en src/styles.css para que sus valores ganen.
+   De día, el colegio: papel blanco roto, tinta azul marino, verde botella y las rayas horizontales
+   de una camiseta de rugby (marino, blanco y verde), con un 13 de dorsal detrás del saludo.
+   De noche, Ballylaggin bajo la lluvia: pizarra mojada, la luz ámbar de una farola y su reflejo en el suelo.
+   Los colores literales solo viven en los bloques de variables; el resto del archivo los usa por nombre. */
+:root {
+  /* Vista previa en Ajustes (fija, sea cual sea el tema activo) */
+  --skin-tommen-paper: oklch(96.6% 0.005 145);
+  --skin-tommen-paper-dark: oklch(21% 0.018 250);
+  --skin-tommen-ink: oklch(25% 0.07 262);
+  --skin-tommen-ink-dark: oklch(93% 0.01 230);
+  --skin-tommen-accent: oklch(43% 0.095 158);
+  --skin-tommen-accent-dark: oklch(79% 0.14 72);
+  --skin-tommen-hoops: linear-gradient(
+    180deg,
+    oklch(45% 0.1 158) 0 35%,
+    oklch(99% 0.003 145) 35% 55%,
+    oklch(27% 0.075 262) 55% 100%
+  );
+}
+
+/* Paleta en crudo: los valores de los dos modos viven aquí, en :root, y los bloques del tema
+   (más abajo) los reparten por nombre. Así no hay ningún color literal fuera de un bloque de variables. */
+:root {
+  /* Tommen College, de día */
+  --tommen-day-paper: oklch(96.6% 0.005 145);
+  --tommen-day-paper-2: oklch(99% 0.003 145);
+  --tommen-day-paper-3: oklch(92.5% 0.01 160);
+  --tommen-day-ink: oklch(25% 0.07 262);
+  --tommen-day-ink-2: oklch(33% 0.07 260);
+  --tommen-day-muted: oklch(47% 0.045 255);
+  --tommen-day-rule: oklch(86% 0.015 220);
+  --tommen-day-accent: oklch(43% 0.095 158);
+  --tommen-day-accent-2: oklch(37% 0.085 158);
+  --tommen-day-accent-ink: oklch(99% 0.003 145);
+  --tommen-day-accent-fg: oklch(42% 0.095 158);
+  --tommen-day-focus: oklch(47% 0.17 258);
+  --tommen-day-focus-band: oklch(86% 0.13 90);
+  --tommen-day-gold: oklch(79% 0.14 86);
+  --tommen-day-gold-2: oklch(88% 0.1 92);
+  --tommen-day-band: oklch(24% 0.065 262);
+  --tommen-day-band-2: oklch(29% 0.07 262);
+  --tommen-day-band-3: oklch(36% 0.07 260);
+  --tommen-day-band-ink: oklch(97% 0.005 145);
+  --tommen-day-band-muted: oklch(82% 0.03 250);
+  --tommen-day-scrim: oklch(22% 0.06 262 / 0.55);
+  --tommen-day-error: oklch(50% 0.19 27);
+  --tommen-day-success: oklch(46% 0.1 150);
+  --tommen-day-error-paper: oklch(95.5% 0.025 27);
+  --tommen-day-success-paper: oklch(95% 0.03 155);
+  --tommen-day-hairline-ink: oklch(25% 0.07 262 / 0.12);
+  --tommen-day-glass: oklch(96.6% 0.005 145 / 0.8);
+  --tommen-day-wood: oklch(37% 0.06 160);
+  --tommen-day-wood-2: oklch(31% 0.05 160);
+  --tommen-day-wood-light: oklch(52% 0.06 160);
+  --tommen-day-hoop-a: oklch(27% 0.075 262);
+  --tommen-day-hoop-b: oklch(99% 0.003 145);
+  --tommen-day-hoop-c: oklch(45% 0.1 158);
+  --tommen-day-plate: oklch(99% 0.003 145);
+  --tommen-day-plate-2: oklch(89% 0.01 240);
+  --tommen-day-plate-edge: oklch(68% 0.02 245);
+  --tommen-day-plate-ink: oklch(25% 0.07 262);
+  --tommen-day-rivet: oklch(60% 0.02 245);
+  --tommen-day-numeral: oklch(43% 0.095 158 / 0.3);
+  --tommen-day-numeral-shadow: oklch(25% 0.07 262 / 0.05);
+  --tommen-day-shadow-1: 0 1px 2px oklch(25% 0.07 262 / 0.1), 0 2px 5px oklch(25% 0.07 262 / 0.06);
+  --tommen-day-shadow-2: 0 1px 2px oklch(25% 0.07 262 / 0.08), 0 4px 10px oklch(25% 0.07 262 / 0.08), 0 12px 24px oklch(25% 0.07 262 / 0.08);
+  --tommen-day-shadow-3: 0 2px 4px oklch(25% 0.07 262 / 0.1), 0 12px 24px oklch(25% 0.07 262 / 0.14), 0 28px 60px oklch(25% 0.07 262 / 0.16);
+  --tommen-day-shadow-book: 1px 0 1px oklch(20% 0.05 262 / 0.25), 3px 4px 10px oklch(25% 0.06 262 / 0.2);
+  --tommen-day-lamp-manana: oklch(97% 0.03 225 / 0.65);
+  --tommen-day-vignette-manana: oklch(55% 0.03 250 / 0.07);
+  --tommen-day-lamp-atardecer: oklch(90% 0.09 78 / 0.42);
+  --tommen-day-vignette-atardecer: oklch(40% 0.05 255 / 0.12);
+  --tommen-day-lamp-noche: oklch(88% 0.07 80 / 0.32);
+  --tommen-day-vignette-noche: oklch(35% 0.05 260 / 0.16);
+  --tommen-day-texture-wood: repeating-linear-gradient(180deg, oklch(100% 0 0 / 0.018) 0 1px, transparent 1px 6px, oklch(0% 0 0 / 0.025) 6px 7px, transparent 7px 13px);
+  --tommen-day-lamp-tarde: oklch(97% 0.045 95 / 0.55);
+  --tommen-day-vignette-tarde: oklch(45% 0.04 255 / 0.09);
+
+  /* Noche en Ballylaggin */
+  --tommen-night-paper: oklch(21% 0.018 250);
+  --tommen-night-paper-2: oklch(25% 0.02 250);
+  --tommen-night-paper-3: oklch(30% 0.024 248);
+  --tommen-night-ink: oklch(93% 0.01 230);
+  --tommen-night-ink-2: oklch(86% 0.015 235);
+  --tommen-night-muted: oklch(74% 0.025 240);
+  --tommen-night-rule: oklch(36% 0.025 245);
+  --tommen-night-accent: oklch(50% 0.105 158);
+  --tommen-night-accent-2: oklch(44% 0.095 158);
+  --tommen-night-accent-ink: oklch(98% 0.005 145);
+  --tommen-night-accent-fg: oklch(78% 0.12 158);
+  --tommen-night-accent-edge: oklch(72% 0.12 158);
+  --tommen-night-focus: oklch(83% 0.13 75);
+  --tommen-night-focus-band: oklch(83% 0.13 75);
+  --tommen-night-gold: oklch(79% 0.14 72);
+  --tommen-night-gold-2: oklch(87% 0.11 80);
+  --tommen-night-band: oklch(15.5% 0.02 255);
+  --tommen-night-band-2: oklch(19% 0.024 255);
+  --tommen-night-band-3: oklch(26% 0.03 252);
+  --tommen-night-band-ink: oklch(93% 0.01 230);
+  --tommen-night-band-muted: oklch(78% 0.025 240);
+  --tommen-night-scrim: oklch(8% 0.02 255 / 0.65);
+  --tommen-night-error: oklch(72% 0.15 27);
+  --tommen-night-success: oklch(76% 0.12 155);
+  --tommen-night-danger: oklch(52% 0.19 27);
+  --tommen-night-error-paper: oklch(29% 0.06 27);
+  --tommen-night-success-paper: oklch(29% 0.05 155);
+  --tommen-night-hairline-ink: oklch(93% 0.01 230 / 0.12);
+  --tommen-night-glass: oklch(21% 0.018 250 / 0.76);
+  --tommen-night-wood: oklch(30% 0.045 165);
+  --tommen-night-wood-2: oklch(24% 0.035 165);
+  --tommen-night-wood-light: oklch(44% 0.055 165);
+  --tommen-night-hoop-a: oklch(27% 0.04 255);
+  --tommen-night-hoop-b: oklch(74% 0.12 72);
+  --tommen-night-hoop-c: oklch(42% 0.085 158);
+  --tommen-night-plate: oklch(88% 0.01 240);
+  --tommen-night-plate-2: oklch(76% 0.015 240);
+  --tommen-night-plate-edge: oklch(55% 0.02 245);
+  --tommen-night-plate-ink: oklch(19% 0.03 255);
+  --tommen-night-rivet: oklch(48% 0.02 245);
+  --tommen-night-numeral: oklch(93% 0.01 230 / 0.13);
+  --tommen-night-numeral-shadow: oklch(79% 0.14 72 / 0.05);
+  --tommen-night-reflection: oklch(76% 0.14 70 / 0.13);
+  --tommen-night-rain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(205,220,240)' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='rgb(205,220,240)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='url(%23g)' stroke-width='1' stroke-linecap='round' fill='none'%3E%3Cpath d='M24 6L12.4 58' stroke-opacity='0.85'/%3E%3Cpath d='M78 20L69.6 58' stroke-opacity='0.55'/%3E%3Cpath d='M112 50L101.8 96' stroke-opacity='0.7'/%3E%3Cpath d='M46 74L33.6 130' stroke-opacity='0.95'/%3E%3Cpath d='M92 104L83.1 144' stroke-opacity='0.6'/%3E%3Cpath d='M16 118L6.2 162' stroke-opacity='0.7'/%3E%3Cpath d='M66 132L55.8 178' stroke-opacity='0.8'/%3E%3C/g%3E%3C/svg%3E");
+  --tommen-night-shadow-1: 0 1px 2px oklch(5% 0.02 255 / 0.45), 0 2px 6px oklch(5% 0.02 255 / 0.3);
+  --tommen-night-shadow-2: 0 1px 2px oklch(5% 0.02 255 / 0.4), 0 4px 12px oklch(5% 0.02 255 / 0.32), 0 14px 32px oklch(5% 0.02 255 / 0.38);
+  --tommen-night-shadow-3: 0 2px 4px oklch(5% 0.02 255 / 0.45), 0 12px 28px oklch(5% 0.02 255 / 0.5), 0 32px 72px oklch(5% 0.02 255 / 0.55);
+  --tommen-night-shadow-book: 1px 0 1px oklch(5% 0.02 255 / 0.5), 3px 4px 10px oklch(5% 0.02 255 / 0.45);
+  --tommen-night-lamp-color: oklch(74% 0.15 68 / 0.26);
+  --tommen-night-vignette: oklch(9% 0.02 255 / 0.6);
+}
+
+/* ---------------------------------------------------------------- Tommen College (claro) */
+:root[data-skin='tommen'] {
+  /* Papel blanco roto y nítido, tinta azul marino, verde botella */
+  --color-paper: var(--tommen-day-paper);
+  --color-paper-2: var(--tommen-day-paper-2);
+  --color-paper-3: var(--tommen-day-paper-3);
+  --color-ink: var(--tommen-day-ink);
+  --color-ink-2: var(--tommen-day-ink-2);
+  --color-muted: var(--tommen-day-muted);
+  --color-rule: var(--tommen-day-rule);
+  --color-accent: var(--tommen-day-accent);
+  --color-accent-2: var(--tommen-day-accent-2);
+  --color-accent-ink: var(--tommen-day-accent-ink);
+  --color-accent-fg: var(--tommen-day-accent-fg);
+  --color-focus: var(--tommen-day-focus);
+  --color-focus-band: var(--tommen-day-focus-band);
+  /* El oro es el de las copas y los ribetes: se queda para «terminado» y la vela */
+  --color-gold: var(--tommen-day-gold);
+  --color-gold-2: var(--tommen-day-gold-2);
+  /* Las superficies oscuras (fondo de la estantería, cronómetro, avisos): azul marino de chándal */
+  --color-band: var(--tommen-day-band);
+  --color-band-2: var(--tommen-day-band-2);
+  --color-band-3: var(--tommen-day-band-3);
+  --color-band-ink: var(--tommen-day-band-ink);
+  --color-band-muted: var(--tommen-day-band-muted);
+  --color-scrim: var(--tommen-day-scrim);
+  --color-error: var(--tommen-day-error);
+  --color-success: var(--tommen-day-success);
+  --color-danger: var(--color-error);
+  --color-error-paper: var(--tommen-day-error-paper);
+  --color-success-paper: var(--tommen-day-success-paper);
+  --color-hairline-ink: var(--tommen-day-hairline-ink);
+  --color-glass: var(--tommen-day-glass);
+  /* El mueble es una taquilla pintada de verde, no madera */
+  --color-wood: var(--tommen-day-wood);
+  --color-wood-2: var(--tommen-day-wood-2);
+  --color-wood-light: var(--tommen-day-wood-light);
+
+  /* Las rayas de la camiseta y la placa de la taquilla */
+  --tommen-hoop-a: var(--tommen-day-hoop-a);
+  --tommen-hoop-b: var(--tommen-day-hoop-b);
+  --tommen-hoop-c: var(--tommen-day-hoop-c);
+  --tommen-hoops: linear-gradient(180deg, var(--tommen-hoop-c) 0 35%, var(--tommen-hoop-b) 35% 55%, var(--tommen-hoop-a) 55% 100%);
+  --tommen-plate: var(--tommen-day-plate);
+  --tommen-plate-2: var(--tommen-day-plate-2);
+  --tommen-plate-edge: var(--tommen-day-plate-edge);
+  --tommen-plate-ink: var(--tommen-day-plate-ink);
+  --tommen-rivet: var(--tommen-day-rivet);
+  /* El 13 de dorsal: solo el contorno, muy claro, y una sombra plana desplazada */
+  --tommen-numeral: var(--tommen-day-numeral);
+  --tommen-numeral-shadow: var(--tommen-day-numeral-shadow);
+  /* Balón de rugby (marca y adornos): máscara, el color lo pone el fondo */
+  --tommen-ball: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='32' height='32' fill='white'/%3E%3Cg transform='rotate(-35 16 16)' fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath d='M2.6 16Q16 6 29.4 16M2.6 16Q16 26 29.4 16' stroke-width='1.3'/%3E%3Cpath d='M12 9.1v4.7M14.7 8.7v4.7M17.3 8.7v4.7M20 9.1v4.7' stroke-width='1.5'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Cellipse cx='16' cy='16' rx='14.8' ry='9.6' transform='rotate(-35 16 16)'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* Sombras frías y más cortas: luz de día en un aula */
+  --shadow-1: var(--tommen-day-shadow-1);
+  --shadow-2: var(--tommen-day-shadow-2);
+  --shadow-3: var(--tommen-day-shadow-3);
+  --shadow-book: var(--tommen-day-shadow-book);
+
+  /* Luz de día por las ventanas del aula: fría por la mañana, dorada al caer la tarde */
+  --lamp-manana: var(--tommen-day-lamp-manana);
+  --vignette-manana: var(--tommen-day-vignette-manana);
+  --lamp-atardecer: var(--tommen-day-lamp-atardecer);
+  --vignette-atardecer: var(--tommen-day-vignette-atardecer);
+  --lamp-noche: var(--tommen-day-lamp-noche);
+  --vignette-noche: var(--tommen-day-vignette-noche);
+  --grain-opacity: 0.45;
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .15 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Chapa de taquilla: un cepillado horizontal muy fino en vez de la veta de la madera */
+  --texture-wood: var(--tommen-day-texture-wood);
+
+  /* Formas: deportivas, esquinas cortas */
+  --radius-card: 4px;
+  --radius-control: 3px;
+  --radius-sm: 2px;
+  --radius-pill: 4px;
+
+  /* Letras: Oswald para titulares, cifras, botones y etiquetas; Archivo para leer */
+  --font-display: 'Oswald Variable', 'Oswald', 'Arial Narrow', 'Roboto Condensed', ui-sans-serif, sans-serif;
+  --font-outlier: 'Oswald Variable', 'Oswald', 'Archivo Narrow', 'Arial Narrow', ui-sans-serif, sans-serif;
+  --display-weight: 600;
+  --tracking-display: 0.005em;
+}
+
+/* La tarde (sin data-daypart propio) usa la luz base: con html[...] gana a :root pero no a las horas del día. */
+html[data-skin='tommen'] {
+  --lamp-color: var(--tommen-day-lamp-tarde);
+  --vignette: var(--tommen-day-vignette-tarde);
+}
+
+/* ---------------------------------------------------------------- Noche en Ballylaggin (oscuro) */
+:root[data-skin='tommen'][data-theme='dark'] {
+  /* Pizarra mojada, tinta blanca fría, verde hondo y el ámbar de la farola */
+  --color-paper: var(--tommen-night-paper);
+  --color-paper-2: var(--tommen-night-paper-2);
+  --color-paper-3: var(--tommen-night-paper-3);
+  --color-ink: var(--tommen-night-ink);
+  --color-ink-2: var(--tommen-night-ink-2);
+  --color-muted: var(--tommen-night-muted);
+  --color-rule: var(--tommen-night-rule);
+  --color-accent: var(--tommen-night-accent);
+  --color-accent-2: var(--tommen-night-accent-2);
+  --color-accent-ink: var(--tommen-night-accent-ink);
+  --color-accent-fg: var(--tommen-night-accent-fg);
+  /* Canto claro de los botones verdes: el verde hondo no llega a 3:1 sobre la pizarra */
+  --tommen-accent-edge: var(--tommen-night-accent-edge);
+  --color-focus: var(--tommen-night-focus);
+  --color-focus-band: var(--tommen-night-focus-band);
+  --color-gold: var(--tommen-night-gold);
+  --color-gold-2: var(--tommen-night-gold-2);
+  --color-band: var(--tommen-night-band);
+  --color-band-2: var(--tommen-night-band-2);
+  --color-band-3: var(--tommen-night-band-3);
+  --color-band-ink: var(--tommen-night-band-ink);
+  --color-band-muted: var(--tommen-night-band-muted);
+  --color-scrim: var(--tommen-night-scrim);
+  --color-error: var(--tommen-night-error);
+  --color-success: var(--tommen-night-success);
+  --color-danger: var(--tommen-night-danger);
+  --color-error-paper: var(--tommen-night-error-paper);
+  --color-success-paper: var(--tommen-night-success-paper);
+  --color-hairline-ink: var(--tommen-night-hairline-ink);
+  --color-glass: var(--tommen-night-glass);
+  --color-wood: var(--tommen-night-wood);
+  --color-wood-2: var(--tommen-night-wood-2);
+  --color-wood-light: var(--tommen-night-wood-light);
+
+  --tommen-hoop-a: var(--tommen-night-hoop-a);
+  --tommen-hoop-b: var(--tommen-night-hoop-b);
+  --tommen-hoop-c: var(--tommen-night-hoop-c);
+  --tommen-plate: var(--tommen-night-plate);
+  --tommen-plate-2: var(--tommen-night-plate-2);
+  --tommen-plate-edge: var(--tommen-night-plate-edge);
+  --tommen-plate-ink: var(--tommen-night-plate-ink);
+  --tommen-rivet: var(--tommen-night-rivet);
+  --tommen-numeral: var(--tommen-night-numeral);
+  --tommen-numeral-shadow: var(--tommen-night-numeral-shadow);
+  /* El charco: la luz de la farola reflejada en el suelo mojado */
+  --tommen-reflection: var(--tommen-night-reflection);
+  /* Lluvia: rayas finas en diagonal que se afinan por arriba; la losa mide 120 × 180 y la caída avanza 120 × 540 por vuelta */
+  --tommen-rain: var(--tommen-night-rain);
+
+  --shadow-1: var(--tommen-night-shadow-1);
+  --shadow-2: var(--tommen-night-shadow-2);
+  --shadow-3: var(--tommen-night-shadow-3);
+  --shadow-book: var(--tommen-night-shadow-book);
+
+  /* La farola: un charco de luz ámbar arriba a la derecha */
+  --lamp-x: 80%;
+  --lamp-y: -6%;
+  --lamp-size: 58% 62%;
+  --lamp-color: var(--tommen-night-lamp-color);
+  --vignette: var(--tommen-night-vignette);
+  --grain-opacity: 0.8;
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .87 0 0 0 0 .95 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ================================================================ Piezas (los dos modos) */
+
+/* ---------------------------------------------------------------- Barra superior: las rayas de la camiseta debajo */
+:root[data-skin='tommen'] .topbar {
+  border-bottom-color: transparent;
+}
+:root[data-skin='tommen'] .topbar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: var(--tommen-hoops);
+  pointer-events: none;
+}
+/* La marca: un balón de rugby en vez del florón; al pasar por encima gira como en una patada */
+:root[data-skin='tommen'] .brand__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0;
+  background: var(--color-accent-fg);
+  -webkit-mask: var(--tommen-ball) center / contain no-repeat;
+  mask: var(--tommen-ball) center / contain no-repeat;
+}
+:root[data-skin='tommen'] .brand:hover .brand__mark {
+  transform: rotate(-30deg);
+}
+:root[data-skin='tommen'] .brand__name {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+:root[data-skin='tommen'] .topnav a {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+:root[data-skin='tommen'] .nav-ink {
+  height: 3px;
+  border-radius: 0;
+}
+
+/* ---------------------------------------------------------------- Cabeceras: filete grueso marino y uno fino verde, como un cuello de camiseta */
+:root[data-skin='tommen'] :is(.page-head, .desk-head) {
+  border-bottom: 0;
+  background:
+    linear-gradient(var(--color-ink), var(--color-ink)) left bottom 4px / 100% 3px no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) left bottom / 100% 2px no-repeat;
+}
+:root[data-skin='tommen'] :is(.page-head h1, .desk-head h1) {
+  font-size: clamp(var(--text-3xl), 3.4vw, 2.75rem);
+  line-height: 1;
+}
+:root[data-skin='tommen'] .detail__tabs {
+  border-top-width: 3px;
+}
+:root[data-skin='tommen'] :is(.desk-head__date, .page-head__meta, .tag, .status-pill, .calendar__wd, .calendar__day, .bars__label, .note__type, .stamp__word) {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* El 13 del dorsal detrás del saludo: solo contorno, lo leen los ojos y no el lector de pantalla */
+:root[data-skin='tommen'] .desk-head__title {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-skin='tommen'] .desk-head__title::before {
+  content: '13';
+  content: '13' / '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  z-index: -1;
+  font: 700 clamp(6rem, 11vw, 9rem) / 0.8 var(--font-display);
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--tommen-numeral);
+  text-shadow: 0.06em 0.05em 0 var(--tommen-numeral-shadow);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* En el móvil el 13 va arriba, junto al saludo, y el texto le deja su hueco */
+@media (max-width: 40rem) {
+  :root[data-skin='tommen'] .desk-head__title::before {
+    top: 0;
+    bottom: auto;
+    font-size: 4.25rem;
+  }
+  :root[data-skin='tommen'] .desk-head__title > :is(h1, .lead, .desk-head__date) {
+    padding-inline-end: 4.5rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Cifras grandes en letra de dorsal */
+:root[data-skin='tommen'] :is(.ledger__figure, .reading-card__pct, .progress__pct, .tile dd, .calendar__summary dd) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ---------------------------------------------------------------- Botones: esquinas cortas y letra condensada */
+:root[data-skin='tommen'] .btn {
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+:root[data-skin='tommen'] .btn--ghost {
+  border-width: 2px;
+}
+
+/* Las casillas para soltar portadas: borde de campo (3:1) mientras esperan */
+:root[data-skin='tommen'] .form__covers .cover-input__drop:not(:hover, .has-image, .is-over) {
+  border-color: var(--color-field-border);
+}
+
+/* ---------------------------------------------------------------- Inicio: fichas con las rayas arriba */
+:root[data-skin='tommen'] .reading-card {
+  padding-top: calc(var(--space-lg) + var(--space-xs));
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+:root[data-skin='tommen'] .reading-card::before {
+  inset: 0 0 auto;
+  height: 6px;
+  border: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--tommen-hoops);
+}
+:root[data-skin='tommen'] .index-card {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+}
+:root[data-skin='tommen'] .block__head h2 {
+  letter-spacing: 0.01em;
+}
+
+/* ---------------------------------------------------------------- Biblioteca: taquilla verde, balda con las rayas y placa de taquilla */
+:root[data-skin='tommen'] .bookcase__case {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--color-band-ink) 18%, transparent),
+    inset 0 -1px 0 color-mix(in oklch, var(--color-scrim) 60%, transparent),
+    var(--shadow-2);
+}
+:root[data-skin='tommen'] .plank {
+  background:
+    linear-gradient(180deg, color-mix(in oklch, var(--color-scrim) 80%, transparent), transparent 4px),
+    linear-gradient(180deg, transparent 50%, color-mix(in oklch, var(--color-scrim) 22%, transparent)),
+    linear-gradient(
+      180deg,
+      var(--tommen-hoop-c) 0 30%,
+      var(--tommen-hoop-b) 30% 42%,
+      var(--tommen-hoop-a) 42% 72%,
+      var(--tommen-hoop-b) 72% 84%,
+      var(--tommen-hoop-c) 84%
+    );
+}
+:root[data-skin='tommen'] .plank__plate {
+  margin-top: 0;
+  padding: 0 var(--space-md);
+  border: var(--rule-hair) solid var(--tommen-plate-edge);
+  border-radius: var(--radius-sm);
+  background:
+    radial-gradient(circle at 6px 50%, var(--tommen-rivet) 0 1.5px, transparent 2px),
+    radial-gradient(circle at calc(100% - 6px) 50%, var(--tommen-rivet) 0 1.5px, transparent 2px),
+    linear-gradient(180deg, var(--tommen-plate), var(--tommen-plate-2));
+  box-shadow: 0 1px 2px color-mix(in oklch, var(--color-scrim) 90%, transparent);
+  font: 500 var(--text-sm) / 1.45 var(--font-display);
+  letter-spacing: 0.03em;
+  color: var(--tommen-plate-ink);
+  text-shadow: none;
+}
+:root[data-skin='tommen'] .bookcase__head h2 {
+  letter-spacing: 0.01em;
+}
+
+/* ---------------------------------------------------------------- Calendario: la fila de los días como la cabecera de un calendario de partidos */
+:root[data-skin='tommen'] .calendar__wd {
+  border-right-color: color-mix(in oklch, var(--color-band-ink) 14%, transparent);
+  border-bottom-color: var(--color-band);
+  background: var(--color-band);
+  color: var(--color-band-ink);
+}
+
+/* ---------------------------------------------------------------- Diálogos y acceso: las rayas arriba en vez del filete dorado */
+:root[data-skin='tommen'] .modal {
+  outline-color: transparent;
+  background: var(--tommen-hoops) left top / 100% 6px no-repeat, var(--color-paper-2);
+}
+:root[data-skin='tommen'] .modal__head {
+  border-bottom: var(--rule-bar) solid var(--color-ink);
+}
+:root[data-skin='tommen'] .auth__card {
+  outline-color: transparent;
+  background: var(--tommen-hoops) left top / 100% 6px no-repeat, var(--color-paper-2);
+}
+/* El florón de los vacíos y del acceso también es el balón */
+:root[data-skin='tommen'] :is(.empty__orn, .auth__orn) {
+  display: inline-block;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0;
+  background: var(--color-accent-fg);
+  -webkit-mask: var(--tommen-ball) center / contain no-repeat;
+  mask: var(--tommen-ball) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- Cronómetro: un marcador, con las rayas arriba y la hora en letra de dorsal */
+:root[data-skin='tommen'] .timer-pill::before {
+  inset: 0 0 auto;
+  height: 3px;
+  border: 0;
+  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
+  background: var(--tommen-hoops);
+}
+:root[data-skin='tommen'] .timer-pill__clock {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+/* La esfera pequeña sigue siendo redonda */
+:root[data-skin='tommen'] :is(.timer-pill__dial, .timer-pill__dial::after) {
+  border-radius: 50%;
+}
+
+/* ---------------------------------------------------------------- Vista previa en Ajustes: las rayas bajo las dos mitades */
+.skin-card--tommen .skin-card__preview {
+  position: relative;
+}
+.skin-card--tommen .skin-card__preview::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: var(--skin-tommen-hoops);
+}
+
+/* ================================================================ Noche en Ballylaggin: farola, charco y lluvia */
+/* La luz de la farola arriba y su reflejo alargado en el suelo mojado, debajo */
+:root[data-skin='tommen'][data-theme='dark'] body::before {
+  background:
+    radial-gradient(ellipse var(--lamp-size) at var(--lamp-x) var(--lamp-y), var(--lamp-color), transparent 72%),
+    radial-gradient(ellipse 10% 48% at var(--lamp-x) 104%, var(--tommen-reflection), transparent 72%),
+    radial-gradient(ellipse 130% 100% at 50% 30%, transparent 55%, var(--vignette));
+}
+/* La lluvia: una capa fija detrás de todo, que cae despacio en diagonal */
+:root[data-skin='tommen'][data-theme='dark'] .shell::before {
+  content: '';
+  position: fixed;
+  top: -560px;
+  right: -140px;
+  bottom: -20px;
+  left: -20px;
+  z-index: -1;
+  background-image: var(--tommen-rain);
+  background-size: 120px 180px;
+  opacity: 0.24;
+  pointer-events: none;
+  animation: tommen-rain 9s linear infinite;
+}
+@keyframes tommen-rain {
+  to {
+    transform: translate(-120px, 540px);
+  }
+}
+/* Botones verdes y casillas marcadas con canto claro, para que se distingan de la pizarra mojada */
+:root[data-skin='tommen'][data-theme='dark'] .btn:not(.btn--ghost, .btn--soft, .btn--danger, :disabled, [aria-disabled='true']),
+:root[data-skin='tommen'][data-theme='dark'] .field--check input[type='checkbox']:checked {
+  border-color: var(--tommen-accent-edge);
+}
+/* Las fichas cogen un poco de la luz ámbar y tienen el canto húmedo */
+:root[data-skin='tommen'][data-theme='dark'] :is(.reading-card, .index-card) {
+  background:
+    radial-gradient(120% 90% at 92% -12%, color-mix(in oklab, var(--color-gold) 11%, transparent), transparent 62%),
+    var(--color-paper-2);
+}
+:root[data-skin='tommen'][data-theme='dark'] :is(.reading-card, .index-card) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--color-ink) 7%, transparent),
+    var(--shadow-2);
+}
+:root[data-skin='tommen'][data-theme='dark'] :is(.modal, .auth__card) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--color-ink) 7%, transparent),
+    var(--shadow-3);
+}
+:root[data-skin='tommen'][data-theme='dark'] .calendar__wd {
+  background: var(--color-band-2);
+  color: var(--color-band-ink);
+}
+
+/* ================================================================ Movimiento reducido: la lluvia se queda quieta */
+:root[data-skin='tommen'][data-motion='reduced'] .shell::before {
+  animation: none;
+}

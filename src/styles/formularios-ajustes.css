@@ -87,3 +87,119 @@
 :root[data-motion='reduced'] .appearance__choice button.is-on .icon {
   transform: none;
 }
+
+/* ---------------------------------------------------------------- Selector de tema (Ajustes)
+   Cada tarjeta enseña su tema con sus propios colores (--skin-<tema>-*), sea cual sea el activo:
+   la mitad izquierda es el modo claro y la derecha el oscuro. */
+.skin-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--space-sm);
+}
+.skin-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-2xs);
+  align-content: start;
+  padding: var(--space-xs);
+  border: var(--rule-hair) solid var(--color-field-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-spring);
+}
+.skin-card:hover {
+  border-color: var(--color-ink-2);
+  box-shadow: var(--shadow-1);
+}
+.skin-card:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--dur-micro);
+}
+.skin-card.is-on {
+  border-color: var(--color-accent-fg);
+  box-shadow: 0 0 0 var(--rule-hair) var(--color-accent-fg), var(--shadow-1);
+}
+/* La marca de elegido, en la esquina de la vista previa */
+.skin-card__check {
+  position: absolute;
+  top: calc(var(--space-xs) + var(--space-2xs));
+  right: calc(var(--space-xs) + var(--space-2xs));
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-1);
+  animation: skin-check-in var(--dur-base) var(--ease-pop);
+}
+@keyframes skin-check-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--pop-from));
+  }
+}
+.skin-card__preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 3.25rem;
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) - var(--space-2xs));
+}
+.skin-card__half {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--space-2xs);
+  padding: var(--space-xs);
+}
+.skin-card__ink {
+  display: block;
+  width: 70%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+}
+.skin-card__accent {
+  display: block;
+  width: 45%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+.skin-card__name {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.skin-card__modes {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+/* Colores de cada vista previa (los fija el archivo de cada tema; Atardecer, aquí) */
+.skin-card--atardecer .skin-card__half--light { background: var(--skin-atardecer-paper); }
+.skin-card--atardecer .skin-card__half--dark { background: var(--skin-atardecer-paper-dark); }
+.skin-card--atardecer .skin-card__half--light .skin-card__ink { background: var(--skin-atardecer-ink); }
+.skin-card--atardecer .skin-card__half--dark .skin-card__ink { background: var(--skin-atardecer-ink-dark); }
+.skin-card--atardecer .skin-card__accent { background: var(--skin-atardecer-accent); }
+.skin-card--acotar .skin-card__half--light { background: var(--skin-acotar-paper); }
+.skin-card--acotar .skin-card__half--dark { background: var(--skin-acotar-paper-dark); }
+.skin-card--acotar .skin-card__half--light .skin-card__ink { background: var(--skin-acotar-ink); }
+.skin-card--acotar .skin-card__half--dark .skin-card__ink { background: var(--skin-acotar-ink-dark); }
+.skin-card--acotar .skin-card__half--light .skin-card__accent { background: var(--skin-acotar-accent); }
+.skin-card--acotar .skin-card__half--dark .skin-card__accent { background: var(--skin-acotar-accent-dark); }
+.skin-card--tommen .skin-card__half--light { background: var(--skin-tommen-paper); }
+.skin-card--tommen .skin-card__half--dark { background: var(--skin-tommen-paper-dark); }
+.skin-card--tommen .skin-card__half--light .skin-card__ink { background: var(--skin-tommen-ink); }
+.skin-card--tommen .skin-card__half--dark .skin-card__ink { background: var(--skin-tommen-ink-dark); }
+.skin-card--tommen .skin-card__half--light .skin-card__accent { background: var(--skin-tommen-accent); }
+.skin-card--tommen .skin-card__half--dark .skin-card__accent { background: var(--skin-tommen-accent-dark); }
+:root[data-motion='reduced'] .skin-card:hover,
+:root[data-motion='reduced'] .skin-card:active {
+  transform: none;
+}
+

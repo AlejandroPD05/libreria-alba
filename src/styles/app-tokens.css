@@ -47,6 +47,13 @@
   /* El rojo como texto o icono sobre papel (el de los botones es --color-accent) */
   --color-accent-fg: var(--color-accent);
 
+  /* Vista previa del tema Atardecer en Ajustes: sus colores, sea cual sea el tema activo */
+  --skin-atardecer-paper: oklch(94% 0.03 80);
+  --skin-atardecer-paper-dark: oklch(21% 0.022 55);
+  --skin-atardecer-ink: oklch(27% 0.05 50);
+  --skin-atardecer-ink-dark: oklch(92% 0.03 82);
+  --skin-atardecer-accent: oklch(54% 0.2 24);
+
   --control-h: 40px;
   --control-h-sm: 32px;
   --nav-h: 64px;

@@ -5,6 +5,8 @@
 /* Hallmark · dropped "Diario de lectura", "Anuario" · 54 names them; the plain heads Calendario and Estadísticas stay */
 /* Hallmark · waive 39b · calendar__cell stands 92px and spine 200px, objects rather than controls · a month grid day cell holds the covers read that day and a spine on the shelf is the book itself, so each keeps the size of what it shows */
 /* Hallmark · dismissed 23 · the star fill is a 22px mask on the rating, far under 5% of any screen */
+/* Hallmark · extended by request outside a Hallmark run: skins in src/styles/skin-*.css, ACOTAR (Spring Court by day: ivory, rose, gold thorn vines, a rose mark; Night Court by night: midnight, silver, violet, a twinkling starfield, constellations, an eight-point star) and Los chicos de Tommen (Tommen College by day: navy, bottle green, rugby hoops, an outlined 13, a rugby-ball mark; Ballylaggin by night: wet slate, amber street lamp, slow rain) */
+/* Hallmark · dismissed 41 · the Settings theme swatches are colour samples with no text inside */
 /* Impeccable · answered border-accent-on-rounded · the colour swatches stand on a little wooden plank: the thick bottom edge is the plank, the rounded top is the space above it */
 /* Impeccable · answered bounce-easing · one-shot entrances use --ease-out; the gentle --ease-spring (5% overshoot) is kept only on hover and press feedback, and --ease-pop (7%) on the stars and the stamp */
 /* Hallmark · answered F4 · btn--danger lives only in the delete-account dialog, where deleting is that dialog's one action */
@@ -42,3 +44,5 @@
 @import url("./styles/stats.css");
 @import url("./styles/auth.css");
 @import url("./styles/pwa.css");
+@import url("./styles/skin-acotar.css");
+@import url("./styles/skin-tommen.css");

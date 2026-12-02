@@ -32,7 +32,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Solo las letras latinas de las fuentes: el resto no se usa y pesaría en la primera instalación.
-        globIgnores: ['**/*cyrillic*', '**/*vietnamese*', '**/*greek*'],
+        // Las letras de los temas no van en el precaché: solo se bajan (y se guardan) si se usa el tema.
+        globIgnores: ['**/*cyrillic*', '**/*vietnamese*', '**/*greek*', '**/cormorant-garamond-*', '**/oswald-*'],
         navigateFallback: '/index.html',
         // Rutas reservadas de Firebase (inicio de sesión): nunca desde la caché.
         navigateFallbackDenylist: [/^\/__\//],
@@ -41,6 +42,14 @@ export default defineConfig({
         // Solo las de libros guardados (llevan libreria=1, ver SAVED_COVER_MARK); no las miniaturas de búsqueda.
         // Son respuestas opacas: el navegador cuenta varios MB por cada una, de ahí el tope.
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/(cormorant-garamond|oswald)-.*\.(woff2|css)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'letras-de-temas',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
           {
             urlPattern: ({ url }) => url.hostname === 'books.google.com' && url.searchParams.has('libreria'),
             handler: 'CacheFirst',
