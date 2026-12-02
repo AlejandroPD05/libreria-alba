@@ -57,6 +57,9 @@ export function Book3D({ book }: { book: Book }) {
   const [flying, setFlying] = useState(!!flight)
   const drag = useRef<{ x: number; y: number; rx: number; ry: number } | null>(null)
   const fly = useRef<HTMLDivElement>(null)
+  // Una portada enlazada que no carga (sin conexión) deja paso a la tapa generada.
+  const [broken, setBroken] = useState<string | null>(null)
+  const [brokenBack, setBrokenBack] = useState<string | null>(null)
   const bookEl = useRef<HTMLDivElement>(null)
   // Velocidad del arrastre (grados por ms), para que el libro siga girando un poco al soltarlo.
   const vel = useRef({ x: 0, y: 0, t: 0, cx: 0, cy: 0 })
@@ -220,11 +223,19 @@ export function Book3D({ book }: { book: Book }) {
           }
         >
           <div className="b3-face b3-front" style={lighting(rot.y, lampX) as React.CSSProperties}>
-            {book.coverFront ? <img src={book.coverFront} alt="" draggable={false} /> : <GeneratedCover book={book} />}
+            {book.coverFront && broken !== book.coverFront ? (
+              <img src={book.coverFront} alt="" draggable={false} onError={() => setBroken(book.coverFront ?? null)} />
+            ) : (
+              <GeneratedCover book={book} />
+            )}
             <span className="b3-light" aria-hidden />
           </div>
           <div className="b3-face b3-back" style={lighting(rot.y + 180, lampX) as React.CSSProperties}>
-            {book.coverBack ? <img src={book.coverBack} alt="" draggable={false} /> : <GeneratedBack book={book} />}
+            {book.coverBack && brokenBack !== book.coverBack ? (
+              <img src={book.coverBack} alt="" draggable={false} onError={() => setBrokenBack(book.coverBack ?? null)} />
+            ) : (
+              <GeneratedBack book={book} />
+            )}
             <span className="b3-light" aria-hidden />
           </div>
           <div className="b3-face b3-spine" style={lighting(rot.y - 90, lampX) as React.CSSProperties}>

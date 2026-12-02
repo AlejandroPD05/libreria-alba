@@ -37,6 +37,20 @@ export default defineConfig({
         // Rutas reservadas de Firebase (inicio de sesión): nunca desde la caché.
         navigateFallbackDenylist: [/^\/__\//],
         cleanupOutdatedCaches: true,
+        // Las portadas de Google Books se guardan como enlace (no dejan copiarse) y se cachean al verlas.
+        // Solo las de libros guardados (llevan libreria=1, ver SAVED_COVER_MARK); no las miniaturas de búsqueda.
+        // Son respuestas opacas: el navegador cuenta varios MB por cada una, de ahí el tope.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.hostname === 'books.google.com' && url.searchParams.has('libreria'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'portadas-google-books',
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 365, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
         // La primera visita queda bajo el service worker sin tener que recargar.
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

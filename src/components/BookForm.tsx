@@ -5,7 +5,7 @@ import { Stars, Stepper } from './Bits'
 import { useLibrary } from '../store'
 import { FORMAT_LABEL, STATUSES, STATUS_LABEL, type Book, type BookDraft, type BookFormat, type ReadingStatus } from '../types'
 import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
-import { fetchBookDetails, isPartialIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
+import { fetchBookDetails, googleBooksEnabled, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
 import { Autofill, NO_WAVE, useChangeCount, waveAttrs, type FillWave } from './formularios/Autofill'
 
 /** Orden en que se ven los campos que rellena el buscador: así se encienden, de arriba abajo. */
@@ -170,7 +170,22 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
 
   return (
     <Modal title={book ? 'Editar libro' : 'Añadir libro'} onClose={onClose} wide>
-      {!book && <BookSearch onStart={() => (startRef.current = { ...valuesRef.current })} onPick={fillFrom} />}
+      {!book && (
+        <BookSearch
+          onStart={() => (startRef.current = { ...valuesRef.current })}
+          onPick={fillFrom}
+          onManual={(term) => {
+            // Lo que se buscó pasa a la ficha: el título, o el ISBN en «Más datos».
+            if (looksLikeIsbn(term)) {
+              setIsbn(term.replace(/[\s-]/g, ''))
+              setMoreOpen(true)
+            } else {
+              setTitle(term.slice(0, 160))
+            }
+            titleRef.current?.focus()
+          }}
+        />
+      )}
       <form onSubmit={submit} className="form form--grid">
         <div className="form__covers">
           <CoverInput label="Portada" value={coverFront} onChange={setCoverFront} onError={setError} wave={wave} />
@@ -449,9 +464,18 @@ function CoverInput({
  * Buscador: al escribir un título, autor o ISBN busca en Open Library (sin pulsar nada),
  * y al elegir un resultado completa la ficha: datos de la edición, sinopsis, portada y color del lomo.
  */
-function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: BookDetails, cover?: { src: string; color?: string }) => void }) {
+function BookSearch({
+  onStart,
+  onPick,
+  onManual,
+}: {
+  onStart: () => void
+  onPick: (d: BookDetails, cover?: { src: string; color?: string }) => void
+  onManual: (term: string) => void
+}) {
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<BookHit[] | null>(null)
+  const [missed, setMissed] = useState<string[]>([])
   const [searching, setSearching] = useState(false)
   const [filling, setFilling] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -460,6 +484,8 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
   const fillCtl = useRef<AbortController | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastTerm = useRef('')
+  /** Lo último que se buscó de verdad, para el atajo de rellenar a mano. */
+  const shownTerm = useRef('')
 
   const run = async (query: string) => {
     if (timer.current) clearTimeout(timer.current)
@@ -480,11 +506,15 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
     try {
       const found = await searchBooks(term, ctl.signal)
       if (ctl.signal.aborted) return
-      lastTerm.current = term
-      setHits(found)
+      // Si una fuente no contestó, la misma búsqueda se puede repetir (Intro) en vez de darla por hecha.
+      lastTerm.current = found.missed.length ? '' : term
+      shownTerm.current = term
+      setMissed(found.missed)
+      setHits(found.hits)
     } catch (err) {
       if (ctl.signal.aborted) return
       setHits(null)
+      setMissed([])
       setError(`No se pudo buscar: ${(err as Error).message}. Puedes rellenarlo a mano.`)
     } finally {
       if (!ctl.signal.aborted) setSearching(false)
@@ -521,7 +551,11 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
       const details = await fetchBookDetails(hit, ctl.signal)
       let cover: { src: string; color?: string } | undefined
       const notes: string[] = []
-      if (details.coverUrl) {
+      if (details.coverUrl && details.source === 'Google Books') {
+        // Google Books no deja copiar sus imágenes desde otra web: se guarda el enlace y se ve igual
+        // (el service worker la guarda para verla sin conexión), pero el lomo no toma su color.
+        cover = { src: details.coverUrl }
+      } else if (details.coverUrl) {
         try {
           const src = await urlToDataUrl(details.coverUrl, ctl.signal)
           cover = { src, color: await spineColorFrom(src).catch(() => undefined) }
@@ -530,11 +564,11 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
           if (ctl.signal.aborted) return
           notes.push('No se pudo descargar la portada.')
         }
-      } else notes.push('Esta edición no tiene portada en Open Library.')
-      if (details.partial) notes.push('Faltan algunos datos: Open Library no respondió a todo.')
+      } else notes.push(`Esta edición no tiene portada en ${details.source}.`)
+      if (details.partial) notes.push(`Faltan algunos datos: ${details.source} no respondió a todo.`)
       if (ctl.signal.aborted) return
       onPick(details, cover)
-      const from = details.synopsisSource === 'Wikipedia' ? 'Datos de Open Library y sinopsis de Wikipedia.' : 'Datos de Open Library.'
+      const from = details.synopsisSource === 'Wikipedia' ? `Datos de ${details.source} y sinopsis de Wikipedia.` : `Datos de ${details.source}.`
       setDone({ key: hit.key, note: [from, ...notes, 'Revisa las páginas: cambian según la edición.'].join(' ') })
     } catch (err) {
       if (!ctl.signal.aborted) setError(`No se pudo completar la ficha: ${(err as Error).message}.`)
@@ -546,13 +580,19 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
   const status = error
     ? error
     : searching
-      ? 'Buscando en Open Library…'
+      ? (googleBooksEnabled ? 'Buscando en Open Library y Google Books…' : 'Buscando en Open Library…')
       : filling
         ? 'Completando la ficha: datos, sinopsis y portada…'
         : isPartialIsbn(q)
           ? 'Sigue escribiendo el ISBN: 10 o 13 cifras.'
           : (done?.note ??
-            (hits && hits.length === 0 ? 'Sin resultados. Prueba con otro título o con el ISBN, o rellénalo a mano.' : 'Elige un resultado y se rellena todo solo.'))
+            (missed.length
+              ? `${missed.join(' y ')} no ha respondido: ${hits && hits.length ? 'los resultados pueden estar incompletos' : 'puede que el libro esté ahí'}. Pulsa Intro para volver a buscar.`
+              : hits && hits.length === 0
+                ? googleBooksEnabled
+                  ? 'No está ni en Open Library ni en Google Books.'
+                  : 'No está en Open Library.'
+                : 'Elige un resultado y se rellena todo solo.'))
 
   return (
     <div className="ol-search">
@@ -570,6 +610,7 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
             }}
             placeholder="Escribe el título, el autor o el ISBN: Don Quijote, Cervantes…"
             aria-label="Buscar el libro para completar la ficha"
+            maxLength={160}
             aria-describedby="ol-status"
             autoComplete="off"
           />
@@ -593,6 +634,22 @@ function BookSearch({ onStart, onPick }: { onStart: () => void; onPick: (d: Book
             </li>
           ))}
         </ul>
+      ) : hits && hits.length === 0 && shownTerm.current && missed.length === 0 ? (
+        // Open Library no lo tiene: se ofrece seguir a mano con lo que ya se ha escrito.
+        <div className="ol-miss">
+          <p>
+            {looksLikeIsbn(shownTerm.current)
+              ? 'Ese ISBN no está en su catálogo. '
+              : googleBooksEnabled
+                ? 'Puede que sea muy reciente o que se busque por otro título. '
+                : 'Su catálogo en español es corto, sobre todo con los libros de los últimos meses. '}
+            Puedes completar la ficha a mano{looksLikeIsbn(shownTerm.current) ? '' : ', o probar con el autor o con el ISBN de la contraportada'}.
+          </p>
+          <button type="button" className="btn btn--soft btn--sm" onClick={() => onManual(shownTerm.current)}>
+            <Icon name="edit" size={16} />
+            {looksLikeIsbn(shownTerm.current) ? 'Rellenar a mano con este ISBN' : `Rellenar a mano con «${shownTerm.current}»`}
+          </button>
+        </div>
       ) : hits && hits.length > 0 ? (
         <ul className="ol-search__hits">
           {hits.map((h, i) => (

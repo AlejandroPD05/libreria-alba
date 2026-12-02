@@ -7,10 +7,19 @@ import { pop } from './ficha/anim'
 
 /** Portada plana: la imagen si existe, si no una tapa de cuero con letras doradas. */
 export function Cover({ book, className = '', priority = false }: { book: Book; className?: string; priority?: boolean }) {
+  // Una portada enlazada (Google Books) puede no cargar sin conexión: entonces, la tapa generada.
+  const [broken, setBroken] = useState<string | null>(null)
   return (
     <div className={`cover ${className}`} style={{ '--c': book.color, '--ink': inkOn(book.color) } as React.CSSProperties}>
-      {book.coverFront ? (
-        <img src={book.coverFront} alt="" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} draggable={false} />
+      {book.coverFront && broken !== book.coverFront ? (
+        <img
+          src={book.coverFront}
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          draggable={false}
+          onError={() => setBroken(book.coverFront ?? null)}
+        />
       ) : (
         <GeneratedCover book={book} />
       )}

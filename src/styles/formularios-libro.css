@@ -392,3 +392,32 @@ div.ol-search {
   animation-name: ol-fade;
   animation-duration: var(--dur-medium);
 }
+
+/* Open Library no tiene el libro: una nota corta y el atajo para seguir a mano. */
+.ol-miss {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) dashed var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: var(--color-paper-2);
+  animation: ol-miss-in var(--dur-base) var(--ease-out) both;
+}
+.ol-miss p {
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.ol-miss .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+@keyframes ol-miss-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-sm));
+  }
+}
+

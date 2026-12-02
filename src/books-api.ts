@@ -1,6 +1,8 @@
 /**
- * Búsqueda de libros en fuentes gratuitas y sin clave que se pueden llamar desde el navegador:
- * Open Library (datos, ediciones y portadas) y Wikipedia en español (sinopsis de respaldo).
+ * Búsqueda de libros en fuentes gratuitas que se pueden llamar desde el navegador:
+ * Open Library (datos, ediciones y portadas, sin clave), Google Books (con la clave propia
+ * VITE_GOOGLE_BOOKS_KEY, restringida a la web; cubre mucho mejor los libros en español recientes)
+ * y Wikipedia en español (sinopsis de respaldo).
  *
  * Ninguna API gratuita ofrece la contraportada ni el lomo de las ediciones modernas,
  * así que la app los compone con los datos reales (ver Book3D).
@@ -9,6 +11,10 @@ import { GENRES, linkSignals } from './utils'
 
 const OL = 'https://openlibrary.org'
 const COVERS = 'https://covers.openlibrary.org'
+const GB = 'https://www.googleapis.com/books/v1'
+const GB_KEY = (import.meta.env.VITE_GOOGLE_BOOKS_KEY as string | undefined)?.trim() || undefined
+/** Sin clave, Google Books no se consulta: su cupo anónimo compartido está siempre agotado (429). */
+export const googleBooksEnabled = !!GB_KEY
 
 export interface BookHit {
   key: string
@@ -27,6 +33,28 @@ export interface BookHit {
   language?: string
   /** La edición ya leída al buscar por ISBN, para no pedirla dos veces. */
   edition?: Edition
+  /** De dónde sale el resultado. */
+  source?: 'ol' | 'gb'
+  /** Resultado de Google Books: su ficha tal cual y la miniatura. */
+  gb?: GbVolume
+  thumb?: string
+}
+
+interface GbVolume {
+  id: string
+  volumeInfo: {
+    title?: string
+    subtitle?: string
+    authors?: string[]
+    publisher?: string
+    publishedDate?: string
+    description?: string
+    industryIdentifiers?: { type: string; identifier: string }[]
+    pageCount?: number
+    categories?: string[]
+    imageLinks?: Partial<Record<'smallThumbnail' | 'thumbnail' | 'small' | 'medium' | 'large' | 'extraLarge', string>>
+    language?: string
+  }
 }
 
 export interface BookDetails {
@@ -38,7 +66,9 @@ export interface BookDetails {
   isbn?: string
   language?: string
   synopsis?: string
-  synopsisSource?: 'Open Library' | 'Wikipedia'
+  synopsisSource?: 'Open Library' | 'Wikipedia' | 'Google Books'
+  /** De dónde salen los datos. */
+  source: 'Open Library' | 'Google Books'
   genres: string[]
   coverUrl?: string
   /** La portada es de otra edición de la misma obra. */
@@ -74,6 +104,16 @@ const LANGUAGES: Record<string, string> = {
   ell: 'Griego',
   heb: 'Hebreo',
   tur: 'Turco',
+  // Google Books usa los códigos de dos letras
+  es: 'Español',
+  en: 'Inglés',
+  ca: 'Catalán',
+  gl: 'Gallego',
+  eu: 'Euskera',
+  fr: 'Francés',
+  it: 'Italiano',
+  pt: 'Portugués',
+  de: 'Alemán',
 }
 /** Solo idiomas conocidos; un código raro no se guarda. */
 const languageName = (code?: string) => (code ? LANGUAGES[code.split('/').pop() ?? ''] : undefined)
@@ -168,6 +208,8 @@ export const isPartialIsbn = (q: string) => /^[\d\s-]+X?$/i.test(q.trim()) && !l
 interface SearchDoc {
   key: string
   title: string
+  subtitle?: string
+  alternative_title?: string[]
   author_name?: string[]
   cover_i?: number
   first_publish_year?: number
@@ -188,39 +230,182 @@ interface SearchDoc {
 const searchCache = new Map<string, BookHit[]>()
 
 /** Busca por título, autor o ISBN. Prefiere la edición en español de cada obra. */
-export async function searchBooks(query: string, signal?: AbortSignal): Promise<BookHit[]> {
+/** Palabras que no sirven para decidir si un resultado se parece a lo buscado. */
+const SEARCH_STOPWORDS = new Set(
+  'el la los las lo un una unos unas de del al a y e o u en con por para sin su sus the of an and or in on to for le les des du et'.split(' '),
+)
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9ñ]+/)
+    .filter(Boolean)
+
+/**
+ * Open Library rellena la lista con obras que no tienen nada que ver cuando no encuentra el
+ * título (buscando «El rey de la gula» devuelve un sermón de 1750 y libros en portugués). Un
+ * resultado vale si sus textos (título tal cual, con subtítulo y traducción, y autor) contienen
+ * las palabras con sentido de la búsqueda: las dos si son dos, la mitad si son más (sirve
+ * también el principio de la palabra: «quijot», «gula»/«gulas»). Google Books no se filtra:
+ * corrige erratas y entiende títulos traducidos o de saga, y su orden ya es bueno.
+ */
+export function matchesQuery(texts: (string | undefined)[], query: string): boolean {
+  const wanted = words(query).filter((w) => !SEARCH_STOPWORDS.has(w))
+  if (wanted.length === 0) return true
+  const have = words(texts.filter(Boolean).join(' '))
+  const found = wanted.filter((w) => have.some((h) => h === w || (w.length >= 4 && h.length >= 4 && (h.startsWith(w) || w.startsWith(h)))))
+  return found.length >= (wanted.length <= 2 ? wanted.length : Math.ceil(wanted.length / 2))
+}
+
+/** Lee una URL de Google Books en https y sin el doblez de página que le añade a la imagen. */
+const gbImage = (url?: string) => url?.replace(/^http:/, 'https:').replace(/&edge=curl/g, '')
+/**
+ * Las portadas que se guardan con un libro llevan `libreria=1` (Google lo ignora): el service
+ * worker solo guarda para verlas sin conexión esas, no las miniaturas de cada búsqueda.
+ */
+export const SAVED_COVER_MARK = 'libreria=1'
+
+function hitFromGb(v: GbVolume): BookHit | null {
+  const i = v.volumeInfo
+  if (!i.title) return null
+  const ids = (i.industryIdentifiers ?? []).map((x) => x.identifier.replace(/-/g, ''))
+  return {
+    key: `gb:${v.id}`,
+    workKey: '',
+    title: cleanTitle(i.title),
+    author: i.authors?.join(', ') ?? '',
+    year: yearOf(i.publishedDate),
+    publisher: i.publisher,
+    isbn: isbnOf(ids),
+    pages: i.pageCount || undefined,
+    language: languageName(i.language),
+    source: 'gb',
+    gb: v,
+    thumb: gbImage(i.imageLinks?.smallThumbnail ?? i.imageLinks?.thumbnail),
+  }
+}
+
+const GB_FIELDS = 'items(id,volumeInfo(title,subtitle,authors,publisher,publishedDate,description,industryIdentifiers,pageCount,categories,imageLinks,language))'
+
+async function searchGoogle(q: string, signal?: AbortSignal): Promise<BookHit[]> {
+  if (!GB_KEY) return []
+  const params = new URLSearchParams({ q, maxResults: '10', printType: 'books', fields: GB_FIELDS, key: GB_KEY })
+  const data = await getJson<{ items?: GbVolume[] }>(`${GB}/volumes?${params}`, signal)
+  return (data.items ?? []).map(hitFromGb).filter((h): h is BookHit => !!h)
+}
+
+/** El mismo libro en las dos fuentes: mismo ISBN, o mismo título y primer autor. */
+const titleAuthor = (h: BookHit) => `${words(h.title).join(' ')}|${words(h.author.split(',')[0] ?? '').join(' ')}`
+
+/**
+ * Junta las dos listas: primero las ediciones en español (o sin idioma), luego el resto, sin repetir libros.
+ * En empate va antes Open Library (su ficha trae más datos: obra, sinopsis de Wikipedia).
+ */
+function mergeHits(ol: BookHit[], gb: BookHit[]): BookHit[] {
+  const all = [...ol, ...gb].map((h, i) => ({ h, i }))
+  // Sin idioma conocido cuenta como español (Open Library a menudo no lo dice); solo bajan los de otro idioma.
+  const rank = (h: BookHit) => (!h.language || h.language === 'Español' ? 0 : 1)
+  all.sort((a, b) => rank(a.h) - rank(b.h) || a.i - b.i)
+  // El mismo ISBN es siempre la misma edición. Título y autor iguales solo cuentan entre fuentes:
+  // dentro de una, dos ediciones distintas son dos opciones.
+  const isbns = new Set<string>()
+  const titles = new Map<string, BookHit['source']>()
+  const out: BookHit[] = []
+  for (const { h } of all) {
+    const ta = titleAuthor(h)
+    if (h.isbn && isbns.has(h.isbn)) continue
+    if (titles.has(ta) && titles.get(ta) !== h.source) continue
+    if (h.isbn) isbns.add(h.isbn)
+    if (!titles.has(ta)) titles.set(ta, h.source)
+    out.push(h)
+  }
+  return out.slice(0, 10)
+}
+
+export interface SearchResult {
+  hits: BookHit[]
+  /** Fuentes que fallaron o no llegaron a tiempo: puede que el libro esté ahí. */
+  missed: ('Open Library' | 'Google Books')[]
+}
+
+/** Cuánto se espera a la fuente lenta cuando la otra ya ha contestado. */
+const GRACE_MS = 2500
+
+type SourceResult = { hits: BookHit[]; ok: boolean }
+
+export async function searchBooks(query: string, signal?: AbortSignal): Promise<SearchResult> {
   const q = query.trim()
   const cacheKey = q.toLowerCase()
   const cached = searchCache.get(cacheKey)
-  if (cached) return cached
-  let hits: BookHit[]
-  if (looksLikeIsbn(q)) {
-    const hit = await hitFromIsbn(normalizeIsbn(q), signal)
-    hits = hit ? [hit] : []
-  } else {
-    const params = new URLSearchParams({
-      q,
-      lang: 'es',
-      limit: '8',
-      fields: [
-        'key',
-        'title',
-        'author_name',
-        'cover_i',
-        'first_publish_year',
-        'number_of_pages_median',
-        'editions',
-        'editions.key',
-        'editions.title',
-        'editions.cover_i',
-        'editions.isbn',
-        'editions.publisher',
-        'editions.publish_date',
-        'editions.language',
-      ].join(','),
+  if (cached) return { hits: cached, missed: [] }
+  const isbn = looksLikeIsbn(q) ? normalizeIsbn(q) : null
+  // Cada fuente acaba siempre en { hits, ok }; solo una cancelación la hace fallar de verdad.
+  const settle = (name: string, p: Promise<BookHit[]>): Promise<SourceResult> =>
+    p.then(
+      (hits) => ({ hits, ok: true }),
+      (e) => {
+        if (signal?.aborted) throw e
+        console.warn(`Búsqueda en ${name}:`, (e as Error).message)
+        return { hits: [], ok: false }
+      },
+    )
+  const ol = settle('Open Library', isbn ? hitFromIsbn(isbn, signal).then((h) => (h ? [h] : [])) : searchOpenLibrary(q, signal))
+  const gb: Promise<SourceResult> = GB_KEY ? settle('Google Books', searchGoogle(isbn ? `isbn:${isbn}` : q, signal)) : Promise.resolve({ hits: [], ok: true })
+  // Si Open Library aborta antes, la otra promesa no se espera: que su rechazo no quede suelto.
+  gb.catch(() => undefined)
+  ol.catch(() => undefined)
+
+  // En cuanto contesta una bien, la otra tiene un margen corto; si la primera falla, se espera a la otra.
+  const first = await Promise.race([ol.then((r) => ({ who: 'ol' as const, r })), gb.then((r) => ({ who: 'gb' as const, r }))])
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<SourceResult>((res) => {
+    timer = setTimeout(() => res({ hits: [], ok: false }), first.r.ok ? GRACE_MS : 25_000)
+  })
+  const [olR, gbR] = await Promise.all([Promise.race([ol, late]), Promise.race([gb, late])])
+  clearTimeout(timer)
+
+  const missed: SearchResult['missed'] = []
+  if (!olR.ok) missed.push('Open Library')
+  if (!gbR.ok) missed.push('Google Books')
+  if (missed.length === (GB_KEY ? 2 : 1)) throw new ApiError('Open Library' + (GB_KEY ? ' y Google Books no responden' : ' no responde'))
+  const hits = mergeHits(olR.hits, gbR.hits)
+  // Un resultado a medias no se guarda: la próxima búsqueda igual vuelve a preguntar a las dos.
+  if (missed.length === 0) searchCache.set(cacheKey, hits)
+  return { hits, missed }
+}
+
+async function searchOpenLibrary(q: string, signal?: AbortSignal): Promise<BookHit[]> {
+  const params = new URLSearchParams({
+    q,
+    lang: 'es',
+    limit: '8',
+    fields: [
+      'key',
+      'title',
+      'subtitle',
+      'alternative_title',
+      'author_name',
+      'cover_i',
+      'first_publish_year',
+      'number_of_pages_median',
+      'editions',
+      'editions.key',
+      'editions.title',
+      'editions.cover_i',
+      'editions.isbn',
+      'editions.publisher',
+      'editions.publish_date',
+      'editions.language',
+    ].join(','),
+  })
+  const data = await getJson<{ docs: SearchDoc[] }>(`${OL}/search.json?${params}`, signal)
+  return data.docs
+    .filter((d) => {
+      const e = d.editions?.docs?.[0]
+      return matchesQuery([d.title, d.subtitle, ...(d.alternative_title ?? []), e?.title, d.author_name?.join(' ')], q)
     })
-    const data = await getJson<{ docs: SearchDoc[] }>(`${OL}/search.json?${params}`, signal)
-    hits = data.docs.map((d) => {
+    .map((d): BookHit => {
       const e = d.editions?.docs?.[0]
       return {
         key: e?.key ?? d.key,
@@ -235,11 +420,9 @@ export async function searchBooks(query: string, signal?: AbortSignal): Promise<
         editionCoverId: e?.cover_i,
         workCoverId: d.cover_i,
         language: languageName(e?.language?.[0]),
+        source: 'ol',
       }
     })
-  }
-  searchCache.set(cacheKey, hits)
-  return hits
 }
 
 export interface Edition {
@@ -294,6 +477,7 @@ async function hitFromIsbn(isbn: string, signal?: AbortSignal): Promise<BookHit 
     year: yearOf(ed.publish_date),
     publisher: ed.publishers?.[0],
     isbn: isbnOf(ed.isbn_13) ?? isbnOf(ed.isbn_10) ?? isbn,
+    source: 'ol',
     pages: ed.number_of_pages,
     editionCoverId: ed.covers?.find((c) => c > 0),
     language: languageName(ed.languages?.[0]?.key),
@@ -407,7 +591,68 @@ async function wikipediaSynopsis(title: string, author: string, wikidata: string
 // ---------------------------------------------------------------- Ficha completa
 
 /** Completa un resultado con la edición, la obra, las materias, la sinopsis y la portada. */
+/** Ficha a partir de Google Books: datos de la edición, su descripción (si está en español) y la portada. */
+async function googleDetails(hit: BookHit, signal?: AbortSignal): Promise<BookDetails> {
+  let partial = false
+  // La ficha completa trae la descripción entera y portadas más grandes que el resultado de búsqueda.
+  const full = await getJson<GbVolume>(`${GB}/volumes/${hit.gb!.id}?key=${GB_KEY}`, signal).catch((e) => {
+    if (signal?.aborted) throw e
+    partial = true
+    return null
+  })
+  const i = { ...hit.gb!.volumeInfo, ...(full?.volumeInfo ?? {}) }
+  const title = cleanTitle(i.title ?? hit.title)
+  const author = i.authors?.join(', ') ?? hit.author
+  // La descripción viene en HTML sencillo (<p>, <b>, <br>).
+  const raw = i.description
+    ? plain(
+        i.description
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/<\/p>\s*/gi, '\n\n')
+          .replace(/<[^>]+>/g, '')
+          .replace(/&nbsp;/g, ' ')
+          .replace(/&amp;/g, '&')
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'"),
+      )
+    : undefined
+  let synopsis = spanishPart(raw)
+  let synopsisSource: BookDetails['synopsisSource'] = synopsis ? 'Google Books' : undefined
+  if (!synopsis) {
+    const wiki = await wikipediaSynopsis(title, author, undefined, signal)
+    if (wiki) {
+      synopsis = wiki
+      synopsisSource = 'Wikipedia'
+    } else if (raw && raw.length > 40) {
+      synopsis = raw
+      synopsisSource = 'Google Books'
+    }
+  }
+  const img = i.imageLinks ?? {}
+  const best = gbImage(img.large ?? img.medium ?? img.small ?? img.thumbnail ?? img.smallThumbnail)
+  const cover = best ? `${best}&${SAVED_COVER_MARK}` : undefined
+  const ids = (i.industryIdentifiers ?? []).map((x) => x.identifier.replace(/-/g, ''))
+  return {
+    title: i.subtitle ? `${title}: ${i.subtitle}` : title,
+    author,
+    pages: i.pageCount || hit.pages,
+    publisher: i.publisher ?? hit.publisher,
+    year: yearOf(i.publishedDate) ?? hit.year,
+    isbn: isbnOf(ids) ?? hit.isbn,
+    language: languageName(i.language) ?? hit.language,
+    synopsis: synopsis?.slice(0, 2000),
+    synopsisSource,
+    // Sus categorías vienen como «Fiction / Romance / Contemporary»
+    // «Fiction / Romance / Contemporary»: entera con comas (como las reglas BISAC) y cada trozo
+    genres: genresFrom((i.categories ?? []).flatMap((c) => [c.replace(/\s*\/\s*/g, ', '), ...c.split('/').map((x) => x.trim())])),
+    coverUrl: cover,
+    source: 'Google Books',
+    partial,
+  }
+}
+
 export async function fetchBookDetails(hit: BookHit, signal?: AbortSignal): Promise<BookDetails> {
+  if (hit.source === 'gb' && hit.gb) return googleDetails(hit, signal)
   let partial = false
   const soft = <T,>(p: Promise<T>) =>
     p.catch((e) => {
@@ -462,11 +707,13 @@ export async function fetchBookDetails(hit: BookHit, signal?: AbortSignal): Prom
     genres,
     coverUrl: coverId ? `${COVERS}/b/id/${coverId}-L.jpg?default=false` : undefined,
     coverFromOtherEdition: !editionCover && !!otherCover,
+    source: 'Open Library',
     partial,
   }
 }
 
 export const thumbUrl = (hit: BookHit) => {
+  if (hit.thumb) return hit.thumb
   const id = hit.editionCoverId ?? hit.workCoverId
   return id ? `${COVERS}/b/id/${id}-S.jpg` : undefined
 }

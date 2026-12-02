@@ -34,7 +34,7 @@ Inspirada en el funcionamiento de apps de seguimiento de lectura (tipo Bookmory)
 - **Ajustes**: apariencia (tema Claro, Oscuro o Automático; animaciones Completas, Reducidas o Automático), cuenta, instalar la app, metas y copia de seguridad (descargar/restaurar JSON).
 - **Animaciones**: al abrir un libro, sale de la estantería (o de su portada) y vuela girando hasta el libro 3D de la ficha, y al volver se encoge hasta su sitio; las páginas se deslizan hacia la sección elegida; los lomos se asoman al pasar el ratón; al terminar un libro se estampa un sello de «Terminado»; los contadores de Inicio se llenan la primera vez de cada visita; al autorrellenar una ficha los campos se iluminan uno tras otro. Con «Reducidas» nada se desplaza. Si el dispositivo pide reducir el movimiento, «Automático» lo respeta.
 - **App instalable**: se instala con su propio icono, abre a pantalla completa y funciona sin conexión. Cuando se publica una versión nueva avisa arriba con «Actualizar» o «Ahora no»; solo se recarga la pestaña que lo pide.
-- **Añadir un libro escribiendo su título, autor o ISBN** (por ejemplo «Don Quijote»): busca solo en Open Library mientras escribes, prefiere ediciones en español y, al elegir una, rellena título, autor, páginas, editorial, año, ISBN, idioma, sinopsis (de Open Library o, si no está en español, de Wikipedia) y las estanterías cuyo género encaja. La portada se descarga y se guarda con el libro.
+- **Añadir un libro escribiendo su título, autor o ISBN** (por ejemplo «Don Quijote»): busca a la vez en Open Library y en Google Books mientras escribes (Google Books encuentra los libros en español recientes que Open Library aún no tiene), descarta los resultados que no se parecen a lo escrito, prefiere ediciones en español y, al elegir una, rellena título, autor, páginas, editorial, año, ISBN, idioma, sinopsis (de la fuente o, si no está en español, de Wikipedia) y las estanterías cuyo género encaja. La portada de Open Library se descarga y se guarda con el libro; la de Google Books se guarda como enlace (Google no deja copiarla) y la app la conserva para verla sin conexión. Si no lo encuentra, ofrece rellenarlo a mano con lo que se escribió.
 - **Lomo y contraportada:** ninguna API gratuita los ofrece para ediciones modernas (solo DILVE, de pago y para profesionales), así que se componen con los datos reales: al elegir el libro en la búsqueda, el lomo toma el color de la portada (si la subes a mano, el color se elige en «Color del lomo»); lleva título, autor y editorial; la contraportada lleva la sinopsis, la editorial y el código de barras EAN-13 real del ISBN. Se puede subir una foto de la contraportada en «Editar».
 
 ## Instalar en el móvil o el ordenador
@@ -71,6 +71,16 @@ Se usa el plan **Spark** de Firebase: no pide tarjeta y el proyecto no se pausa 
    ```
 
 6. `npm run dev` y ya aparece la pantalla de acceso.
+
+### Activar Google Books (opcional, gratis)
+
+Sin clave, la búsqueda solo usa Open Library (Google Books sin clave responde siempre 429). Con una clave propia hay 1.000 búsquedas al día gratis:
+
+1. En <https://console.cloud.google.com>, con el proyecto de Firebase elegido: **APIs y servicios → Biblioteca → Books API → Habilitar**.
+2. **Credenciales → Crear credenciales → Clave de API**. Restricciones de API: solo **Books API**. Restricciones de aplicaciones: **Sitios web**, con `https://<tu-proyecto>.web.app/*`, `https://<tu-proyecto>.firebaseapp.com/*` y las direcciones locales de desarrollo (`http://127.0.0.1:5187/*`, `http://localhost:5188/*`, `http://127.0.0.1:4173/*`…).
+3. Copia la clave en `.env.local` como `VITE_GOOGLE_BOOKS_KEY=…` (ver `.env.example`) y vuelve a arrancar el servidor o a publicar.
+
+La clave va dentro de la web publicada, como cualquier clave de navegador: lo que la protege son esas dos restricciones. Si publicas en otro dominio, añádelo a la lista.
 
 ### Publicar la web gratis
 
