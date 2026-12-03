@@ -25,8 +25,8 @@
           r.dataset.daypart = part
           // Tema visual (src/theme.ts, SKINS y BAR_COLOR): sin él, el de siempre.
           var s = localStorage.getItem('libreria.skin')
-          if (s === 'acotar' || s === 'tommen') r.dataset.skin = s
-          var bar = { atardecer: ['#f6e9d5', '#20160f'], acotar: ['#fbf1ee', '#0b0e1c'], tommen: ['#f2f5f2', '#121920'] }[r.dataset.skin || 'atardecer']
+          if (s === 'acotar' || s === 'tommen' || s === 'navidad') r.dataset.skin = s
+          var bar = { atardecer: ['#f6e9d5', '#20160f'], acotar: ['#fbf1ee', '#0b0e1c'], tommen: ['#f2f5f2', '#121920'], navidad: ['#f7f5ee', '#041a18'] }[r.dataset.skin || 'atardecer']
           var m = localStorage.getItem('libreria.motion')
           r.dataset.motion = m === 'full' || m === 'reduced' ? m : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'
           document.querySelector('meta[name="theme-color"]').setAttribute('content', bar[dark ? 1 : 0])

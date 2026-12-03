@@ -70,7 +70,8 @@ export function Modal({ title, onClose, children, wide }: Props) {
       className={`modal${wide ? ' modal--wide' : ''}`}
       onCancel={(e) => {
         e.preventDefault()
-        onClose()
+        // React hace subir el «cancel» de un diálogo hijo (Novedades dentro de Ajustes): solo cierra el suyo.
+        if (e.target === e.currentTarget) onClose()
       }}
       onClick={(e) => {
         if (e.target === ref.current) onClose()

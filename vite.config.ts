@@ -1,6 +1,14 @@
+import { readFileSync } from 'node:fs'
+import { CHANGELOG } from './src/changelog'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// La versión de package.json tiene que tener su entrada en las novedades (src/changelog.ts).
+const pkgVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version
+if (!pkgVersion.startsWith(`${CHANGELOG[0].version}.`)) {
+  throw new Error(`package.json dice ${pkgVersion} y la última novedad es la ${CHANGELOG[0].version}: añade su entrada en src/changelog.ts`)
+}
 
 export default defineConfig({
   plugins: [

@@ -30,6 +30,7 @@ Una librería personal para Alba, en español y con estética de biblioteca anti
 | `032ffd5` | Cuentas y sincronización con Firebase (correo y contraseña o Google), importar lo del navegador a la cuenta, borrar la cuenta. |
 | `2a4e156` | Rediseño completo con Hallmark (tema Solstice) y ficha automática desde Open Library y Wikipedia al escribir un título, autor o ISBN. |
 | `268339e` | App instalable: manifiesto, iconos, service worker con modo sin conexión y aviso de versión nueva. |
+| `feat/navidad-novedades` | Versión 2.3: tema Navidad (mañana nevada y Nochebuena), página de Novedades con aviso tras actualizar, y textos sin nombres de servicios. |
 | `feat/temas` | Temas visuales: selector en Ajustes con vista previa (claro y oscuro), guardado por dispositivo, letras bajo demanda; temas ACOTAR (Corte Primavera de día, Corte Noche de noche) y Los chicos de Tommen (Tommen College de día, Ballylaggin bajo la lluvia de noche). |
 | `feat/atardecer` | «Biblioteca al atardecer»: luz de lámpara según la hora, grano de papel, sombras suaves, esquinas redondeadas, estanterías de madera iluminadas; modo noche; ajustes de tema y de animaciones; transiciones de página y vuelo del libro 3D; animaciones en cada zona; CSS partido por zonas en `src/styles/`. |
 

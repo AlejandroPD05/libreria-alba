@@ -198,6 +198,12 @@
 .skin-card--tommen .skin-card__half--dark .skin-card__ink { background: var(--skin-tommen-ink-dark); }
 .skin-card--tommen .skin-card__half--light .skin-card__accent { background: var(--skin-tommen-accent); }
 .skin-card--tommen .skin-card__half--dark .skin-card__accent { background: var(--skin-tommen-accent-dark); }
+.skin-card--navidad .skin-card__half--light { background: var(--skin-navidad-paper); }
+.skin-card--navidad .skin-card__half--dark { background: var(--skin-navidad-paper-dark); }
+.skin-card--navidad .skin-card__half--light .skin-card__ink { background: var(--skin-navidad-ink); }
+.skin-card--navidad .skin-card__half--dark .skin-card__ink { background: var(--skin-navidad-ink-dark); }
+.skin-card--navidad .skin-card__half--light .skin-card__accent { background: var(--skin-navidad-accent); }
+.skin-card--navidad .skin-card__half--dark .skin-card__accent { background: var(--skin-navidad-accent-dark); }
 :root[data-motion='reduced'] .skin-card:hover,
 :root[data-motion='reduced'] .skin-card:active {
   transform: none;

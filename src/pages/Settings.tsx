@@ -10,6 +10,7 @@ import { useInstall } from '../pwa'
 import { SKINS, systemReducesMotion, useMotionPref, useSkin, useThemePref, type MotionPref, type ThemePref } from '../theme'
 import { Icon, type IconName } from '../components/Icon'
 import { useSegmentThumb } from '../components/formularios/useSegmentThumb'
+import { NovedadesSection } from '../components/Novedades'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -43,6 +44,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         {cloudEnabled && <AccountSection />}
         <AppearanceSection />
         <InstallSection />
+      <hr className="rule" />
+      <NovedadesSection />
         <section className="settings__section" aria-labelledby="ajustes-metas">
           <h3 className="settings__h" id="ajustes-metas">
             Metas

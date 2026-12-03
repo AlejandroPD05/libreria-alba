@@ -165,12 +165,15 @@ async function getJson<T>(url: string, signal?: AbortSignal, timeoutMs = 20000):
     res = await fetch(url, { signal: any })
   } catch (err) {
     if (signal?.aborted) throw err
-    if (timedOut()) throw new ApiError('Open Library tarda demasiado en responder')
-    throw new ApiError('no hay conexión con el servicio de libros')
+    if (timedOut()) throw new ApiError('tarda demasiado en responder; vuelve a probar en un rato')
+    throw new ApiError('no hay conexión con el buscador de libros')
   } finally {
     dispose()
   }
-  if (!res.ok) throw new ApiError(`el servicio respondió ${res.status}`)
+  if (!res.ok) {
+    console.warn('Buscador de libros:', res.status, url.split('?')[0])
+    throw new ApiError('el buscador de libros no está disponible ahora; prueba en un rato o rellénala a mano')
+  }
   return (await res.json()) as T
 }
 
@@ -368,7 +371,7 @@ export async function searchBooks(query: string, signal?: AbortSignal): Promise<
   const missed: SearchResult['missed'] = []
   if (!olR.ok) missed.push('Open Library')
   if (!gbR.ok) missed.push('Google Books')
-  if (missed.length === (GB_KEY ? 2 : 1)) throw new ApiError('Open Library' + (GB_KEY ? ' y Google Books no responden' : ' no responde'))
+  if (missed.length === (GB_KEY ? 2 : 1)) throw new ApiError('el buscador de libros no responde')
   const hits = mergeHits(olR.hits, gbR.hits)
   // Un resultado a medias no se guarda: la próxima búsqueda igual vuelve a preguntar a las dos.
   if (missed.length === 0) searchCache.set(cacheKey, hits)

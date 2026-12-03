@@ -8,7 +8,7 @@ import { transition } from './motion'
 export type ThemePref = 'auto' | 'light' | 'dark'
 export type MotionPref = 'auto' | 'full' | 'reduced'
 export type Daypart = 'manana' | 'tarde' | 'atardecer' | 'noche'
-export type Skin = 'atardecer' | 'acotar' | 'tommen'
+export type Skin = 'atardecer' | 'acotar' | 'tommen' | 'navidad'
 
 const KEY = 'libreria.theme'
 const MOTION_KEY = 'libreria.motion'
@@ -19,6 +19,7 @@ export const SKINS: { value: Skin; label: string; summary: string }[] = [
   { value: 'atardecer', label: 'Biblioteca al atardecer', summary: 'Papel crema y luz de lámpara; de noche, la lámpara encendida.' },
   { value: 'acotar', label: 'ACOTAR', summary: 'De día, la Corte Primavera; de noche, la Corte Noche.' },
   { value: 'tommen', label: 'Los chicos de Tommen', summary: 'De día, Tommen College; de noche, Ballylaggin bajo la lluvia.' },
+  { value: 'navidad', label: 'Navidad', summary: 'De día, una mañana nevada; de noche, Nochebuena con luces.' },
 ]
 
 /**
@@ -29,6 +30,7 @@ const BAR_COLOR: Record<Skin, { light: string; dark: string }> = {
   atardecer: { light: '#f6e9d5', dark: '#20160f' },
   acotar: { light: '#fbf1ee', dark: '#0b0e1c' },
   tommen: { light: '#f2f5f2', dark: '#121920' },
+  navidad: { light: '#f7f5ee', dark: '#041a18' },
 }
 
 /** Las letras propias de cada tema solo se descargan si se usa ese tema. */
@@ -41,6 +43,7 @@ const SKIN_FONTS: Record<Skin, () => Promise<unknown>> = {
       import('@fontsource/cormorant-garamond/500-italic.css'),
     ]),
   tommen: () => import('@fontsource-variable/oswald/index.css'),
+  navidad: async () => undefined,
 }
 const FIVE_MIN = 5 * 60 * 1000
 
@@ -64,7 +67,7 @@ export function readPref(): ThemePref {
 export function readSkin(): Skin {
   try {
     const v = localStorage.getItem(SKIN_KEY)
-    return v === 'acotar' || v === 'tommen' ? v : 'atardecer'
+    return v === 'acotar' || v === 'tommen' || v === 'navidad' ? v : 'atardecer'
   } catch {
     return 'atardecer'
   }

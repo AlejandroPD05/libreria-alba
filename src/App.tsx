@@ -11,6 +11,7 @@ import { StatsPage } from './pages/StatsPage'
 import { NotesPage } from './pages/NotesPage'
 import { SettingsDialog } from './pages/Settings'
 import { CloudImportPrompt } from './cloud/CloudImport'
+import { NovedadesToast } from './components/Novedades'
 
 function useOnline() {
   const [online, setOnline] = useState(() => navigator.onLine)
@@ -165,6 +166,7 @@ export default function App() {
 
       {settings && <SettingsDialog onClose={() => setSettings(false)} />}
       <CloudImportPrompt />
+      <NovedadesToast />
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { Stars, Stepper } from './Bits'
 import { useLibrary } from '../store'
 import { FORMAT_LABEL, STATUSES, STATUS_LABEL, type Book, type BookDraft, type BookFormat, type ReadingStatus } from '../types'
 import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
-import { fetchBookDetails, googleBooksEnabled, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
+import { fetchBookDetails, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
 import { Autofill, NO_WAVE, useChangeCount, waveAttrs, type FillWave } from './formularios/Autofill'
 
 /** Orden en que se ven los campos que rellena el buscador: así se encienden, de arriba abajo. */
@@ -564,12 +564,11 @@ function BookSearch({
           if (ctl.signal.aborted) return
           notes.push('No se pudo descargar la portada.')
         }
-      } else notes.push(`Esta edición no tiene portada en ${details.source}.`)
-      if (details.partial) notes.push(`Faltan algunos datos: ${details.source} no respondió a todo.`)
+      } else notes.push('Esta edición no tiene portada: se queda la tapa de cuero.')
+      if (details.partial) notes.push('Algunos datos no han llegado: revísalos o vuelve a elegir el libro.')
       if (ctl.signal.aborted) return
       onPick(details, cover)
-      const from = details.synopsisSource === 'Wikipedia' ? `Datos de ${details.source} y sinopsis de Wikipedia.` : `Datos de ${details.source}.`
-      setDone({ key: hit.key, note: [from, ...notes, 'Revisa las páginas: cambian según la edición.'].join(' ') })
+      setDone({ key: hit.key, note: [details.partial ? 'Ficha rellenada a medias.' : 'Ficha completada.', ...notes, 'Revisa las páginas: cambian según la edición.'].join(' ') })
     } catch (err) {
       if (!ctl.signal.aborted) setError(`No se pudo completar la ficha: ${(err as Error).message}.`)
     } finally {
@@ -580,18 +579,16 @@ function BookSearch({
   const status = error
     ? error
     : searching
-      ? (googleBooksEnabled ? 'Buscando en Open Library y Google Books…' : 'Buscando en Open Library…')
+      ? 'Buscando libros…'
       : filling
         ? 'Completando la ficha: datos, sinopsis y portada…'
         : isPartialIsbn(q)
           ? 'Sigue escribiendo el ISBN: 10 o 13 cifras.'
           : (done?.note ??
             (missed.length
-              ? `${missed.join(' y ')} no ha respondido: ${hits && hits.length ? 'los resultados pueden estar incompletos' : 'puede que el libro esté ahí'}. Pulsa Intro para volver a buscar.`
+              ? `La búsqueda no se ha completado: ${hits && hits.length ? 'puede que falten resultados' : 'puede que el libro sí esté'}. Pulsa Intro para volver a buscar.`
               : hits && hits.length === 0
-                ? googleBooksEnabled
-                  ? 'No está ni en Open Library ni en Google Books.'
-                  : 'No está en Open Library.'
+                ? 'No encuentro ese libro.'
                 : 'Elige un resultado y se rellena todo solo.'))
 
   return (
@@ -639,10 +636,8 @@ function BookSearch({
         <div className="ol-miss">
           <p>
             {looksLikeIsbn(shownTerm.current)
-              ? 'Ese ISBN no está en su catálogo. '
-              : googleBooksEnabled
-                ? 'Puede que sea muy reciente o que se busque por otro título. '
-                : 'Su catálogo en español es corto, sobre todo con los libros de los últimos meses. '}
+              ? 'No encuentro ese ISBN. '
+              : 'Puede que sea muy reciente o que se busque por otro título. '}
             Puedes completar la ficha a mano{looksLikeIsbn(shownTerm.current) ? '' : ', o probar con el autor o con el ISBN de la contraportada'}.
           </p>
           <button type="button" className="btn btn--soft btn--sm" onClick={() => onManual(shownTerm.current)}>

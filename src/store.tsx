@@ -286,7 +286,7 @@ export function LibraryProvider({ uid, children }: { uid: string | null; childre
       },
       (e) => {
         setSaveError(
-          uid ? `No se pudo leer tu biblioteca de la nube (${errorCode(e)}).` : 'No se pudo abrir la base de datos del navegador.',
+          uid ? `No se pudo leer tu biblioteca de la nube. ${cloudHint(e)}` : 'No se pudo abrir la base de datos del navegador.',
         )
         setLoadFailed(true)
         setReady(true)
@@ -311,7 +311,7 @@ export function LibraryProvider({ uid, children }: { uid: string | null; childre
         .catch((e: Error) => {
           setSaveError(
             uid
-              ? `No se han podido guardar los cambios en tu cuenta (${errorCode(e)}).`
+              ? `No se han podido guardar los cambios en tu cuenta. ${cloudHint(e)}`
               : 'No se han podido guardar los cambios en este navegador.',
           )
           return false
@@ -327,7 +327,15 @@ export function LibraryProvider({ uid, children }: { uid: string | null; childre
   )
 }
 
-const errorCode = (e: unknown) => (e as { code?: string })?.code ?? (e as Error)?.message ?? 'error'
+/** Qué hacer ante un fallo de la nube, en palabras de persona (el código va solo a la consola). */
+function cloudHint(e: unknown): string {
+  const code = (e as { code?: string })?.code ?? (e as Error)?.message ?? 'error'
+  console.warn('Nube:', code)
+  if (code.includes('permission-denied') || code.includes('unauthenticated')) return 'Cierra sesión y vuelve a entrar.'
+  if (code.includes('resource-exhausted')) return 'Hoy se ha llenado el espacio gratuito: vuelve a probar mañana.'
+  if (code.includes('unavailable') || code.includes('deadline-exceeded')) return 'Parece que no hay conexión: se guardará al volver.'
+  return 'Vuelve a probar en un rato.'
+}
 
 export function useLibrary() {
   const ctx = useContext(LibraryContext)

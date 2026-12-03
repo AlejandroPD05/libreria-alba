@@ -1,0 +1,599 @@
+/* ---------------------------------------------------------------- Tema Navidad: mañana nevada (claro) y Nochebuena (oscuro)
+   Todo cuelga de :root[data-skin='navidad'] (y [data-theme='dark'] para el modo oscuro).
+   Este archivo se importa el último en src/styles.css para que sus valores ganen.
+   De día, la mañana de Navidad: papel de nieve con un punto de crema, tinta verde abeto, rojo arándano,
+   oro, acebo en las esquinas, nieve sobre las estanterías y una ventana nevada detrás del libro.
+   De noche, Nochebuena: papel de pino a medianoche, el resplandor bajo de la chimenea, una estrella dorada
+   por marca, luces que brillan detrás del cristal de las barras y nieve que cae por los márgenes.
+   Las luces de la guirnalda titilan despacio; con movimiento reducido se quedan quietas.
+   Los colores literales (también los de los SVG) viven solo en los bloques :root de paleta. */
+:root {
+  /* Vista previa en Ajustes (fija, sea cual sea el tema activo) */
+  --skin-navidad-paper: var(--navidad-day-paper);
+  --skin-navidad-paper-dark: var(--navidad-night-paper);
+  --skin-navidad-ink: var(--navidad-day-ink);
+  --skin-navidad-ink-dark: var(--navidad-night-ink);
+  --skin-navidad-accent: var(--navidad-day-accent);
+  --skin-navidad-accent-dark: var(--navidad-night-accent);
+  --skin-navidad-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cdefs%3E%3CradialGradient id='h0'%3E%3Cstop offset='0' stop-color='%23ffcc55' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ffcc55' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ffcc55' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h1'%3E%3Cstop offset='0' stop-color='%23ff4a60' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ff4a60' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ff4a60' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h2'%3E%3Cstop offset='0' stop-color='%23ffe7ab' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ffe7ab' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ffe7ab' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h3'%3E%3Cstop offset='0' stop-color='%23ff963c' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ff963c' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ff963c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='21.25' cy='17.12' r='11' fill='url(%23h0)'/%3E%3Ccircle cx='58.75' cy='17.12' r='11' fill='url(%23h1)'/%3E%3Ccircle cx='101.04' cy='17.16' r='11' fill='url(%23h2)'/%3E%3Ccircle cx='138.96' cy='17.16' r='11' fill='url(%23h3)'/%3E%3Cpath d='M0 6Q40 20 80 6T160 6' fill='none' stroke='%232f4a3f' stroke-width='1.1'/%3E%3Cg transform='translate(20 11.25) rotate(-12)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23ffd66e' stroke='%23e2aa3f' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(60 11.25) rotate(12)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23ff5f6f' stroke='%23d93b51' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(100 11.25) rotate(-10)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23fff4d8' stroke='%23e9d7ae' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(140 11.25) rotate(10)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23ffa851' stroke='%23e2822f' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------- Paleta y dibujos
+   Los colores literales del tema viven solo aquí; los bloques de abajo reparten los papeles. */
+:root {
+  /* La nieve que cae solo se ve en los márgenes, fuera de la columna de lectura: la máscara es igual
+     de arriba abajo, así que la capa puede caer (transform) sin que la máscara se mueva con ella. */
+  --navidad-edge: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+  --navidad-side-mask: linear-gradient(to right, #000 0, #000 calc(var(--navidad-edge) - 30px), transparent calc(var(--navidad-edge) - 6px), transparent calc(100% - var(--navidad-edge) + 6px), #000 calc(100% - var(--navidad-edge) + 30px), #000 100%);
+  /* Las luces desenfocadas de Nochebuena solo detrás del cristal de las barras (las difumina) */
+  --navidad-bar-mask: linear-gradient(to bottom, #000 0, #000 calc(var(--nav-h) - 8px), transparent calc(var(--nav-h) - 1px));
+  --navidad-bar-mask-m: linear-gradient(to bottom, #000 0, #000 48px, transparent 55px, transparent calc(100% - var(--bottomnav-h) - env(safe-area-inset-bottom, 0px) + 1px), #000 calc(100% - var(--bottomnav-h) - env(safe-area-inset-bottom, 0px) + 8px), #000 100%);
+}
+:root {
+  /* Mañana nevada (día) */
+  --navidad-day-paper: oklch(97% 0.009 92);
+  --navidad-day-paper-2: oklch(99.2% 0.005 95);
+  --navidad-day-paper-3: oklch(92.8% 0.014 178);
+  --navidad-day-ink: oklch(25% 0.045 165);
+  --navidad-day-ink-2: oklch(32% 0.05 163);
+  --navidad-day-muted: oklch(45% 0.045 160);
+  --navidad-day-rule: oklch(87% 0.022 160);
+  --navidad-day-accent: oklch(46% 0.16 20);
+  --navidad-day-accent-2: oklch(40% 0.15 20);
+  --navidad-day-accent-ink: oklch(98.6% 0.008 85);
+  --navidad-day-accent-fg: oklch(46% 0.16 20);
+  --navidad-day-focus: oklch(46% 0.16 20);
+  --navidad-day-gold: oklch(72% 0.12 80);
+  --navidad-day-gold-2: oklch(86% 0.085 88);
+  --navidad-day-error: oklch(50% 0.19 27);
+  --navidad-day-success: oklch(46% 0.1 155);
+  --navidad-day-error-paper: oklch(95% 0.03 22);
+  --navidad-day-success-paper: oklch(95% 0.03 155);
+  --navidad-day-hairline-ink: oklch(25% 0.045 165 / 0.12);
+  --navidad-day-glass: oklch(97% 0.009 92 / 0.8);
+  --navidad-day-band: oklch(29% 0.055 162);
+  --navidad-day-band-2: oklch(34% 0.058 160);
+  --navidad-day-band-3: oklch(41% 0.06 158);
+  --navidad-day-band-ink: oklch(95% 0.02 90);
+  --navidad-day-band-muted: oklch(82% 0.04 140);
+  --navidad-day-focus-band: oklch(86% 0.11 85);
+  --navidad-day-scrim: oklch(22% 0.04 165 / 0.5);
+  --navidad-day-wood: oklch(44% 0.075 50);
+  --navidad-day-wood-2: oklch(36% 0.065 46);
+  --navidad-day-wood-light: oklch(62% 0.08 62);
+  --navidad-day-shadow-1: 0 1px 2px oklch(30% 0.04 165 / 0.09), 0 2px 6px oklch(30% 0.04 165 / 0.06);
+  --navidad-day-shadow-2: 0 1px 2px oklch(30% 0.04 165 / 0.07), 0 4px 12px oklch(30% 0.04 165 / 0.07), 0 14px 32px oklch(30% 0.04 165 / 0.09);
+  --navidad-day-shadow-3: 0 2px 4px oklch(30% 0.04 165 / 0.09), 0 12px 28px oklch(30% 0.04 165 / 0.12), 0 32px 72px oklch(30% 0.04 165 / 0.16);
+  --navidad-day-shadow-book: 1px 0 1px oklch(20% 0.04 165 / 0.25), 3px 4px 10px oklch(28% 0.04 165 / 0.2);
+  --navidad-day-lamp-manana: oklch(99% 0.02 95 / 0.75);
+  --navidad-day-vignette-manana: oklch(70% 0.03 200 / 0.08);
+  --navidad-day-lamp-tarde: oklch(97% 0.05 85 / 0.55);
+  --navidad-day-vignette-tarde: oklch(60% 0.04 160 / 0.1);
+  --navidad-day-lamp-atardecer: oklch(88% 0.09 55 / 0.42);
+  --navidad-day-vignette-atardecer: oklch(50% 0.06 30 / 0.14);
+  --navidad-day-lamp-noche: oklch(86% 0.1 70 / 0.38);
+  --navidad-day-vignette-noche: oklch(42% 0.05 160 / 0.18);
+  --navidad-day-sky-top: oklch(91% 0.03 228);
+  --navidad-day-sky-low: oklch(97.5% 0.012 85);
+  --navidad-day-frost: oklch(100% 0 0 / 0.9);
+  --navidad-day-frame: oklch(99.4% 0.004 95);
+  --navidad-day-frame-line: oklch(84% 0.022 170);
+  --navidad-day-window-shade: oklch(30% 0.04 200 / 0.16);
+  --navidad-day-texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .28 0 0 0 0 .38 0 0 0 0 .34 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --navidad-day-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='translate(15.2 19) rotate(-152) scale(1.08)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%232d6a47'/%3E%3Cpath d='M1.2 0H12.4' stroke='%2393c4a2' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(16.8 19) rotate(-28) scale(1.08)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%233a7c54'/%3E%3Cpath d='M1.2 0H12.4' stroke='%2393c4a2' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(16 20) rotate(96) scale(0.62)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%232d6a47'/%3E%3Cpath d='M1.2 0H12.4' stroke='%2393c4a2' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='13.2' cy='20.6' r='2.6' fill='%23c22a3f'/%3E%3Ccircle cx='12.29' cy='19.61' r='0.78' fill='%23ffd8dd' opacity='.75'/%3E%3Ccircle cx='18.8' cy='20.8' r='2.6' fill='%23c22a3f'/%3E%3Ccircle cx='17.89' cy='19.81' r='0.78' fill='%23ffd8dd' opacity='.75'/%3E%3Ccircle cx='16' cy='17.2' r='2.6' fill='%23d33a4c'/%3E%3Ccircle cx='15.09' cy='16.21' r='0.78' fill='%23ffd8dd' opacity='.75'/%3E%3C/svg%3E");
+  --navidad-day-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22' viewBox='0 0 48 22'%3E%3Cg transform='translate(21.5 11.5) rotate(188) scale(1.18)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%232d6a47'/%3E%3Cpath d='M1.2 0H12.4' stroke='%2393c4a2' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(26.5 11.5) rotate(-8) scale(1.18)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%233a7c54'/%3E%3Cpath d='M1.2 0H12.4' stroke='%2393c4a2' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='22.3' cy='12.6' r='2.3' fill='%23c22a3f'/%3E%3Ccircle cx='21.5' cy='11.73' r='0.69' fill='%23ffd8dd' opacity='.75'/%3E%3Ccircle cx='25.7' cy='12.6' r='2.3' fill='%23c22a3f'/%3E%3Ccircle cx='24.89' cy='11.73' r='0.69' fill='%23ffd8dd' opacity='.75'/%3E%3Ccircle cx='24' cy='9.6' r='2.3' fill='%23d33a4c'/%3E%3Ccircle cx='23.2' cy='8.73' r='0.69' fill='%23ffd8dd' opacity='.75'/%3E%3C/svg%3E");
+  --navidad-day-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg transform='translate(28.5 7.5) rotate(176) scale(1.25)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%232d6a47'/%3E%3Cpath d='M1.2 0H12.4' stroke='%2393c4a2' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(28.5 7.5) rotate(104) scale(1.25)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%233a7c54'/%3E%3Cpath d='M1.2 0H12.4' stroke='%2393c4a2' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='27.4' cy='8.6' r='2.4' fill='%23c22a3f'/%3E%3Ccircle cx='26.56' cy='7.69' r='0.72' fill='%23ffd8dd' opacity='.75'/%3E%3Ccircle cx='30.6' cy='10.2' r='2.2' fill='%23d33a4c'/%3E%3Ccircle cx='29.83' cy='9.36' r='0.66' fill='%23ffd8dd' opacity='.75'/%3E%3Ccircle cx='30.8' cy='5.6' r='2.2' fill='%23c22a3f'/%3E%3Ccircle cx='30.03' cy='4.76' r='0.66' fill='%23ffd8dd' opacity='.75'/%3E%3C/svg%3E");
+  --navidad-day-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cpath d='M0 6Q40 20 80 6T160 6' fill='none' stroke='%232b4a3a' stroke-width='1.1'/%3E%3Cg transform='translate(20 11.25) rotate(-12)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2355625a'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23f2b630' stroke='%23b3801a' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(60 11.25) rotate(12)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2355625a'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23cf2f45' stroke='%23951a2e' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(100 11.25) rotate(-10)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2355625a'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23fff3d4' stroke='%23cdb88e' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(140 11.25) rotate(10)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2355625a'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23ee8a2c' stroke='%23b5631b' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  --navidad-day-halo-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cdefs%3E%3CradialGradient id='h0'%3E%3Cstop offset='0' stop-color='%23ffc53f' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ffc53f' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ffc53f' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h2'%3E%3Cstop offset='0' stop-color='%23ffe39c' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ffe39c' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ffe39c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='21.25' cy='17.12' r='9' fill='url(%23h0)'/%3E%3Ccircle cx='101.04' cy='17.16' r='9' fill='url(%23h2)'/%3E%3C/svg%3E");
+  --navidad-day-halo-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cdefs%3E%3CradialGradient id='h1'%3E%3Cstop offset='0' stop-color='%23ff4c62' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ff4c62' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ff4c62' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h3'%3E%3Cstop offset='0' stop-color='%23ff993a' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ff993a' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ff993a' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='58.75' cy='17.12' r='9' fill='url(%23h1)'/%3E%3Ccircle cx='138.96' cy='17.16' r='9' fill='url(%23h3)'/%3E%3C/svg%3E");
+  --navidad-day-halo-all: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cdefs%3E%3CradialGradient id='h0'%3E%3Cstop offset='0' stop-color='%23ffc53f' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ffc53f' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ffc53f' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h1'%3E%3Cstop offset='0' stop-color='%23ff4c62' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ff4c62' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ff4c62' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h2'%3E%3Cstop offset='0' stop-color='%23ffe39c' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ffe39c' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ffe39c' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h3'%3E%3Cstop offset='0' stop-color='%23ff993a' stop-opacity='0.5'/%3E%3Cstop offset='.45' stop-color='%23ff993a' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23ff993a' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='21.25' cy='17.12' r='9' fill='url(%23h0)'/%3E%3Ccircle cx='58.75' cy='17.12' r='9' fill='url(%23h1)'/%3E%3Ccircle cx='101.04' cy='17.16' r='9' fill='url(%23h2)'/%3E%3Ccircle cx='138.96' cy='17.16' r='9' fill='url(%23h3)'/%3E%3C/svg%3E");
+  --navidad-day-shelf-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='32' viewBox='0 0 180 32'%3E%3Cdefs%3E%3Cg id='n'%3E%3Cpath d='M0 0l-3.4-3.6M0 0l3.6-3.2M0 0l-4-.6M0 0l4 .9' stroke='%233f8a5a' stroke-width='1.15' stroke-linecap='round'/%3E%3Cpath d='M.4 .6l-2.8 3.4M.2 .4l3 3' stroke='%2362aa77' stroke-width='1.05' stroke-linecap='round'/%3E%3C/g%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ffd25e' stop-opacity='0.8'/%3E%3Cstop offset='.4' stop-color='%23ffd25e' stop-opacity='0.32'/%3E%3Cstop offset='1' stop-color='%23ffd25e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ff7457' stop-opacity='0.8'/%3E%3Cstop offset='.4' stop-color='%23ff7457' stop-opacity='0.32'/%3E%3Cstop offset='1' stop-color='%23ff7457' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%23fff1c9' stop-opacity='0.8'/%3E%3Cstop offset='.4' stop-color='%23fff1c9' stop-opacity='0.32'/%3E%3Cstop offset='1' stop-color='%23fff1c9' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 4Q90 48 180 4' fill='none' stroke='%231d4630' stroke-width='3.2' stroke-linecap='round'/%3E%3Cuse href='%23n' transform='translate(0 4.18) rotate(4.93) scale(0.89)'/%3E%3Cuse href='%23n' transform='translate(3.91 4.77) rotate(-8.22) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(7.83 5.27) rotate(-9.52) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(11.74 6.19) rotate(8.68) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(15.65 7.04) rotate(7.64) scale(1.06)'/%3E%3Cuse href='%23n' transform='translate(19.57 8.8) rotate(-3.01) scale(1.01)'/%3E%3Cuse href='%23n' transform='translate(23.48 9.56) rotate(14.1) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(27.39 9.42) rotate(-13.02) scale(1.06)'/%3E%3Cuse href='%23n' transform='translate(31.3 10.09) rotate(-8.73) scale(0.88)'/%3E%3Cuse href='%23n' transform='translate(35.22 11.02) rotate(24.27) scale(0.9)'/%3E%3Cuse href='%23n' transform='translate(39.13 11.54) rotate(14.81) scale(0.94)'/%3E%3Cuse href='%23n' transform='translate(43.04 11.65) rotate(-14.59) scale(0.86)'/%3E%3Cuse href='%23n' transform='translate(46.96 12.26) rotate(15.69) scale(0.96)'/%3E%3Cuse href='%23n' transform='translate(50.87 12.68) rotate(10.34) scale(0.96)'/%3E%3Cuse href='%23n' transform='translate(54.78 13.01) rotate(20.18) scale(1.02)'/%3E%3Cuse href='%23n' transform='translate(58.7 14.12) rotate(8.58) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(62.61 14.56) rotate(15.73) scale(0.92)'/%3E%3Cuse href='%23n' transform='translate(66.52 14.56) rotate(-15.45) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(70.43 13.93) rotate(-14.36) scale(0.97)'/%3E%3Cuse href='%23n' transform='translate(74.35 14.75) rotate(10.85) scale(1.04)'/%3E%3Cuse href='%23n' transform='translate(78.26 15.05) rotate(20.6) scale(0.93)'/%3E%3Cuse href='%23n' transform='translate(82.17 14.86) rotate(5.94) scale(0.99)'/%3E%3Cuse href='%23n' transform='translate(86.09 14.95) rotate(17.61) scale(1.09)'/%3E%3Cuse href='%23n' transform='translate(90 15.24) rotate(8.21) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(93.91 15.37) rotate(6.75) scale(1.1)'/%3E%3Cuse href='%23n' transform='translate(97.83 15.12) rotate(-11.99) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(101.74 14.41) rotate(-25.7) scale(0.97)'/%3E%3Cuse href='%23n' transform='translate(105.65 14.99) rotate(-21.58) scale(0.86)'/%3E%3Cuse href='%23n' transform='translate(109.57 14.35) rotate(-21.57) scale(0.91)'/%3E%3Cuse href='%23n' transform='translate(113.48 14.19) rotate(14.92) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(117.39 14.36) rotate(-1.78) scale(1.07)'/%3E%3Cuse href='%23n' transform='translate(121.3 13.57) rotate(13.34) scale(0.92)'/%3E%3Cuse href='%23n' transform='translate(125.22 13.86) rotate(-12.53) scale(1.07)'/%3E%3Cuse href='%23n' transform='translate(129.13 12.6) rotate(-23.52) scale(0.89)'/%3E%3Cuse href='%23n' transform='translate(133.04 12.59) rotate(-20) scale(0.97)'/%3E%3Cuse href='%23n' transform='translate(136.96 11.91) rotate(-19.13) scale(0.85)'/%3E%3Cuse href='%23n' transform='translate(140.87 12.03) rotate(-14.4) scale(0.99)'/%3E%3Cuse href='%23n' transform='translate(144.78 11.07) rotate(1.06) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(148.7 10.8) rotate(-0.25) scale(0.86)'/%3E%3Cuse href='%23n' transform='translate(152.61 10.03) rotate(4.35) scale(1.07)'/%3E%3Cuse href='%23n' transform='translate(156.52 8.51) rotate(-15.62) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(160.43 7.74) rotate(-4.12) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(164.35 7.3) rotate(-25.98) scale(0.89)'/%3E%3Cuse href='%23n' transform='translate(168.26 6.26) rotate(-34.37) scale(0.85)'/%3E%3Cuse href='%23n' transform='translate(172.17 5.26) rotate(-32.51) scale(0.94)'/%3E%3Cuse href='%23n' transform='translate(176.09 4.51) rotate(5.56) scale(1)'/%3E%3Cuse href='%23n' transform='translate(180 3.84) rotate(-26.12) scale(0.94)'/%3E%3Ccircle cx='55' cy='15.64' r='1.3' fill='%23d63047'/%3E%3Ccircle cx='52.8' cy='16.24' r='1.2' fill='%23d63047'/%3E%3Ccircle cx='116.2' cy='16.54' r='1.3' fill='%23d63047'/%3E%3Ccircle cx='114' cy='17.14' r='1.2' fill='%23d63047'/%3E%3Ccircle cx='163' cy='10.36' r='1.3' fill='%23d63047'/%3E%3Ccircle cx='160.8' cy='10.96' r='1.2' fill='%23d63047'/%3E%3Ccircle cx='25.2' cy='13.5' r='7' fill='url(%23g0)'/%3E%3Ccircle cx='25.2' cy='13.5' r='1.9' fill='%23ffd25e'/%3E%3Ccircle cx='24.6' cy='12.9' r='.6' fill='%23ffffff'/%3E%3Ccircle cx='90' cy='19.2' r='7' fill='url(%23g1)'/%3E%3Ccircle cx='90' cy='19.2' r='1.9' fill='%23ff7457'/%3E%3Ccircle cx='89.4' cy='18.6' r='.6' fill='%23ffffff'/%3E%3Ccircle cx='136.8' cy='16.23' r='7' fill='url(%23g2)'/%3E%3Ccircle cx='136.8' cy='16.23' r='1.9' fill='%23fff1c9'/%3E%3Ccircle cx='136.2' cy='15.63' r='.6' fill='%23ffffff'/%3E%3Cg%3E%3Cpath d='M0 4C-2 1-6.5 .6-6.6 3.2-6.7 5.6-2.4 5.6 0 4ZM0 4C2 1 6.5 .6 6.6 3.2 6.7 5.6 2.4 5.6 0 4Z' fill='%23c8283f'/%3E%3Cpath d='M-.6 4.4-3 10.4-1.4 9.6-.6 11 0 4.6ZM.6 4.4 3 10.4 1.4 9.6.6 11 0 4.6Z' fill='%23901629'/%3E%3Ccircle cy='4' r='1.5' fill='%23901629'/%3E%3C/g%3E%3Cg transform='translate(180 0)'%3E%3Cpath d='M0 4C-2 1-6.5 .6-6.6 3.2-6.7 5.6-2.4 5.6 0 4ZM0 4C2 1 6.5 .6 6.6 3.2 6.7 5.6 2.4 5.6 0 4Z' fill='%23c8283f'/%3E%3Cpath d='M-.6 4.4-3 10.4-1.4 9.6-.6 11 0 4.6ZM.6 4.4 3 10.4 1.4 9.6.6 11 0 4.6Z' fill='%23901629'/%3E%3Ccircle cy='4' r='1.5' fill='%23901629'/%3E%3C/g%3E%3C/svg%3E");
+  --navidad-day-snowcap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16'%3E%3Cpath d='M0 6.07 2 6.49 4 6.81 6 7.03 8 7.13 10 7.13 12 7.03 14 6.85 16 6.6 18 6.32 20 6.03 22 5.74 24 5.48 26 5.26 28 5.09 30 4.97 32 4.89 34 4.84 36 4.81 38 4.79 40 4.77 42 4.75 44 4.71 46 4.65 48 4.59 50 4.53 52 4.49 54 4.47 56 4.5 58 4.58 60 4.73 62 4.94 64 5.21 66 5.54 68 5.9 70 6.27 72 6.62 74 6.94 76 7.18 78 7.33 80 7.37 82 7.29 84 7.08 86 6.76 88 6.33 90 5.83 92 5.29 94 4.74 96 4.23 98 3.78 100 3.43 102 3.2 104 3.11 106 3.16 108 3.35 110 3.67 112 4.08 114 4.56 116 5.08 118 5.59 120 6.07 L120 10.9 118 10.62 116 10.38 114 10.23 112 10.2 110 10.29 108 10.49 106 10.76 104 11.11 102 11.84 100 13.62 98 15.81 96 15.78 94 13.53 92 11.71 90 10.97 88 10.62 86 10.38 84 10.23 82 10.2 80 10.29 78 10.49 76 10.75 74 11.05 72 11.31 70 11.51 68 11.6 66 11.57 64 11.43 62 11.39 60 12.12 58 12.82 56 11.6 54 10.44 52 10.21 50 10.29 48 10.49 46 10.75 44 11.05 42 11.31 40 11.51 38 11.6 36 11.57 34 11.42 32 11.18 30 10.9 28 10.68 26 10.99 24 12.54 22 13.8 20 12.6 18 11.1 16 10.82 14 11.05 12 11.31 10 11.51 8 11.6 6 11.57 4 11.42 2 11.18 0 10.9Z' fill='%23c6d7e0'/%3E%3Cpath d='M0 4.87 2 5.29 4 5.61 6 5.83 8 5.93 10 5.93 12 5.83 14 5.65 16 5.4 18 5.12 20 4.83 22 4.54 24 4.28 26 4.06 28 3.89 30 3.77 32 3.69 34 3.64 36 3.61 38 3.59 40 3.57 42 3.55 44 3.51 46 3.45 48 3.39 50 3.33 52 3.29 54 3.27 56 3.3 58 3.38 60 3.53 62 3.74 64 4.01 66 4.34 68 4.7 70 5.07 72 5.42 74 5.74 76 5.98 78 6.13 80 6.17 82 6.09 84 5.88 86 5.56 88 5.13 90 4.63 92 4.09 94 3.54 96 3.03 98 2.58 100 2.23 102 2 104 1.91 106 1.96 108 2.15 110 2.47 112 2.88 114 3.36 116 3.88 118 4.39 120 4.87 L120 9.6 118 9.32 116 9.08 114 8.93 112 8.9 110 8.99 108 9.19 106 9.46 104 9.81 102 10.54 100 12.32 98 14.51 96 14.48 94 12.23 92 10.41 90 9.67 88 9.32 86 9.08 84 8.93 82 8.9 80 8.99 78 9.19 76 9.45 74 9.75 72 10.01 70 10.21 68 10.3 66 10.27 64 10.13 62 10.09 60 10.82 58 11.52 56 10.3 54 9.14 52 8.91 50 8.99 48 9.19 46 9.45 44 9.75 42 10.01 40 10.21 38 10.3 36 10.27 34 10.12 32 9.88 30 9.6 28 9.38 26 9.69 24 11.24 22 12.5 20 11.3 18 9.8 16 9.52 14 9.75 12 10.01 10 10.21 8 10.3 6 10.27 4 10.12 2 9.88 0 9.6Z' fill='%23ffffff'/%3E%3Cpath d='M0 5.77 2 6.19 4 6.51 6 6.73 8 6.83 10 6.83 12 6.73 14 6.55 16 6.3 18 6.02 20 5.73 22 5.44 24 5.18 26 4.96 28 4.79 30 4.67 32 4.59 34 4.54 36 4.51 38 4.49 40 4.47 42 4.45 44 4.41 46 4.35 48 4.29 50 4.23 52 4.19 54 4.17 56 4.2 58 4.28 60 4.43 62 4.64 64 4.91 66 5.24 68 5.6 70 5.97 72 6.32 74 6.64 76 6.88 78 7.03 80 7.07 82 6.99 84 6.78 86 6.46 88 6.03 90 5.53 92 4.99 94 4.44 96 3.93 98 3.48 100 3.13 102 2.9 104 2.81 106 2.86 108 3.05 110 3.37 112 3.78 114 4.26 116 4.78 118 5.29 120 5.77' fill='none' stroke='%23ffffff' stroke-width='.8' opacity='.8'/%3E%3C/svg%3E");
+  --navidad-day-snow-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cdefs%3E%3Cg id='c'%3E%3Cpath d='M0-3V3M-2.6-1.5 2.6 1.5M-2.6 1.5 2.6-1.5' stroke='%238fadbf' stroke-width='.75' stroke-linecap='round'/%3E%3Cpath d='M-.8-2.4 0-1.6.8-2.4M-.8 2.4 0 1.6.8 2.4' fill='none' stroke='%238fadbf' stroke-width='.5' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23c' transform='translate(61.3 129.91) rotate(37.54) scale(1)' opacity='0.76'/%3E%3Cuse href='%23c' transform='translate(22.68 10.95) rotate(14.06) scale(1.26)' opacity='0.64'/%3E%3Cuse href='%23c' transform='translate(231.02 113.34) rotate(38.34) scale(1.26)' opacity='0.72'/%3E%3Cuse href='%23c' transform='translate(41.74 150.21) rotate(44.48) scale(1.28)' opacity='0.73'/%3E%3Cuse href='%23c' transform='translate(158.4 22.34) rotate(18.08) scale(1.22)' opacity='0.76'/%3E%3Cuse href='%23c' transform='translate(14.95 201.88) rotate(52.73) scale(1.06)' opacity='0.8'/%3E%3Cuse href='%23c' transform='translate(167.97 214.33) rotate(26.68) scale(1.02)' opacity='0.83'/%3E%3Ccircle cx='221.06' cy='207.9' r='0.74' fill='%23a9c1cf' opacity='0.54'/%3E%3Ccircle cx='54.34' cy='227.99' r='0.87' fill='%23a9c1cf' opacity='0.69'/%3E%3Ccircle cx='73.84' cy='121.68' r='0.85' fill='%23a9c1cf' opacity='0.61'/%3E%3Ccircle cx='139.74' cy='139.55' r='1.06' fill='%23a9c1cf' opacity='0.7'/%3E%3Ccircle cx='219.52' cy='202.68' r='1.1' fill='%23a9c1cf' opacity='0.7'/%3E%3C/svg%3E");
+  --navidad-day-snow-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cdefs%3E%3Cg id='c'%3E%3Cpath d='M0-3V3M-2.6-1.5 2.6 1.5M-2.6 1.5 2.6-1.5' stroke='%23a3bccb' stroke-width='.75' stroke-linecap='round'/%3E%3Cpath d='M-.8-2.4 0-1.6.8-2.4M-.8 2.4 0 1.6.8 2.4' fill='none' stroke='%23a3bccb' stroke-width='.5' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23c' transform='translate(97.7 114.82) rotate(44.39) scale(1.24)' opacity='0.88'/%3E%3Cuse href='%23c' transform='translate(140.81 12.18) rotate(38.94) scale(1.06)' opacity='0.88'/%3E%3Cuse href='%23c' transform='translate(137.73 24.3) rotate(32.63) scale(1.06)' opacity='0.64'/%3E%3Ccircle cx='91.24' cy='5.99' r='0.79' fill='%23b3c8d4' opacity='0.58'/%3E%3Ccircle cx='143.28' cy='120.39' r='0.76' fill='%23b3c8d4' opacity='0.74'/%3E%3Ccircle cx='25.09' cy='97.85' r='0.75' fill='%23b3c8d4' opacity='0.5'/%3E%3Ccircle cx='136.45' cy='35.84' r='0.79' fill='%23b3c8d4' opacity='0.79'/%3E%3Ccircle cx='136.61' cy='47.97' r='1.08' fill='%23b3c8d4' opacity='0.66'/%3E%3Ccircle cx='107.03' cy='35.13' r='1.08' fill='%23b3c8d4' opacity='0.71'/%3E%3C/svg%3E");
+  --navidad-day-window-snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cg id='c'%3E%3Cpath d='M0-3V3M-2.6-1.5 2.6 1.5M-2.6 1.5 2.6-1.5' stroke='%23ffffff' stroke-width='.75' stroke-linecap='round'/%3E%3Cpath d='M-.8-2.4 0-1.6.8-2.4M-.8 2.4 0 1.6.8 2.4' fill='none' stroke='%23ffffff' stroke-width='.5' stroke-linecap='round'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23c' transform='translate(78.11 50.45) rotate(34.68) scale(0.89)' opacity='0.87'/%3E%3Cuse href='%23c' transform='translate(134.98 109.76) rotate(34.59) scale(1.01)' opacity='0.81'/%3E%3Cuse href='%23c' transform='translate(151.74 129.73) rotate(9.3) scale(1.26)' opacity='0.7'/%3E%3Cuse href='%23c' transform='translate(35.57 141.06) rotate(37.25) scale(0.89)' opacity='0.78'/%3E%3Ccircle cx='15.42' cy='154.59' r='0.71' fill='%23ffffff' opacity='0.76'/%3E%3Ccircle cx='165.48' cy='45.45' r='0.99' fill='%23ffffff' opacity='0.72'/%3E%3Ccircle cx='28' cy='132.63' r='0.75' fill='%23ffffff' opacity='0.77'/%3E%3Ccircle cx='136.26' cy='192.16' r='0.72' fill='%23ffffff' opacity='0.6'/%3E%3Ccircle cx='123.02' cy='120.78' r='0.77' fill='%23ffffff' opacity='0.77'/%3E%3Ccircle cx='166.53' cy='61.87' r='0.76' fill='%23ffffff' opacity='0.7'/%3E%3Ccircle cx='82.18' cy='131.36' r='0.9' fill='%23ffffff' opacity='0.62'/%3E%3Ccircle cx='8.16' cy='29.91' r='0.88' fill='%23ffffff' opacity='0.72'/%3E%3C/svg%3E");
+  --navidad-day-scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120' viewBox='0 0 360 120'%3E%3Cpath d='M0 120L0 71.3 8 73.2 16 74.4 24 74.82 32 74.5 40 73.59 48 72.33 56 70.98 64 69.83 72 69.09 80 68.88 88 69.23 96 70.01 104 71.05 112 72.07 120 72.8 128 73 136 72.52 144 71.29 152 69.39 160 67 168 64.39 176 61.85 184 59.67 192 58.11 200 57.3 208 57.25 216 57.89 224 59.01 232 60.35 240 61.63 248 62.6 256 63.08 264 63.01 272 62.42 280 61.48 288 60.42 296 59.52 304 59.02 312 59.15 320 60.01 328 61.58 336 63.75 344 66.29 352 68.91 360 71.3 L360 120Z' fill='%23e6edf0'/%3E%3Cpath d='M22 51.79L24.5 59.76 23.12 59.76 27 67.73 24.25 67.73 29.5 75.71 14.5 75.71 19.75 67.73 17 67.73 20.88 59.76 19.5 59.76Z' fill='%23a3bdb8'/%3E%3Crect x='21.1' y='75.19' width='1.8' height='3.64' fill='%23a3bdb8'/%3E%3Cpath d='M19.7 59.16Q22 57.16 24.3 59.16' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M17.4 67.13Q22 65.13 26.6 67.13' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M15.1 75.11Q22 73.11 28.9 75.11' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M40 42.59L43.17 53.02 41.42 53.02 46.33 63.45 42.85 63.45 49.5 73.87 30.5 73.87 37.15 63.45 33.67 63.45 38.58 53.02 36.83 53.02Z' fill='%23a3bdb8'/%3E%3Crect x='38.86' y='73.19' width='2.28' height='4.76' fill='%23a3bdb8'/%3E%3Cpath d='M37.09 52.42Q40 50.42 42.91 52.42' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M34.17 62.85Q40 60.85 45.83 62.85' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M31.26 73.27Q40 71.27 48.74 73.27' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M58 51.67L60.17 58.42 58.98 58.42 62.33 65.16 59.95 65.16 64.5 71.91 51.5 71.91 56.05 65.16 53.67 65.16 57.02 58.42 55.83 58.42Z' fill='%23a3bdb8'/%3E%3Crect x='57.22' y='71.47' width='1.56' height='3.08' fill='%23a3bdb8'/%3E%3Cpath d='M56.01 57.82Q58 55.82 59.99 57.82' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M54.01 64.56Q58 62.56 61.99 64.56' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M52.02 71.31Q58 69.31 63.98 71.31' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M148 43.42L150.83 52.62 149.28 52.62 153.67 61.82 150.55 61.82 156.5 71.02 139.5 71.02 145.45 61.82 142.33 61.82 146.72 52.62 145.17 52.62Z' fill='%23a3bdb8'/%3E%3Crect x='146.98' y='70.42' width='2.04' height='4.2' fill='%23a3bdb8'/%3E%3Cpath d='M145.39 52.02Q148 50.02 150.61 52.02' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M142.79 61.22Q148 59.22 153.21 61.22' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M140.18 70.42Q148 68.42 155.82 70.42' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M166 46.05L168.17 52.79 166.97 52.79 170.33 59.54 167.95 59.54 172.5 66.29 159.5 66.29 164.05 59.54 161.67 59.54 165.03 52.79 163.83 52.79Z' fill='%23a3bdb8'/%3E%3Crect x='165.22' y='65.85' width='1.56' height='3.08' fill='%23a3bdb8'/%3E%3Cpath d='M164.01 52.19Q166 50.19 167.99 52.19' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M162.01 58.94Q166 56.94 169.99 58.94' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M160.02 65.69Q166 63.69 171.98 65.69' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M232 27.35L235.33 38.39 233.5 38.39 238.67 49.43 235 49.43 242 60.47 222 60.47 229 49.43 225.33 49.43 230.5 38.39 228.67 38.39Z' fill='%23a3bdb8'/%3E%3Crect x='230.8' y='59.75' width='2.4' height='5.04' fill='%23a3bdb8'/%3E%3Cpath d='M228.93 37.79Q232 35.79 235.07 37.79' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M225.87 48.83Q232 46.83 238.13 48.83' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M222.8 59.87Q232 57.87 241.2 59.87' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M252 39.91L254.5 47.88 253.12 47.88 257 55.86 254.25 55.86 259.5 63.83 244.5 63.83 249.75 55.86 247 55.86 250.88 47.88 249.5 47.88Z' fill='%23a3bdb8'/%3E%3Crect x='251.1' y='63.31' width='1.8' height='3.64' fill='%23a3bdb8'/%3E%3Cpath d='M249.7 47.28Q252 45.28 254.3 47.28' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M247.4 55.26Q252 53.26 256.6 55.26' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M245.1 63.23Q252 61.23 258.9 63.23' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M312 34.15L314.67 42.74 313.2 42.74 317.33 51.32 314.4 51.32 320 59.91 304 59.91 309.6 51.32 306.67 51.32 310.8 42.74 309.33 42.74Z' fill='%23a3bdb8'/%3E%3Crect x='311.04' y='59.35' width='1.92' height='3.92' fill='%23a3bdb8'/%3E%3Cpath d='M309.55 42.14Q312 40.14 314.45 42.14' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M307.09 50.72Q312 48.72 316.91 50.72' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M304.64 59.31Q312 57.31 319.36 59.31' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M330 45.08L332 51.21 330.9 51.21 334 57.34 331.8 57.34 336 63.48 324 63.48 328.2 57.34 326 57.34 329.1 51.21 328 51.21Z' fill='%23a3bdb8'/%3E%3Crect x='329.28' y='63.08' width='1.44' height='2.8' fill='%23a3bdb8'/%3E%3Cpath d='M328.16 50.61Q330 48.61 331.84 50.61' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M326.32 56.74Q330 54.74 333.68 56.74' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M324.48 62.88Q330 60.88 335.52 62.88' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M0 120L0 103.74 8 103.54 16 102.34 24 100.32 32 97.87 40 95.48 48 93.63 56 92.64 64 92.63 72 93.44 80 94.76 88 96.15 96 97.26 104 97.87 112 97.96 120 97.74 128 97.51 136 97.6 144 98.21 152 99.37 160 100.89 168 102.4 176 103.48 184 103.76 192 103.06 200 101.41 208 99.12 216 96.63 224 94.46 232 93.01 240 92.52 248 92.95 256 94.06 264 95.47 272 96.76 280 97.63 288 97.97 296 97.87 304 97.61 312 97.5 320 97.83 328 98.73 336 100.11 344 101.67 352 103.02 360 103.74 L360 120Z' fill='%23fcfdfd'/%3E%3Cpath d='M0 104.54 8 104.34 16 103.14 24 101.12 32 98.67 40 96.28 48 94.43 56 93.44 64 93.43 72 94.24 80 95.56 88 96.95 96 98.06 104 98.67 112 98.76 120 98.54 128 98.31 136 98.4 144 99.01 152 100.17 160 101.69 168 103.2 176 104.28 184 104.56 192 103.86 200 102.21 208 99.92 216 97.43 224 95.26 232 93.81 240 93.32 248 93.75 256 94.86 264 96.27 272 97.56 280 98.43 288 98.77 296 98.67 304 98.41 312 98.3 320 98.63 328 99.53 336 100.91 344 102.47 352 103.82 360 104.54' fill='none' stroke='%23d6e2e8' stroke-width='1'/%3E%3Cpath d='M104 51.87L108.67 67.2 106.1 67.2 113.33 82.53 108.2 82.53 118 97.87 90 97.87 99.8 82.53 94.67 82.53 101.9 67.2 99.33 67.2Z' fill='%236a9484'/%3E%3Crect x='102.32' y='96.87' width='3.36' height='7' fill='%236a9484'/%3E%3Cpath d='M99.71 66.6Q104 64.6 108.29 66.6' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M95.41 81.93Q104 79.93 112.59 81.93' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M91.12 97.27Q104 95.27 116.88 97.27' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M276 57.26L280.17 70.75 277.88 70.75 284.33 84.25 279.75 84.25 288.5 97.74 263.5 97.74 272.25 84.25 267.67 84.25 274.12 70.75 271.83 70.75Z' fill='%236a9484'/%3E%3Crect x='274.5' y='96.86' width='3' height='6.16' fill='%236a9484'/%3E%3Cpath d='M272.17 70.15Q276 68.15 279.83 70.15' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M268.33 83.65Q276 81.65 283.67 83.65' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M264.5 97.14Q276 95.14 287.5 97.14' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* Nochebuena (noche) */
+  --navidad-night-paper: oklch(20% 0.03 185);
+  --navidad-night-paper-2: oklch(24% 0.034 182);
+  --navidad-night-paper-3: oklch(29% 0.038 180);
+  --navidad-night-ink: oklch(93% 0.025 85);
+  --navidad-night-ink-2: oklch(86% 0.03 85);
+  --navidad-night-muted: oklch(79% 0.035 100);
+  --navidad-night-rule: oklch(35% 0.035 180);
+  --navidad-night-accent: oklch(55% 0.17 20);
+  --navidad-night-accent-2: oklch(49% 0.165 20);
+  --navidad-night-accent-ink: oklch(98.6% 0.008 85);
+  --navidad-night-accent-fg: oklch(74% 0.13 18);
+  --navidad-night-focus: oklch(84% 0.11 85);
+  --navidad-night-gold: oklch(80% 0.12 80);
+  --navidad-night-gold-2: oklch(88% 0.085 88);
+  --navidad-night-error: oklch(74% 0.14 24);
+  --navidad-night-success: oklch(76% 0.12 155);
+  --navidad-night-danger: oklch(54% 0.19 25);
+  --navidad-night-error-paper: oklch(28% 0.06 20);
+  --navidad-night-success-paper: oklch(28% 0.05 160);
+  --navidad-night-hairline-ink: oklch(93% 0.025 85 / 0.13);
+  --navidad-night-glass: oklch(20% 0.03 185 / 0.7);
+  --navidad-night-band: oklch(16% 0.028 180);
+  --navidad-night-band-2: oklch(20% 0.032 180);
+  --navidad-night-band-3: oklch(27% 0.036 178);
+  --navidad-night-band-ink: oklch(93% 0.025 85);
+  --navidad-night-band-muted: oklch(79% 0.035 100);
+  --navidad-night-focus-band: oklch(84% 0.11 85);
+  --navidad-night-scrim: oklch(8% 0.03 185 / 0.62);
+  --navidad-night-wood: oklch(31% 0.05 48);
+  --navidad-night-wood-2: oklch(25% 0.045 46);
+  --navidad-night-wood-light: oklch(45% 0.065 58);
+  --navidad-night-shadow-1: 0 1px 2px oklch(5% 0.02 190 / 0.45), 0 2px 6px oklch(5% 0.02 190 / 0.3);
+  --navidad-night-shadow-2: 0 1px 2px oklch(5% 0.02 190 / 0.4), 0 4px 12px oklch(5% 0.02 190 / 0.35), 0 14px 32px oklch(5% 0.02 190 / 0.4);
+  --navidad-night-shadow-3: 0 2px 4px oklch(5% 0.02 190 / 0.45), 0 12px 28px oklch(5% 0.02 190 / 0.5), 0 32px 72px oklch(5% 0.02 190 / 0.55);
+  --navidad-night-shadow-book: 1px 0 1px oklch(5% 0.02 190 / 0.55), 3px 4px 10px oklch(5% 0.02 190 / 0.5);
+  /* El resplandor de la chimenea: bajo y cálido, abajo a la derecha */
+  --navidad-night-lamp-color: oklch(68% 0.15 52 / 0.2);
+  --navidad-night-vignette: oklch(8% 0.03 190 / 0.6);
+  --navidad-night-star-glow: oklch(85% 0.13 85 / 0.55);
+  --navidad-night-sky-top: oklch(17% 0.04 245);
+  --navidad-night-sky-low: oklch(27% 0.045 205);
+  --navidad-night-frost: oklch(88% 0.02 220 / 0.14);
+  --navidad-night-frame: oklch(31% 0.05 48);
+  --navidad-night-frame-line: oklch(72% 0.1 80 / 0.45);
+  --navidad-night-window-shade: oklch(4% 0.02 200 / 0.5);
+  --navidad-night-window-glow: oklch(72% 0.14 58 / 0.2);
+  --navidad-night-texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .86 0 0 0 0 .92 0 0 0 0 .88 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --navidad-night-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2.8 19.29 12.27 29.31 12.47 21.33 18.53 24.23 28.13 16 22.4 7.77 28.13 10.67 18.53 2.69 12.47 12.71 12.27z' fill='%23e2a43a' stroke='%23e2a43a' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M16 16.8L12.71 12.27 16 2.8z' fill='%23ffe38c'/%3E%3Cpath d='M16 16.8L16 2.8 19.29 12.27z' fill='%23e2a43a'/%3E%3Cpath d='M16 16.8L19.29 12.27 29.31 12.47z' fill='%23ffe38c'/%3E%3Cpath d='M16 16.8L29.31 12.47 21.33 18.53z' fill='%23e2a43a'/%3E%3Cpath d='M16 16.8L21.33 18.53 24.23 28.13z' fill='%23ffe38c'/%3E%3Cpath d='M16 16.8L24.23 28.13 16 22.4z' fill='%23e2a43a'/%3E%3Cpath d='M16 16.8L16 22.4 7.77 28.13z' fill='%23ffe38c'/%3E%3Cpath d='M16 16.8L7.77 28.13 10.67 18.53z' fill='%23e2a43a'/%3E%3Cpath d='M16 16.8L10.67 18.53 2.69 12.47z' fill='%23ffe38c'/%3E%3Cpath d='M16 16.8L2.69 12.47 12.71 12.27z' fill='%23e2a43a'/%3E%3C/svg%3E");
+  --navidad-night-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22' viewBox='0 0 48 22'%3E%3Cg transform='translate(21.5 11.5) rotate(188) scale(1.18)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%234f9a6b'/%3E%3Cpath d='M1.2 0H12.4' stroke='%23bfe2c8' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(26.5 11.5) rotate(-8) scale(1.18)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%2362ae7d'/%3E%3Cpath d='M1.2 0H12.4' stroke='%23bfe2c8' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='22.3' cy='12.6' r='2.3' fill='%23e8495d'/%3E%3Ccircle cx='21.5' cy='11.73' r='0.69' fill='%23ffe3e7' opacity='.75'/%3E%3Ccircle cx='25.7' cy='12.6' r='2.3' fill='%23e8495d'/%3E%3Ccircle cx='24.89' cy='11.73' r='0.69' fill='%23ffe3e7' opacity='.75'/%3E%3Ccircle cx='24' cy='9.6' r='2.3' fill='%23f45f70'/%3E%3Ccircle cx='23.2' cy='8.73' r='0.69' fill='%23ffe3e7' opacity='.75'/%3E%3C/svg%3E");
+  --navidad-night-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg transform='translate(28.5 7.5) rotate(176) scale(1.25)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%234f9a6b'/%3E%3Cpath d='M1.2 0H12.4' stroke='%23bfe2c8' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(28.5 7.5) rotate(104) scale(1.25)'%3E%3Cpath d='M0 0Q1.6-1 2.4-3 3.6-1.7 5.4-3.3 6.5-1.6 8.4-3.3 9.5-1.6 11.4-2.8 12.3-1.1 14 0 12.3 1.1 11.4 2.8 9.5 1.6 8.4 3.3 6.5 1.6 5.4 3.3 3.6 1.7 2.4 3 1.6 1 0 0Z' fill='%2362ae7d'/%3E%3Cpath d='M1.2 0H12.4' stroke='%23bfe2c8' stroke-width='.55' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='27.4' cy='8.6' r='2.4' fill='%23e8495d'/%3E%3Ccircle cx='26.56' cy='7.69' r='0.72' fill='%23ffe3e7' opacity='.75'/%3E%3Ccircle cx='30.6' cy='10.2' r='2.2' fill='%23f45f70'/%3E%3Ccircle cx='29.83' cy='9.36' r='0.66' fill='%23ffe3e7' opacity='.75'/%3E%3Ccircle cx='30.8' cy='5.6' r='2.2' fill='%23e8495d'/%3E%3Ccircle cx='30.03' cy='4.76' r='0.66' fill='%23ffe3e7' opacity='.75'/%3E%3C/svg%3E");
+  --navidad-night-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cpath d='M0 6Q40 20 80 6T160 6' fill='none' stroke='%232f4a3f' stroke-width='1.1'/%3E%3Cg transform='translate(20 11.25) rotate(-12)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23ffd66e' stroke='%23e2aa3f' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(60 11.25) rotate(12)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23ff5f6f' stroke='%23d93b51' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(100 11.25) rotate(-10)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23fff4d8' stroke='%23e9d7ae' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3Cg transform='translate(140 11.25) rotate(10)'%3E%3Crect x='-1.25' y='-.4' width='2.5' height='2.6' rx='.5' fill='%2333433c'/%3E%3Cpath d='M0 2C-1.9 2.2-2.4 4.4-2.2 6-1.9 8 -.9 9.3 0 9.6.9 9.3 1.9 8 2.2 6 2.4 4.4 1.9 2.2 0 2z' fill='%23ffa851' stroke='%23e2822f' stroke-width='.45'/%3E%3Cellipse cx='-.8' cy='4.6' rx='.55' ry='1.2' fill='%23ffffff' opacity='.7'/%3E%3C/g%3E%3C/svg%3E");
+  --navidad-night-halo-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cdefs%3E%3CradialGradient id='h0'%3E%3Cstop offset='0' stop-color='%23ffcc55' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ffcc55' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ffcc55' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h2'%3E%3Cstop offset='0' stop-color='%23ffe7ab' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ffe7ab' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ffe7ab' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='21.25' cy='17.12' r='11' fill='url(%23h0)'/%3E%3Ccircle cx='101.04' cy='17.16' r='11' fill='url(%23h2)'/%3E%3C/svg%3E");
+  --navidad-night-halo-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cdefs%3E%3CradialGradient id='h1'%3E%3Cstop offset='0' stop-color='%23ff4a60' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ff4a60' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ff4a60' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h3'%3E%3Cstop offset='0' stop-color='%23ff963c' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ff963c' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ff963c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='58.75' cy='17.12' r='11' fill='url(%23h1)'/%3E%3Ccircle cx='138.96' cy='17.16' r='11' fill='url(%23h3)'/%3E%3C/svg%3E");
+  --navidad-night-halo-all: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28' viewBox='0 0 160 28'%3E%3Cdefs%3E%3CradialGradient id='h0'%3E%3Cstop offset='0' stop-color='%23ffcc55' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ffcc55' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ffcc55' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h1'%3E%3Cstop offset='0' stop-color='%23ff4a60' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ff4a60' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ff4a60' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h2'%3E%3Cstop offset='0' stop-color='%23ffe7ab' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ffe7ab' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ffe7ab' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='h3'%3E%3Cstop offset='0' stop-color='%23ff963c' stop-opacity='0.95'/%3E%3Cstop offset='.45' stop-color='%23ff963c' stop-opacity='0.4'/%3E%3Cstop offset='1' stop-color='%23ff963c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='21.25' cy='17.12' r='11' fill='url(%23h0)'/%3E%3Ccircle cx='58.75' cy='17.12' r='11' fill='url(%23h1)'/%3E%3Ccircle cx='101.04' cy='17.16' r='11' fill='url(%23h2)'/%3E%3Ccircle cx='138.96' cy='17.16' r='11' fill='url(%23h3)'/%3E%3C/svg%3E");
+  --navidad-night-shelf-garland: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='32' viewBox='0 0 180 32'%3E%3Cdefs%3E%3Cg id='n'%3E%3Cpath d='M0 0l-3.4-3.6M0 0l3.6-3.2M0 0l-4-.6M0 0l4 .9' stroke='%232e6c47' stroke-width='1.15' stroke-linecap='round'/%3E%3Cpath d='M.4 .6l-2.8 3.4M.2 .4l3 3' stroke='%2348905f' stroke-width='1.05' stroke-linecap='round'/%3E%3C/g%3E%3CradialGradient id='g0'%3E%3Cstop offset='0' stop-color='%23ffd66e' stop-opacity='1'/%3E%3Cstop offset='.4' stop-color='%23ffd66e' stop-opacity='0.45'/%3E%3Cstop offset='1' stop-color='%23ffd66e' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='0' stop-color='%23ff6f5a' stop-opacity='1'/%3E%3Cstop offset='.4' stop-color='%23ff6f5a' stop-opacity='0.45'/%3E%3Cstop offset='1' stop-color='%23ff6f5a' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='0' stop-color='%23fff2cf' stop-opacity='1'/%3E%3Cstop offset='.4' stop-color='%23fff2cf' stop-opacity='0.45'/%3E%3Cstop offset='1' stop-color='%23fff2cf' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 4Q90 48 180 4' fill='none' stroke='%230f2a1e' stroke-width='3.2' stroke-linecap='round'/%3E%3Cuse href='%23n' transform='translate(0 4.18) rotate(4.93) scale(0.89)'/%3E%3Cuse href='%23n' transform='translate(3.91 4.77) rotate(-8.22) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(7.83 5.27) rotate(-9.52) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(11.74 6.19) rotate(8.68) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(15.65 7.04) rotate(7.64) scale(1.06)'/%3E%3Cuse href='%23n' transform='translate(19.57 8.8) rotate(-3.01) scale(1.01)'/%3E%3Cuse href='%23n' transform='translate(23.48 9.56) rotate(14.1) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(27.39 9.42) rotate(-13.02) scale(1.06)'/%3E%3Cuse href='%23n' transform='translate(31.3 10.09) rotate(-8.73) scale(0.88)'/%3E%3Cuse href='%23n' transform='translate(35.22 11.02) rotate(24.27) scale(0.9)'/%3E%3Cuse href='%23n' transform='translate(39.13 11.54) rotate(14.81) scale(0.94)'/%3E%3Cuse href='%23n' transform='translate(43.04 11.65) rotate(-14.59) scale(0.86)'/%3E%3Cuse href='%23n' transform='translate(46.96 12.26) rotate(15.69) scale(0.96)'/%3E%3Cuse href='%23n' transform='translate(50.87 12.68) rotate(10.34) scale(0.96)'/%3E%3Cuse href='%23n' transform='translate(54.78 13.01) rotate(20.18) scale(1.02)'/%3E%3Cuse href='%23n' transform='translate(58.7 14.12) rotate(8.58) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(62.61 14.56) rotate(15.73) scale(0.92)'/%3E%3Cuse href='%23n' transform='translate(66.52 14.56) rotate(-15.45) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(70.43 13.93) rotate(-14.36) scale(0.97)'/%3E%3Cuse href='%23n' transform='translate(74.35 14.75) rotate(10.85) scale(1.04)'/%3E%3Cuse href='%23n' transform='translate(78.26 15.05) rotate(20.6) scale(0.93)'/%3E%3Cuse href='%23n' transform='translate(82.17 14.86) rotate(5.94) scale(0.99)'/%3E%3Cuse href='%23n' transform='translate(86.09 14.95) rotate(17.61) scale(1.09)'/%3E%3Cuse href='%23n' transform='translate(90 15.24) rotate(8.21) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(93.91 15.37) rotate(6.75) scale(1.1)'/%3E%3Cuse href='%23n' transform='translate(97.83 15.12) rotate(-11.99) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(101.74 14.41) rotate(-25.7) scale(0.97)'/%3E%3Cuse href='%23n' transform='translate(105.65 14.99) rotate(-21.58) scale(0.86)'/%3E%3Cuse href='%23n' transform='translate(109.57 14.35) rotate(-21.57) scale(0.91)'/%3E%3Cuse href='%23n' transform='translate(113.48 14.19) rotate(14.92) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(117.39 14.36) rotate(-1.78) scale(1.07)'/%3E%3Cuse href='%23n' transform='translate(121.3 13.57) rotate(13.34) scale(0.92)'/%3E%3Cuse href='%23n' transform='translate(125.22 13.86) rotate(-12.53) scale(1.07)'/%3E%3Cuse href='%23n' transform='translate(129.13 12.6) rotate(-23.52) scale(0.89)'/%3E%3Cuse href='%23n' transform='translate(133.04 12.59) rotate(-20) scale(0.97)'/%3E%3Cuse href='%23n' transform='translate(136.96 11.91) rotate(-19.13) scale(0.85)'/%3E%3Cuse href='%23n' transform='translate(140.87 12.03) rotate(-14.4) scale(0.99)'/%3E%3Cuse href='%23n' transform='translate(144.78 11.07) rotate(1.06) scale(0.98)'/%3E%3Cuse href='%23n' transform='translate(148.7 10.8) rotate(-0.25) scale(0.86)'/%3E%3Cuse href='%23n' transform='translate(152.61 10.03) rotate(4.35) scale(1.07)'/%3E%3Cuse href='%23n' transform='translate(156.52 8.51) rotate(-15.62) scale(0.95)'/%3E%3Cuse href='%23n' transform='translate(160.43 7.74) rotate(-4.12) scale(0.87)'/%3E%3Cuse href='%23n' transform='translate(164.35 7.3) rotate(-25.98) scale(0.89)'/%3E%3Cuse href='%23n' transform='translate(168.26 6.26) rotate(-34.37) scale(0.85)'/%3E%3Cuse href='%23n' transform='translate(172.17 5.26) rotate(-32.51) scale(0.94)'/%3E%3Cuse href='%23n' transform='translate(176.09 4.51) rotate(5.56) scale(1)'/%3E%3Cuse href='%23n' transform='translate(180 3.84) rotate(-26.12) scale(0.94)'/%3E%3Ccircle cx='55' cy='15.64' r='1.3' fill='%23e5465b'/%3E%3Ccircle cx='52.8' cy='16.24' r='1.2' fill='%23e5465b'/%3E%3Ccircle cx='116.2' cy='16.54' r='1.3' fill='%23e5465b'/%3E%3Ccircle cx='114' cy='17.14' r='1.2' fill='%23e5465b'/%3E%3Ccircle cx='163' cy='10.36' r='1.3' fill='%23e5465b'/%3E%3Ccircle cx='160.8' cy='10.96' r='1.2' fill='%23e5465b'/%3E%3Ccircle cx='25.2' cy='13.5' r='9' fill='url(%23g0)'/%3E%3Ccircle cx='25.2' cy='13.5' r='1.9' fill='%23ffd66e'/%3E%3Ccircle cx='24.6' cy='12.9' r='.6' fill='%23ffffff'/%3E%3Ccircle cx='90' cy='19.2' r='9' fill='url(%23g1)'/%3E%3Ccircle cx='90' cy='19.2' r='1.9' fill='%23ff6f5a'/%3E%3Ccircle cx='89.4' cy='18.6' r='.6' fill='%23ffffff'/%3E%3Ccircle cx='136.8' cy='16.23' r='9' fill='url(%23g2)'/%3E%3Ccircle cx='136.8' cy='16.23' r='1.9' fill='%23fff2cf'/%3E%3Ccircle cx='136.2' cy='15.63' r='.6' fill='%23ffffff'/%3E%3Cg%3E%3Cpath d='M0 4C-2 1-6.5 .6-6.6 3.2-6.7 5.6-2.4 5.6 0 4ZM0 4C2 1 6.5 .6 6.6 3.2 6.7 5.6 2.4 5.6 0 4Z' fill='%23cc3049'/%3E%3Cpath d='M-.6 4.4-3 10.4-1.4 9.6-.6 11 0 4.6ZM.6 4.4 3 10.4 1.4 9.6.6 11 0 4.6Z' fill='%238f1a2f'/%3E%3Ccircle cy='4' r='1.5' fill='%238f1a2f'/%3E%3C/g%3E%3Cg transform='translate(180 0)'%3E%3Cpath d='M0 4C-2 1-6.5 .6-6.6 3.2-6.7 5.6-2.4 5.6 0 4ZM0 4C2 1 6.5 .6 6.6 3.2 6.7 5.6 2.4 5.6 0 4Z' fill='%23cc3049'/%3E%3Cpath d='M-.6 4.4-3 10.4-1.4 9.6-.6 11 0 4.6ZM.6 4.4 3 10.4 1.4 9.6.6 11 0 4.6Z' fill='%238f1a2f'/%3E%3Ccircle cy='4' r='1.5' fill='%238f1a2f'/%3E%3C/g%3E%3C/svg%3E");
+  --navidad-night-snowcap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16'%3E%3Cpath d='M0 6.07 2 6.49 4 6.81 6 7.03 8 7.13 10 7.13 12 7.03 14 6.85 16 6.6 18 6.32 20 6.03 22 5.74 24 5.48 26 5.26 28 5.09 30 4.97 32 4.89 34 4.84 36 4.81 38 4.79 40 4.77 42 4.75 44 4.71 46 4.65 48 4.59 50 4.53 52 4.49 54 4.47 56 4.5 58 4.58 60 4.73 62 4.94 64 5.21 66 5.54 68 5.9 70 6.27 72 6.62 74 6.94 76 7.18 78 7.33 80 7.37 82 7.29 84 7.08 86 6.76 88 6.33 90 5.83 92 5.29 94 4.74 96 4.23 98 3.78 100 3.43 102 3.2 104 3.11 106 3.16 108 3.35 110 3.67 112 4.08 114 4.56 116 5.08 118 5.59 120 6.07 L120 10.9 118 10.62 116 10.38 114 10.23 112 10.2 110 10.29 108 10.49 106 10.76 104 11.11 102 11.84 100 13.62 98 15.81 96 15.78 94 13.53 92 11.71 90 10.97 88 10.62 86 10.38 84 10.23 82 10.2 80 10.29 78 10.49 76 10.75 74 11.05 72 11.31 70 11.51 68 11.6 66 11.57 64 11.43 62 11.39 60 12.12 58 12.82 56 11.6 54 10.44 52 10.21 50 10.29 48 10.49 46 10.75 44 11.05 42 11.31 40 11.51 38 11.6 36 11.57 34 11.42 32 11.18 30 10.9 28 10.68 26 10.99 24 12.54 22 13.8 20 12.6 18 11.1 16 10.82 14 11.05 12 11.31 10 11.51 8 11.6 6 11.57 4 11.42 2 11.18 0 10.9Z' fill='%235f7885'/%3E%3Cpath d='M0 4.87 2 5.29 4 5.61 6 5.83 8 5.93 10 5.93 12 5.83 14 5.65 16 5.4 18 5.12 20 4.83 22 4.54 24 4.28 26 4.06 28 3.89 30 3.77 32 3.69 34 3.64 36 3.61 38 3.59 40 3.57 42 3.55 44 3.51 46 3.45 48 3.39 50 3.33 52 3.29 54 3.27 56 3.3 58 3.38 60 3.53 62 3.74 64 4.01 66 4.34 68 4.7 70 5.07 72 5.42 74 5.74 76 5.98 78 6.13 80 6.17 82 6.09 84 5.88 86 5.56 88 5.13 90 4.63 92 4.09 94 3.54 96 3.03 98 2.58 100 2.23 102 2 104 1.91 106 1.96 108 2.15 110 2.47 112 2.88 114 3.36 116 3.88 118 4.39 120 4.87 L120 9.6 118 9.32 116 9.08 114 8.93 112 8.9 110 8.99 108 9.19 106 9.46 104 9.81 102 10.54 100 12.32 98 14.51 96 14.48 94 12.23 92 10.41 90 9.67 88 9.32 86 9.08 84 8.93 82 8.9 80 8.99 78 9.19 76 9.45 74 9.75 72 10.01 70 10.21 68 10.3 66 10.27 64 10.13 62 10.09 60 10.82 58 11.52 56 10.3 54 9.14 52 8.91 50 8.99 48 9.19 46 9.45 44 9.75 42 10.01 40 10.21 38 10.3 36 10.27 34 10.12 32 9.88 30 9.6 28 9.38 26 9.69 24 11.24 22 12.5 20 11.3 18 9.8 16 9.52 14 9.75 12 10.01 10 10.21 8 10.3 6 10.27 4 10.12 2 9.88 0 9.6Z' fill='%23c9d7de'/%3E%3Cpath d='M0 5.77 2 6.19 4 6.51 6 6.73 8 6.83 10 6.83 12 6.73 14 6.55 16 6.3 18 6.02 20 5.73 22 5.44 24 5.18 26 4.96 28 4.79 30 4.67 32 4.59 34 4.54 36 4.51 38 4.49 40 4.47 42 4.45 44 4.41 46 4.35 48 4.29 50 4.23 52 4.19 54 4.17 56 4.2 58 4.28 60 4.43 62 4.64 64 4.91 66 5.24 68 5.6 70 5.97 72 6.32 74 6.64 76 6.88 78 7.03 80 7.07 82 6.99 84 6.78 86 6.46 88 6.03 90 5.53 92 4.99 94 4.44 96 3.93 98 3.48 100 3.13 102 2.9 104 2.81 106 2.86 108 3.05 110 3.37 112 3.78 114 4.26 116 4.78 118 5.29 120 5.77' fill='none' stroke='%23c9d7de' stroke-width='.8' opacity='.8'/%3E%3C/svg%3E");
+  --navidad-night-snow-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cdefs%3E%3CradialGradient id='f'%3E%3Cstop offset='0' stop-color='%23f3f7f5'/%3E%3Cstop offset='.55' stop-color='%23f3f7f5' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23f3f7f5' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='164.03' cy='151.32' r='1.72' fill='url(%23f)' opacity='0.69'/%3E%3Ccircle cx='187.89' cy='191.42' r='1.79' fill='url(%23f)' opacity='0.7'/%3E%3Ccircle cx='58.77' cy='4.74' r='2.18' fill='url(%23f)' opacity='0.65'/%3E%3Ccircle cx='20.07' cy='188.15' r='2.29' fill='url(%23f)' opacity='0.59'/%3E%3Ccircle cx='13.82' cy='235.43' r='1.81' fill='url(%23f)' opacity='0.8'/%3E%3Ccircle cx='146.89' cy='11.9' r='2.68' fill='url(%23f)' opacity='0.63'/%3E%3Ccircle cx='30.87' cy='224.86' r='2.17' fill='url(%23f)' opacity='0.65'/%3E%3Ccircle cx='193.66' cy='32.97' r='1.71' fill='url(%23f)' opacity='0.87'/%3E%3Ccircle cx='132.06' cy='83.56' r='2.11' fill='url(%23f)' opacity='0.69'/%3E%3Ccircle cx='12.62' cy='204.89' r='1.75' fill='url(%23f)' opacity='0.59'/%3E%3Ccircle cx='52.39' cy='228.75' r='2.55' fill='url(%23f)' opacity='0.86'/%3E%3Ccircle cx='180.97' cy='138.74' r='2.52' fill='url(%23f)' opacity='0.79'/%3E%3Ccircle cx='114.51' cy='195.87' r='1.67' fill='url(%23f)' opacity='0.58'/%3E%3Ccircle cx='209.91' cy='99.03' r='2.75' fill='url(%23f)' opacity='0.65'/%3E%3C/svg%3E");
+  --navidad-night-snow-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cdefs%3E%3CradialGradient id='f'%3E%3Cstop offset='0' stop-color='%23eef4f1'/%3E%3Cstop offset='.55' stop-color='%23eef4f1' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23eef4f1' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='25.34' cy='7.59' r='1.77' fill='url(%23f)' opacity='0.75'/%3E%3Ccircle cx='22.33' cy='103.02' r='1.19' fill='url(%23f)' opacity='0.52'/%3E%3Ccircle cx='39.22' cy='149.84' r='1.72' fill='url(%23f)' opacity='0.51'/%3E%3Ccircle cx='145.68' cy='108.16' r='1.5' fill='url(%23f)' opacity='0.72'/%3E%3Ccircle cx='11.36' cy='137.97' r='1.58' fill='url(%23f)' opacity='0.61'/%3E%3Ccircle cx='32.9' cy='133.17' r='1.28' fill='url(%23f)' opacity='0.6'/%3E%3Ccircle cx='121.64' cy='150.1' r='1.75' fill='url(%23f)' opacity='0.6'/%3E%3Ccircle cx='97.07' cy='43.28' r='1.57' fill='url(%23f)' opacity='0.73'/%3E%3Ccircle cx='122.73' cy='149.1' r='1.28' fill='url(%23f)' opacity='0.63'/%3E%3Ccircle cx='129.43' cy='105.46' r='1.16' fill='url(%23f)' opacity='0.46'/%3E%3Ccircle cx='84.84' cy='8.9' r='1.09' fill='url(%23f)' opacity='0.72'/%3E%3Ccircle cx='82.63' cy='66.24' r='1.43' fill='url(%23f)' opacity='0.63'/%3E%3C/svg%3E");
+  --navidad-night-dust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Ccircle cx='25.58' cy='79.42' r='0.5' fill='%23eef3f0' opacity='0.2'/%3E%3Ccircle cx='25.59' cy='48.51' r='0.5' fill='%23eef3f0' opacity='0.21'/%3E%3Ccircle cx='146.21' cy='131.14' r='0.5' fill='%23eef3f0' opacity='0.17'/%3E%3Ccircle cx='89.97' cy='83.21' r='0.5' fill='%23eef3f0' opacity='0.22'/%3E%3Ccircle cx='7.91' cy='184.44' r='0.5' fill='%23eef3f0' opacity='0.18'/%3E%3Ccircle cx='67.42' cy='74.06' r='0.5' fill='%23eef3f0' opacity='0.22'/%3E%3Ccircle cx='45.65' cy='116.3' r='0.5' fill='%23eef3f0' opacity='0.19'/%3E%3Ccircle cx='165.03' cy='72.26' r='0.5' fill='%23eef3f0' opacity='0.17'/%3E%3Ccircle cx='193.88' cy='9.83' r='0.5' fill='%23eef3f0' opacity='0.2'/%3E%3C/svg%3E");
+  --navidad-night-bokeh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='64' viewBox='0 0 340 64'%3E%3Ccircle cx='19.59' cy='33.2' r='11.71' fill='%23ffcf6e' opacity='0.92'/%3E%3Ccircle cx='78.14' cy='33.75' r='12.05' fill='%23ff9f4a' opacity='0.66'/%3E%3Ccircle cx='129.64' cy='37.86' r='12.78' fill='%23ff5b6b' opacity='0.63'/%3E%3Ccircle cx='184.5' cy='38.19' r='9.54' fill='%23fff0cf' opacity='0.84'/%3E%3Ccircle cx='247.39' cy='41.3' r='14.89' fill='%23ffcf6e' opacity='0.83'/%3E%3Ccircle cx='294.71' cy='22.3' r='9.94' fill='%23ff9f4a' opacity='0.78'/%3E%3C/svg%3E");
+  --navidad-night-scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='120' viewBox='0 0 360 120'%3E%3Cpath d='M0 120L0 71.3 8 73.2 16 74.4 24 74.82 32 74.5 40 73.59 48 72.33 56 70.98 64 69.83 72 69.09 80 68.88 88 69.23 96 70.01 104 71.05 112 72.07 120 72.8 128 73 136 72.52 144 71.29 152 69.39 160 67 168 64.39 176 61.85 184 59.67 192 58.11 200 57.3 208 57.25 216 57.89 224 59.01 232 60.35 240 61.63 248 62.6 256 63.08 264 63.01 272 62.42 280 61.48 288 60.42 296 59.52 304 59.02 312 59.15 320 60.01 328 61.58 336 63.75 344 66.29 352 68.91 360 71.3 L360 120Z' fill='%231f3639'/%3E%3Cpath d='M22 51.79L24.5 59.76 23.12 59.76 27 67.73 24.25 67.73 29.5 75.71 14.5 75.71 19.75 67.73 17 67.73 20.88 59.76 19.5 59.76Z' fill='%230f2427'/%3E%3Crect x='21.1' y='75.19' width='1.8' height='3.64' fill='%230f2427'/%3E%3Cpath d='M19.7 59.16Q22 57.16 24.3 59.16' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M17.4 67.13Q22 65.13 26.6 67.13' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M15.1 75.11Q22 73.11 28.9 75.11' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M40 42.59L43.17 53.02 41.42 53.02 46.33 63.45 42.85 63.45 49.5 73.87 30.5 73.87 37.15 63.45 33.67 63.45 38.58 53.02 36.83 53.02Z' fill='%230f2427'/%3E%3Crect x='38.86' y='73.19' width='2.28' height='4.76' fill='%230f2427'/%3E%3Cpath d='M37.09 52.42Q40 50.42 42.91 52.42' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M34.17 62.85Q40 60.85 45.83 62.85' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M31.26 73.27Q40 71.27 48.74 73.27' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M58 51.67L60.17 58.42 58.98 58.42 62.33 65.16 59.95 65.16 64.5 71.91 51.5 71.91 56.05 65.16 53.67 65.16 57.02 58.42 55.83 58.42Z' fill='%230f2427'/%3E%3Crect x='57.22' y='71.47' width='1.56' height='3.08' fill='%230f2427'/%3E%3Cpath d='M56.01 57.82Q58 55.82 59.99 57.82' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M54.01 64.56Q58 62.56 61.99 64.56' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M52.02 71.31Q58 69.31 63.98 71.31' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M148 43.42L150.83 52.62 149.28 52.62 153.67 61.82 150.55 61.82 156.5 71.02 139.5 71.02 145.45 61.82 142.33 61.82 146.72 52.62 145.17 52.62Z' fill='%230f2427'/%3E%3Crect x='146.98' y='70.42' width='2.04' height='4.2' fill='%230f2427'/%3E%3Cpath d='M145.39 52.02Q148 50.02 150.61 52.02' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M142.79 61.22Q148 59.22 153.21 61.22' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M140.18 70.42Q148 68.42 155.82 70.42' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M166 46.05L168.17 52.79 166.97 52.79 170.33 59.54 167.95 59.54 172.5 66.29 159.5 66.29 164.05 59.54 161.67 59.54 165.03 52.79 163.83 52.79Z' fill='%230f2427'/%3E%3Crect x='165.22' y='65.85' width='1.56' height='3.08' fill='%230f2427'/%3E%3Cpath d='M164.01 52.19Q166 50.19 167.99 52.19' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M162.01 58.94Q166 56.94 169.99 58.94' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M160.02 65.69Q166 63.69 171.98 65.69' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M232 27.35L235.33 38.39 233.5 38.39 238.67 49.43 235 49.43 242 60.47 222 60.47 229 49.43 225.33 49.43 230.5 38.39 228.67 38.39Z' fill='%230f2427'/%3E%3Crect x='230.8' y='59.75' width='2.4' height='5.04' fill='%230f2427'/%3E%3Cpath d='M228.93 37.79Q232 35.79 235.07 37.79' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M225.87 48.83Q232 46.83 238.13 48.83' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M222.8 59.87Q232 57.87 241.2 59.87' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M252 39.91L254.5 47.88 253.12 47.88 257 55.86 254.25 55.86 259.5 63.83 244.5 63.83 249.75 55.86 247 55.86 250.88 47.88 249.5 47.88Z' fill='%230f2427'/%3E%3Crect x='251.1' y='63.31' width='1.8' height='3.64' fill='%230f2427'/%3E%3Cpath d='M249.7 47.28Q252 45.28 254.3 47.28' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M247.4 55.26Q252 53.26 256.6 55.26' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M245.1 63.23Q252 61.23 258.9 63.23' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M312 34.15L314.67 42.74 313.2 42.74 317.33 51.32 314.4 51.32 320 59.91 304 59.91 309.6 51.32 306.67 51.32 310.8 42.74 309.33 42.74Z' fill='%230f2427'/%3E%3Crect x='311.04' y='59.35' width='1.92' height='3.92' fill='%230f2427'/%3E%3Cpath d='M309.55 42.14Q312 40.14 314.45 42.14' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M307.09 50.72Q312 48.72 316.91 50.72' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M304.64 59.31Q312 57.31 319.36 59.31' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M330 45.08L332 51.21 330.9 51.21 334 57.34 331.8 57.34 336 63.48 324 63.48 328.2 57.34 326 57.34 329.1 51.21 328 51.21Z' fill='%230f2427'/%3E%3Crect x='329.28' y='63.08' width='1.44' height='2.8' fill='%230f2427'/%3E%3Cpath d='M328.16 50.61Q330 48.61 331.84 50.61' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M326.32 56.74Q330 54.74 333.68 56.74' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M324.48 62.88Q330 60.88 335.52 62.88' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M0 120L0 103.74 8 103.54 16 102.34 24 100.32 32 97.87 40 95.48 48 93.63 56 92.64 64 92.63 72 93.44 80 94.76 88 96.15 96 97.26 104 97.87 112 97.96 120 97.74 128 97.51 136 97.6 144 98.21 152 99.37 160 100.89 168 102.4 176 103.48 184 103.76 192 103.06 200 101.41 208 99.12 216 96.63 224 94.46 232 93.01 240 92.52 248 92.95 256 94.06 264 95.47 272 96.76 280 97.63 288 97.97 296 97.87 304 97.61 312 97.5 320 97.83 328 98.73 336 100.11 344 101.67 352 103.02 360 103.74 L360 120Z' fill='%23465d67'/%3E%3Cpath d='M0 104.54 8 104.34 16 103.14 24 101.12 32 98.67 40 96.28 48 94.43 56 93.44 64 93.43 72 94.24 80 95.56 88 96.95 96 98.06 104 98.67 112 98.76 120 98.54 128 98.31 136 98.4 144 99.01 152 100.17 160 101.69 168 103.2 176 104.28 184 104.56 192 103.86 200 102.21 208 99.92 216 97.43 224 95.26 232 93.81 240 93.32 248 93.75 256 94.86 264 96.27 272 97.56 280 98.43 288 98.77 296 98.67 304 98.41 312 98.3 320 98.63 328 99.53 336 100.91 344 102.47 352 103.82 360 104.54' fill='none' stroke='%23647d88' stroke-width='1'/%3E%3Cpath d='M104 51.87L108.67 67.2 106.1 67.2 113.33 82.53 108.2 82.53 118 97.87 90 97.87 99.8 82.53 94.67 82.53 101.9 67.2 99.33 67.2Z' fill='%23091a1c'/%3E%3Crect x='102.32' y='96.87' width='3.36' height='7' fill='%23091a1c'/%3E%3Cpath d='M99.71 66.6Q104 64.6 108.29 66.6' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M95.41 81.93Q104 79.93 112.59 81.93' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M91.12 97.27Q104 95.27 116.88 97.27' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M276 57.26L280.17 70.75 277.88 70.75 284.33 84.25 279.75 84.25 288.5 97.74 263.5 97.74 272.25 84.25 267.67 84.25 274.12 70.75 271.83 70.75Z' fill='%23091a1c'/%3E%3Crect x='274.5' y='96.86' width='3' height='6.16' fill='%23091a1c'/%3E%3Cpath d='M272.17 70.15Q276 68.15 279.83 70.15' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M268.33 83.65Q276 81.65 283.67 83.65' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M264.5 97.14Q276 95.14 287.5 97.14' fill='none' stroke='%235a737d' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------- Mañana nevada (claro) */
+:root[data-skin='navidad'] {
+  --color-paper: var(--navidad-day-paper);
+  --color-paper-2: var(--navidad-day-paper-2);
+  --color-paper-3: var(--navidad-day-paper-3);
+  --color-ink: var(--navidad-day-ink);
+  --color-ink-2: var(--navidad-day-ink-2);
+  --color-muted: var(--navidad-day-muted);
+  --color-rule: var(--navidad-day-rule);
+  --color-accent: var(--navidad-day-accent);
+  --color-accent-2: var(--navidad-day-accent-2);
+  --color-accent-ink: var(--navidad-day-accent-ink);
+  --color-accent-fg: var(--navidad-day-accent-fg);
+  --color-focus: var(--navidad-day-focus);
+  --color-gold: var(--navidad-day-gold);
+  --color-gold-2: var(--navidad-day-gold-2);
+  --color-error: var(--navidad-day-error);
+  --color-success: var(--navidad-day-success);
+  --color-danger: var(--navidad-day-error);
+  --color-error-paper: var(--navidad-day-error-paper);
+  --color-success-paper: var(--navidad-day-success-paper);
+  --color-hairline-ink: var(--navidad-day-hairline-ink);
+  --color-glass: var(--navidad-day-glass);
+  /* El fondo de las estanterías es una pared verde abeto; el mueble, madera cálida */
+  --color-band: var(--navidad-day-band);
+  --color-band-2: var(--navidad-day-band-2);
+  --color-band-3: var(--navidad-day-band-3);
+  --color-band-ink: var(--navidad-day-band-ink);
+  --color-band-muted: var(--navidad-day-band-muted);
+  --color-focus-band: var(--navidad-day-focus-band);
+  --color-scrim: var(--navidad-day-scrim);
+  --color-wood: var(--navidad-day-wood);
+  --color-wood-2: var(--navidad-day-wood-2);
+  --color-wood-light: var(--navidad-day-wood-light);
+
+  --shadow-1: var(--navidad-day-shadow-1);
+  --shadow-2: var(--navidad-day-shadow-2);
+  --shadow-3: var(--navidad-day-shadow-3);
+  --shadow-book: var(--navidad-day-shadow-book);
+
+  /* Luz de invierno: blanca por la mañana, de miel por la tarde, rosada al atardecer */
+  --lamp-manana: var(--navidad-day-lamp-manana);
+  --vignette-manana: var(--navidad-day-vignette-manana);
+  --lamp-atardecer: var(--navidad-day-lamp-atardecer);
+  --vignette-atardecer: var(--navidad-day-vignette-atardecer);
+  --lamp-noche: var(--navidad-day-lamp-noche);
+  --vignette-noche: var(--navidad-day-vignette-noche);
+  --grain-opacity: 0.45;
+  --texture-grain: var(--navidad-day-texture-grain);
+
+  /* Adornos (dibujos propios) */
+  --navidad-mark: var(--navidad-day-mark);
+  --navidad-sprig: var(--navidad-day-sprig);
+  --navidad-corner: var(--navidad-day-corner);
+  --navidad-garland: var(--navidad-day-garland);
+  --navidad-halo-a: var(--navidad-day-halo-a);
+  --navidad-halo-b: var(--navidad-day-halo-b);
+  --navidad-halo-all: var(--navidad-day-halo-all);
+  --navidad-shelf-garland: var(--navidad-day-shelf-garland);
+  --navidad-snowcap: var(--navidad-day-snowcap);
+  --navidad-snow-a: var(--navidad-day-snow-a);
+  --navidad-snow-b: var(--navidad-day-snow-b);
+  --navidad-scene: var(--navidad-day-scene);
+  --navidad-window-snow: var(--navidad-day-window-snow);
+  --navidad-sky-top: var(--navidad-day-sky-top);
+  --navidad-sky-low: var(--navidad-day-sky-low);
+  --navidad-frost: var(--navidad-day-frost);
+  --navidad-frame: var(--navidad-day-frame);
+  --navidad-frame-line: var(--navidad-day-frame-line);
+  --navidad-window-shade: var(--navidad-day-window-shade);
+  /* De día las luces apenas brillan; de noche, del todo */
+  --navidad-halo-min: 0.35;
+}
+/* La tarde no tiene bloque propio en app-tokens.css: aquí su luz de miel */
+:root[data-skin='navidad'][data-theme='light'][data-daypart='tarde'] {
+  --lamp-color: var(--navidad-day-lamp-tarde);
+  --vignette: var(--navidad-day-vignette-tarde);
+}
+
+/* ---------------------------------------------------------------- Nochebuena (oscuro) */
+:root[data-skin='navidad'][data-theme='dark'] {
+  --color-paper: var(--navidad-night-paper);
+  --color-paper-2: var(--navidad-night-paper-2);
+  --color-paper-3: var(--navidad-night-paper-3);
+  --color-ink: var(--navidad-night-ink);
+  --color-ink-2: var(--navidad-night-ink-2);
+  --color-muted: var(--navidad-night-muted);
+  --color-rule: var(--navidad-night-rule);
+  --color-accent: var(--navidad-night-accent);
+  --color-accent-2: var(--navidad-night-accent-2);
+  --color-accent-ink: var(--navidad-night-accent-ink);
+  --color-accent-fg: var(--navidad-night-accent-fg);
+  --color-focus: var(--navidad-night-focus);
+  --color-gold: var(--navidad-night-gold);
+  --color-gold-2: var(--navidad-night-gold-2);
+  --color-error: var(--navidad-night-error);
+  --color-success: var(--navidad-night-success);
+  --color-danger: var(--navidad-night-danger);
+  --color-error-paper: var(--navidad-night-error-paper);
+  --color-success-paper: var(--navidad-night-success-paper);
+  --color-hairline-ink: var(--navidad-night-hairline-ink);
+  --color-glass: var(--navidad-night-glass);
+  --color-band: var(--navidad-night-band);
+  --color-band-2: var(--navidad-night-band-2);
+  --color-band-3: var(--navidad-night-band-3);
+  --color-band-ink: var(--navidad-night-band-ink);
+  --color-band-muted: var(--navidad-night-band-muted);
+  --color-focus-band: var(--navidad-night-focus-band);
+  --color-scrim: var(--navidad-night-scrim);
+  --color-wood: var(--navidad-night-wood);
+  --color-wood-2: var(--navidad-night-wood-2);
+  --color-wood-light: var(--navidad-night-wood-light);
+
+  --shadow-1: var(--navidad-night-shadow-1);
+  --shadow-2: var(--navidad-night-shadow-2);
+  --shadow-3: var(--navidad-night-shadow-3);
+  --shadow-book: var(--navidad-night-shadow-book);
+
+  /* La chimenea: un resplandor bajo, abajo a la derecha */
+  --lamp-x: 90%;
+  --lamp-y: 106%;
+  --lamp-size: 72% 58%;
+  --lamp-color: var(--navidad-night-lamp-color);
+  --vignette: var(--navidad-night-vignette);
+  --grain-opacity: 0.8;
+  --texture-grain: var(--navidad-night-texture-grain);
+
+  --navidad-mark: var(--navidad-night-mark);
+  --navidad-sprig: var(--navidad-night-sprig);
+  --navidad-corner: var(--navidad-night-corner);
+  --navidad-garland: var(--navidad-night-garland);
+  --navidad-halo-a: var(--navidad-night-halo-a);
+  --navidad-halo-b: var(--navidad-night-halo-b);
+  --navidad-halo-all: var(--navidad-night-halo-all);
+  --navidad-shelf-garland: var(--navidad-night-shelf-garland);
+  --navidad-snowcap: var(--navidad-night-snowcap);
+  --navidad-snow-a: var(--navidad-night-snow-a);
+  --navidad-snow-b: var(--navidad-night-snow-b);
+  --navidad-scene: var(--navidad-night-scene);
+  --navidad-window-snow: var(--navidad-night-snow-a);
+  --navidad-sky-top: var(--navidad-night-sky-top);
+  --navidad-sky-low: var(--navidad-night-sky-low);
+  --navidad-frost: var(--navidad-night-frost);
+  --navidad-frame: var(--navidad-night-frame);
+  --navidad-frame-line: var(--navidad-night-frame-line);
+  --navidad-window-shade: var(--navidad-night-window-shade);
+  --navidad-halo-min: 0.3;
+}
+
+/* ---------------------------------------------------------------- Marca: acebo de día, una estrella dorada de noche */
+:root[data-skin='navidad'] .brand__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0;
+  background: var(--navidad-mark) center / contain no-repeat;
+}
+:root[data-skin='navidad'][data-theme='dark'] .brand__mark {
+  filter: drop-shadow(0 0 4px var(--navidad-night-star-glow));
+}
+:root[data-skin='navidad'] :is(.empty__orn, .auth__orn) {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  font-size: 0;
+  background: var(--navidad-mark) center / contain no-repeat;
+}
+:root[data-skin='navidad'] .auth__orn {
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------- Barras: una guirnalda de luces cuelga bajo la de arriba (y sobre la de abajo)
+   La tira (cable y bombillas) es fija; los halos van en dos capas desfasadas que se encienden y se apagan despacio. */
+:root[data-skin='navidad'] .topbar::before,
+:root[data-skin='navidad'] .topnav::before,
+:root[data-skin='navidad'] .topbar::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 5px);
+  left: 0;
+  right: 0;
+  height: 28px;
+  background-repeat: repeat-x;
+  background-position: 0 0;
+  background-size: 160px 28px;
+  pointer-events: none;
+}
+:root[data-skin='navidad'] .topbar::after {
+  background-image: var(--navidad-garland);
+}
+:root[data-skin='navidad'] .topbar::before {
+  background-image: var(--navidad-halo-a);
+  animation: navidad-twinkle 3.4s var(--ease-in-out) infinite alternate;
+}
+:root[data-skin='navidad'] .topnav::before {
+  background-image: var(--navidad-halo-b);
+  animation: navidad-twinkle 4.6s var(--ease-in-out) -2.3s infinite alternate;
+}
+@keyframes navidad-twinkle {
+  from {
+    opacity: var(--navidad-halo-min);
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 60rem) {
+  /* En el móvil la barra de arriba no tiene enlaces: su capa de halos lleva todas las bombillas.
+     La guirnalda cuelga menos para no tapar lo que pasa por debajo. */
+  :root[data-skin='navidad'] .topbar::before {
+    background-image: var(--navidad-halo-all);
+  }
+  :root[data-skin='navidad'] .topbar::before,
+  :root[data-skin='navidad'] .topbar::after {
+    top: calc(100% - 4px);
+    height: 18px;
+    background-size: 103px 18px;
+  }
+}
+
+/* ---------------------------------------------------------------- Cabeceras: una ramita de acebo sobre el filete */
+:root[data-skin='navidad'] :is(.page-head, .desk-head, .modal__head) {
+  position: relative;
+}
+:root[data-skin='navidad'] :is(.page-head, .desk-head, .modal__head)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 48px;
+  height: 22px;
+  translate: -50% 0;
+  background: var(--navidad-sprig) center / contain no-repeat;
+  pointer-events: none;
+}
+:root[data-skin='navidad'] .modal__head::after {
+  bottom: -10px;
+  width: 40px;
+  height: 18px;
+}
+
+/* ---------------------------------------------------------------- Fichas de Inicio: acebo en la esquina */
+:root[data-skin='navidad'] .reading-card {
+  background:
+    var(--navidad-corner) right 3px top 3px / 36px 36px no-repeat,
+    radial-gradient(120% 90% at 92% -12%, color-mix(in oklab, var(--color-gold-2) 24%, transparent), transparent 62%),
+    var(--color-paper-2);
+}
+:root[data-skin='navidad'][data-theme='dark'] .reading-card {
+  background:
+    var(--navidad-corner) right 3px top 3px / 36px 36px no-repeat,
+    radial-gradient(120% 90% at 92% -12%, color-mix(in oklab, var(--color-gold) 12%, transparent), transparent 62%),
+    var(--color-paper-2);
+}
+
+/* ---------------------------------------------------------------- Estanterías: madera cálida con nieve encima,
+   pared verde abeto y una guirnalda de abeto con lucecitas colgada arriba, detrás de los libros. */
+:root[data-skin='navidad'] .bookcase__row {
+  background:
+    var(--navidad-shelf-garland) 0 0 / 180px 32px repeat-x,
+    radial-gradient(ellipse 70% 95% at var(--lamp-x) -14%, color-mix(in oklch, var(--color-gold-2) 22%, transparent), transparent 72%),
+    linear-gradient(180deg, transparent 62%, color-mix(in oklch, var(--color-scrim) 70%, transparent)),
+    var(--texture-wood),
+    var(--color-band);
+}
+:root[data-skin='navidad'][data-theme='dark'] .bookcase__row {
+  background:
+    var(--navidad-shelf-garland) 0 0 / 180px 32px repeat-x,
+    radial-gradient(ellipse 80% 70% at 50% -10%, color-mix(in oklch, var(--color-gold) 14%, transparent), transparent 72%),
+    linear-gradient(180deg, transparent 62%, color-mix(in oklch, var(--color-scrim) 70%, transparent)),
+    var(--texture-wood),
+    var(--color-band);
+}
+:root[data-skin='navidad'] .bookcase__case::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: -5px;
+  right: -5px;
+  z-index: 2;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--navidad-snowcap) 0 0 / 120px 16px repeat-x;
+  pointer-events: none;
+}
+/* La madera de noche casi se pierde en el papel de pino: un canto de oro la dibuja */
+:root[data-skin='navidad'][data-theme='dark'] .bookcase__case {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--color-gold) 18%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--color-band-ink) 20%, transparent),
+    var(--shadow-2);
+}
+
+/* ---------------------------------------------------------------- El escenario del libro: una ventana nevada
+   Marco y alféizar pintados, escarcha en las esquinas, cuatro cristales y un paisaje de abetos y nieve.
+   De noche el marco es de madera, el cielo de medianoche y nieva al otro lado del cristal. */
+:root[data-skin='navidad'] .book3d__stage {
+  background:
+    radial-gradient(36% 28% at 0 0, var(--navidad-frost), transparent 72%),
+    radial-gradient(36% 28% at 100% 0, var(--navidad-frost), transparent 72%),
+    radial-gradient(28% 22% at 0 100%, var(--navidad-frost), transparent 72%),
+    radial-gradient(28% 22% at 100% 100%, var(--navidad-frost), transparent 72%),
+    linear-gradient(var(--navidad-frame), var(--navidad-frame)) 50% 0 / 6px 100% no-repeat,
+    linear-gradient(var(--navidad-frame), var(--navidad-frame)) 0 42% / 100% 6px no-repeat,
+    var(--navidad-window-snow) 0 0 / 200px 200px,
+    var(--navidad-scene) left 0 bottom 22px / 360px 120px repeat-x,
+    linear-gradient(180deg, var(--navidad-sky-top), var(--navidad-sky-low) 78%);
+  box-shadow:
+    inset 0 0 0 10px var(--navidad-frame),
+    inset 0 -24px 0 0 var(--navidad-frame),
+    inset 0 0 0 11px var(--navidad-frame-line),
+    inset 0 -25px 0 0 var(--navidad-frame-line),
+    inset 0 30px 30px -22px var(--navidad-window-shade),
+    0 0 0 1px var(--color-hairline-ink);
+}
+:root[data-skin='navidad'][data-theme='dark'] .book3d__stage {
+  background:
+    radial-gradient(60% 40% at 50% 100%, var(--navidad-night-window-glow), transparent 72%),
+    radial-gradient(36% 28% at 0 0, var(--navidad-frost), transparent 72%),
+    radial-gradient(36% 28% at 100% 0, var(--navidad-frost), transparent 72%),
+    linear-gradient(var(--navidad-frame), var(--navidad-frame)) 50% 0 / 6px 100% no-repeat,
+    linear-gradient(var(--navidad-frame), var(--navidad-frame)) 0 42% / 100% 6px no-repeat,
+    var(--navidad-night-snow-a) 0 0 / 240px 240px,
+    var(--navidad-night-snow-b) 70px 40px / 160px 160px,
+    var(--navidad-scene) left 0 bottom 22px / 360px 120px repeat-x,
+    linear-gradient(180deg, var(--navidad-sky-top), var(--navidad-sky-low) 78%);
+}
+
+/* ---------------------------------------------------------------- Nieve que cae por los márgenes
+   De día, cristalitos de escarcha muy finos; de noche, copos. La capa cae entera (transform) y la máscara
+   la deja solo en los márgenes, lejos del texto. */
+:root[data-skin='navidad'] .shell::before {
+  content: '';
+  position: fixed;
+  top: -480px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background:
+    var(--navidad-snow-a) 0 0 / 240px 240px,
+    var(--navidad-snow-b) 60px 30px / 160px 160px;
+  -webkit-mask-image: var(--navidad-side-mask);
+  mask-image: var(--navidad-side-mask);
+  pointer-events: none;
+  animation: navidad-snow 40s linear infinite;
+}
+:root[data-skin='navidad'][data-theme='dark'] .shell::before {
+  animation-duration: 30s;
+}
+@keyframes navidad-snow {
+  to {
+    transform: translateY(480px);
+  }
+}
+
+/* ---------------------------------------------------------------- Nochebuena: polvo de nieve, luces tras el cristal y el resplandor de la chimenea */
+/* Polvo de nieve por toda la página: motas de 1 px casi transparentes que caen más despacio */
+:root[data-skin='navidad'][data-theme='dark'] .shell::after {
+  content: '';
+  position: fixed;
+  top: -400px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background: var(--navidad-night-dust) 0 0 / 200px 200px;
+  pointer-events: none;
+  animation: navidad-dust 56s linear infinite;
+}
+@keyframes navidad-dust {
+  to {
+    transform: translateY(400px);
+  }
+}
+/* Luces de colores detrás del cristal de las barras: el desenfoque las vuelve bokeh */
+:root[data-skin='navidad'][data-theme='dark'] .app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--navidad-night-bokeh) 0 0 / 340px 64px repeat-x;
+  -webkit-mask-image: var(--navidad-bar-mask);
+  mask-image: var(--navidad-bar-mask);
+  pointer-events: none;
+  animation: navidad-twinkle 5.2s var(--ease-in-out) -1s infinite alternate;
+}
+@media (max-width: 60rem) {
+  :root[data-skin='navidad'][data-theme='dark'] .app::before {
+    background:
+      var(--navidad-night-bokeh) 0 0 / 340px 64px repeat-x,
+      var(--navidad-night-bokeh) 170px 100% / 340px 64px repeat-x;
+    -webkit-mask-image: var(--navidad-bar-mask-m);
+    mask-image: var(--navidad-bar-mask-m);
+  }
+}
+:root[data-skin='navidad'][data-theme='dark'] body::before {
+  background:
+    radial-gradient(ellipse var(--lamp-size) at var(--lamp-x) var(--lamp-y), var(--lamp-color), transparent 72%),
+    radial-gradient(ellipse 130% 100% at 50% 30%, transparent 58%, var(--vignette));
+}
+/* Los botones de arándano llevan un canto claro: el rojo solo no llega a 3:1 sobre las fichas */
+:root[data-skin='navidad'][data-theme='dark'] .btn:not(.btn--ghost, .btn--soft, .btn--danger, :disabled, [aria-disabled='true']) {
+  border-color: color-mix(in oklch, var(--color-accent-fg) 80%, var(--color-accent));
+}
+/* La casilla marcada lleva canto de oro: el arándano solo se distingue poco del papel de pino */
+:root[data-skin='navidad'][data-theme='dark'] .field--check input[type='checkbox']:checked {
+  border-color: var(--color-gold);
+}
+
+/* ---------------------------------------------------------------- Formularios: las casillas para soltar portadas con borde de campo (3:1) mientras esperan */
+:root[data-skin='navidad'] .form__covers .cover-input__drop:not(:hover, .has-image, .is-over) {
+  border-color: var(--color-field-border);
+}
+
+/* ---------------------------------------------------------------- Vista previa en Ajustes: una guirnalda de luces cruza las dos mitades */
+.skin-card--navidad .skin-card__preview {
+  position: relative;
+}
+.skin-card--navidad .skin-card__preview::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  background: var(--skin-navidad-garland) 0 -3px / 80px 14px repeat-x;
+  pointer-events: none;
+}
+
+/* ================================================================ Movimiento reducido: las luces no titilan y la nieve se queda quieta */
+:root[data-skin='navidad'][data-motion='reduced'] .topbar::before,
+:root[data-skin='navidad'][data-motion='reduced'] .topnav::before,
+:root[data-skin='navidad'][data-motion='reduced'] .bottomnav::after,
+:root[data-skin='navidad'][data-motion='reduced'] .app::before {
+  animation: none;
+  opacity: 0.8;
+}
+:root[data-skin='navidad'][data-motion='reduced'] .shell::before,
+:root[data-skin='navidad'][data-motion='reduced'] .shell::after {
+  animation: none;
+}

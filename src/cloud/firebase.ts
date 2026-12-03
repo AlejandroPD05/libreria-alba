@@ -162,7 +162,7 @@ export function authMessage(err: unknown): string | null {
     case 'auth/popup-blocked':
       return 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes y vuelve a probar.'
     case 'auth/operation-not-allowed':
-      return 'Este método de acceso no está activado en Firebase (Authentication → Sign-in method).'
+      return 'Este método de acceso no está disponible ahora mismo. Prueba con otro.'
     case 'auth/account-exists-with-different-credential':
       return 'Ese correo ya está registrado con otro método. Entra con correo y contraseña.'
     case 'auth/requires-recent-login':
@@ -172,9 +172,10 @@ export function authMessage(err: unknown): string | null {
     case 'auth/user-disabled':
       return 'Esta cuenta está desactivada.'
     case 'auth/unauthorized-domain':
-      return 'Este dominio no está autorizado en Firebase (Authentication → Settings → Authorized domains).'
+      return 'No se puede iniciar sesión desde esta dirección. Abre la librería desde su dirección de siempre.'
     default:
-      return `No se pudo completar (${code || (err as Error)?.message || 'error desconocido'}).`
+      if (code) console.warn('Acceso:', code)
+      return 'No se pudo completar. Vuelve a probar en un rato.'
   }
 }
 
