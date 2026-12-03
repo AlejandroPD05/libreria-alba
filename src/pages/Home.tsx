@@ -11,6 +11,8 @@ import { useCountUp } from '../components/inicio/useCountUp'
 import { noteOrigin, reducedMotion } from '../motion'
 import { SettingsDialog } from './Settings'
 import { useAuth } from '../cloud/auth'
+import { useAchievements } from '../achievements'
+import { SealMark } from '../components/logros/Seal'
 
 /*
  * La primera vez que se abre Inicio en la sesión, el libro de cuentas se enciende: prende la vela,
@@ -103,6 +105,8 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
     .sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!))
     .slice(0, 8)
   const { dailyPages, yearlyBooks } = state.goals
+  const seals = useAchievements(state).list
+  const sealsDone = seals.filter((a) => a.done).length
 
   // Los libros que ya estaban sobre la mesa al llegar no se animan; uno que se empieza ahora se posa.
   const [onDesk] = useState(() => new Set(reading.map((b) => b.id)))
@@ -166,6 +170,19 @@ export function Home({ onOpenBook, onGo }: { onOpenBook: (id: string) => void; o
             lighting={lighting}
             index={2}
           />
+          <div className="ledger__row">
+            <dt>Carné</dt>
+            <dd>
+              <a href="#/logros" className="goal carne-entry" aria-label={`Carné de lectora: ${sealsDone} de ${seals.length} sellos`}>
+                <span className="ledger__figure figure">
+                  <Count value={sealsDone} lighting={lighting} index={3} />
+                  <span className="ledger__of"> de {seals.length}</span>
+                </span>
+                <span className="ledger__unit">sellos</span>
+                <SealMark />
+              </a>
+            </dd>
+          </div>
         </dl>
       </header>
 

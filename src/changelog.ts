@@ -16,6 +16,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.4',
+    date: '2026-12-03',
+    title: 'Carné de lectora',
+    items: [
+      'Logros: cada uno es un sello en tu carné de lectora y se ganan solos al leer (tu primer libro terminado, una semana leyendo, mil páginas, leer de madrugada…). Lo tienes en Estadísticas y en Inicio.',
+      'Cada sello regala algo: objetos para decorar las estanterías (una vela, un gato dormido, un globo terráqueo…), marcapáginas que asoman de los libros y acabados de lomo como pan de oro o terciopelo.',
+      'Decora cada estantería desde la Biblioteca y personaliza cada libro desde su ficha. Se guarda en tu cuenta.',
+    ],
+  },
+  {
     version: '2.3',
     date: '2026-12-03',
     title: 'Tema Navidad',

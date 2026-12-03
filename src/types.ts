@@ -33,6 +33,8 @@ export interface Shelf {
   name: string
   kind: ShelfKind
   createdAt: string
+  /** Objetos de decoración en la balda (ids de REWARDS en src/achievements.ts), en orden. */
+  decor?: string[]
 }
 
 export interface ReadingSession {
@@ -70,6 +72,10 @@ export interface Book {
   createdAt: string
   startedAt?: string
   finishedAt?: string
+  /** Marcapáginas elegido (id de REWARDS en src/achievements.ts). */
+  ribbon?: string
+  /** Acabado del lomo y la tapa (id de REWARDS en src/achievements.ts). */
+  finish?: string
 }
 
 export interface Note {

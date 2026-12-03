@@ -11,6 +11,7 @@ type Action =
   | { type: 'load'; state: LibraryState }
   | { type: 'addShelf'; name: string; kind: ShelfKind }
   | { type: 'updateShelf'; id: string; name: string; kind: ShelfKind }
+  | { type: 'setShelfDecor'; id: string; decor: string[] }
   | { type: 'deleteShelf'; id: string; withBooks: boolean }
   | { type: 'addBook'; draft: BookDraft; id: string }
   | { type: 'updateBook'; id: string; patch: Partial<BookDraft> }
@@ -66,6 +67,11 @@ function reducer(state: LibraryState, action: Action): LibraryState {
       return {
         ...state,
         shelves: state.shelves.map((s) => (s.id === action.id ? { ...s, name: action.name, kind: action.kind } : s)),
+      }
+    case 'setShelfDecor':
+      return {
+        ...state,
+        shelves: state.shelves.map((s) => (s.id === action.id ? { ...s, decor: action.decor.length ? action.decor : undefined } : s)),
       }
     case 'deleteShelf': {
       const inShelf = (b: Book) => b.shelfIds.includes(action.id)
@@ -354,7 +360,12 @@ export function mergeLibraries(base: LibraryState, extra: LibraryState): Library
   const shelves = [...base.shelves]
   for (const s of extra.shelves) {
     const existing = byName.get(s.name.trim().toLowerCase())
-    if (existing) remap.set(s.id, existing)
+    if (existing) {
+      remap.set(s.id, existing)
+      // Si la de la cuenta no tiene objetos y la del navegador sí, se los queda.
+      const i = shelves.findIndex((x) => x.id === existing)
+      if (i >= 0 && !shelves[i].decor?.length && s.decor?.length) shelves[i] = { ...shelves[i], decor: s.decor }
+    }
     else if (!ids.has(s.id)) {
       shelves.push(s)
       byName.set(s.name.trim().toLowerCase(), s.id)

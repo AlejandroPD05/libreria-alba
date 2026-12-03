@@ -4,6 +4,7 @@ import type { Book } from '../types'
 import { clamp, inkOn } from '../utils'
 import { GeneratedCover } from './Bits'
 import { Barcode } from './Barcode'
+import { cssMs, cssVar } from './ficha/anim'
 import { useSegmentThumb } from './formularios/useSegmentThumb'
 
 const W = 230
@@ -22,6 +23,19 @@ const SPIN_MAX = 0.9 // grados por ms
 const SPIN_MIN = 0.004
 
 const rad = (deg: number) => (deg * Math.PI) / 180
+
+/** Inclinación de la cinta (grados) por cada grado por ms de giro: se queda un poco atrás. */
+const LEAN_PER_SPIN = 26
+const LEAN_MAX = 12
+
+/**
+ * La cinta cuelga por delante de la tapa. Si la tapa mira un poco hacia abajo (el libro inclinado
+ * hacia ti), la cinta cae a plomo y se separa de ella: tantos grados como se incline la tapa.
+ */
+function ribbonLift(rx: number, ry: number) {
+  const down = -Math.cos(rad(ry)) * Math.sin(rad(rx))
+  return down > 0 ? (Math.asin(Math.min(1, down)) * 180) / Math.PI : 0
+}
 
 function faceOf(rotY: number): Face {
   const y = ((rotY % 360) + 360) % 360
@@ -66,6 +80,24 @@ export function Book3D({ book }: { book: Book }) {
   const spin = useRef(0)
   const [lampX, setLampX] = useState(0.42)
   const segmented = useSegmentThumb<HTMLDivElement>(faceOf(rot.y))
+  // El marcapáginas: se inclina con el giro (--rb-lean) y se mece al aterrizar o al cambiar de cinta.
+  const ribbonEl = useRef<HTMLDivElement>(null)
+  const setLean = (deg: number) => ribbonEl.current?.style.setProperty('--rb-lean', `${clamp(deg, -LEAN_MAX, LEAN_MAX).toFixed(2)}deg`)
+  const swayed = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    const el = ribbonEl.current
+    // Se mece una vez cuando el libro ya está quieto en su sitio: al aterrizar, o con una cinta nueva.
+    if (!book.ribbon) swayed.current = undefined
+    if (!el || flying || swayed.current === book.ribbon) return
+    swayed.current = book.ribbon
+    if (reducedMotion()) return
+    const ease = cssVar('--ease-in-out') || 'ease-in-out'
+    const frames = [0, 7, -4.2, 2.2, -0.9, 0].map((a) => ({ rotate: `${a}deg`, easing: ease }))
+    // Sin cancelar al desmontar: el doble montaje del modo estricto no debe quitarle el vaivén.
+    for (const part of el.querySelectorAll<HTMLElement>('.b3-ribbon__tail, .b3-ribbon__shadow')) {
+      part.animate(frames, { duration: cssMs('--dur-focal', 720) * 1.4 })
+    }
+  }, [flying, book.ribbon])
 
   // La lámpara de la hora del día: a la izquierda por la mañana, a la derecha por la tarde y la noche.
   useEffect(() => {
@@ -74,6 +106,7 @@ export function Book3D({ book }: { book: Book }) {
   }, [])
 
   const stopSpin = () => {
+    if (spin.current) setLean(0)
     cancelAnimationFrame(spin.current)
     spin.current = 0
   }
@@ -121,6 +154,7 @@ export function Book3D({ book }: { book: Book }) {
   const release = () => {
     const d = drag.current
     drag.current = null
+    setLean(0)
     if (!d || reducedMotion()) return
     const v = vel.current
     // Si se quedó quieto antes de soltar, no hay inercia.
@@ -128,6 +162,7 @@ export function Book3D({ book }: { book: Book }) {
     let vy = clamp(v.y, -SPIN_MAX, SPIN_MAX)
     let vx = clamp(v.x, -SPIN_MAX / 2, SPIN_MAX / 2)
     if (Math.abs(vy) < SPIN_MIN * 4 && Math.abs(vx) < SPIN_MIN * 4) return
+    setLean(vy * LEAN_PER_SPIN)
     let last = performance.now()
     const step = (now: number) => {
       const dt = Math.min(48, now - last)
@@ -136,7 +171,9 @@ export function Book3D({ book }: { book: Book }) {
       setRot((r) => ({ x: clamp(r.x + vx * dt, -55, 55), y: r.y + vy * dt }))
       vy *= k
       vx *= k
+      setLean(vy * LEAN_PER_SPIN)
       spin.current = Math.abs(vy) > SPIN_MIN || Math.abs(vx) > SPIN_MIN ? requestAnimationFrame(step) : 0
+      if (!spin.current) setLean(0)
     }
     spin.current = requestAnimationFrame(step)
   }
@@ -149,9 +186,12 @@ export function Book3D({ book }: { book: Book }) {
     const ny = clamp(((e.clientY - box.top) / box.height) * 2 - 1, -1, 1)
     const mag = Math.hypot(nx, ny)
     setTilt(mag < 0.02 ? 'none' : `${(-ny).toFixed(3)} ${nx.toFixed(3)} 0 ${(Math.min(1, mag) * 7).toFixed(2)}deg`)
+    // La cinta se queda un poquito atrás al inclinarse el libro, y vuelve con un leve vaivén.
+    setLean(nx * 3)
   }
 
   const face = faceOf(rot.y)
+  const frontLight = lighting(rot.y, lampX)
 
   return (
     <div className={`book3d${flying ? ' is-flying' : animating ? ' is-easing' : ''}`}>
@@ -183,14 +223,21 @@ export function Book3D({ book }: { book: Book }) {
           v.t = now
           v.cx = e.clientX
           v.cy = e.clientY
+          setLean(v.y * LEAN_PER_SPIN)
           setRot({
             x: touch ? d.rx : clamp(d.rx - (e.clientY - d.y) * 0.35, -55, 55),
             y: d.ry + (e.clientX - d.x) * 0.55,
           })
         }}
         onPointerUp={release}
-        onPointerCancel={() => (drag.current = null)}
-        onPointerLeave={() => setTilt('none')}
+        onPointerCancel={() => {
+          drag.current = null
+          setLean(0)
+        }}
+        onPointerLeave={() => {
+          setTilt('none')
+          if (!drag.current && !spin.current) setLean(0)
+        }}
         onKeyDown={(e) => {
           const step = e.shiftKey ? 45 : 15
           const map: Record<string, [number, number]> = {
@@ -211,6 +258,8 @@ export function Book3D({ book }: { book: Book }) {
         <div
           ref={bookEl}
           className={`book3d__book${flying ? ' is-flying' : animating ? ' is-animating' : ''}`}
+          data-finish={book.finish}
+          data-ribbon={book.ribbon}
           style={
             {
               '--w': `${W}px`,
@@ -222,7 +271,7 @@ export function Book3D({ book }: { book: Book }) {
             } as React.CSSProperties
           }
         >
-          <div className="b3-face b3-front" style={lighting(rot.y, lampX) as React.CSSProperties}>
+          <div className="b3-face b3-front" style={frontLight as React.CSSProperties}>
             {book.coverFront && broken !== book.coverFront ? (
               <img src={book.coverFront} alt="" draggable={false} onError={() => setBroken(book.coverFront ?? null)} />
             ) : (
@@ -249,6 +298,18 @@ export function Book3D({ book }: { book: Book }) {
           </div>
           <div className="b3-face b3-pages b3-pages--top" />
           <div className="b3-face b3-pages b3-pages--bottom" />
+          {book.ribbon && (
+            <div
+              ref={ribbonEl}
+              className="b3-ribbon"
+              aria-hidden
+              style={{ ...frontLight, '--rb-lift': `${Math.min(60, ribbonLift(rot.x, rot.y)).toFixed(2)}deg` } as React.CSSProperties}
+            >
+              <span className="b3-ribbon__shadow" />
+              <span className="b3-ribbon__top" />
+              <span className="b3-ribbon__tail" />
+            </div>
+          )}
         </div>
         </div>
         <div

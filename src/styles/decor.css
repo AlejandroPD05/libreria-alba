@@ -1,0 +1,560 @@
+/* ---------------------------------------------------------------- Objetos de decoración en las estanterías */
+
+/* Paleta de los dibujos (src/components/decor/DecorArt.tsx). Son objetos de verdad (latón, cera,
+   porcelana, barro…), así que guardan sus colores en todos los temas; los contornos y sombras son
+   translúcidos para asentarse igual en la madera, el seto, la taquilla o el abeto. */
+:root {
+  --dc-line: oklch(25% 0.04 45);
+  --dc-shade: oklch(18% 0.04 40 / 0.26);
+  --dc-light: oklch(99% 0.02 90 / 0.55);
+  --dc-shadow: oklch(8% 0.02 40 / 0.5);
+  --dc-glint: oklch(99% 0.01 90);
+  --dc-glow: oklch(86% 0.15 82 / 0.17);
+  --dc-flame: oklch(80% 0.16 68);
+  --dc-flame-core: oklch(97% 0.07 95);
+  --dc-brass: oklch(73% 0.12 82);
+  --dc-brass-hi: oklch(88% 0.1 92);
+  --dc-brass-lo: oklch(57% 0.1 70);
+  --dc-wax: oklch(94% 0.025 90);
+  --dc-wax-hi: oklch(98.5% 0.012 95);
+  --dc-wax-lo: oklch(84% 0.035 80);
+  --dc-wood: oklch(50% 0.08 52);
+  --dc-wood-hi: oklch(62% 0.09 60);
+  --dc-wood-lo: oklch(39% 0.07 46);
+  --dc-sea: oklch(66% 0.06 198);
+  --dc-land: oklch(84% 0.07 86);
+  --dc-land-lo: oklch(58% 0.07 66);
+  --dc-china: oklch(96.5% 0.012 92);
+  --dc-china-lo: oklch(86% 0.02 86);
+  --dc-china-blue: oklch(52% 0.13 262);
+  --dc-tea: oklch(50% 0.1 48);
+  --dc-glass: oklch(90% 0.03 205 / 0.32);
+  --dc-glass-edge: oklch(94% 0.02 205 / 0.75);
+  --dc-sand: oklch(81% 0.09 80);
+  --dc-sand-hi: oklch(89% 0.07 88);
+  --dc-sand-lo: oklch(68% 0.09 70);
+  --dc-owl: oklch(60% 0.07 58);
+  --dc-owl-lo: oklch(47% 0.07 50);
+  --dc-owl-face: oklch(86% 0.04 78);
+  --dc-owl-beak: oklch(72% 0.12 72);
+  --dc-book-a: oklch(44% 0.12 24);
+  --dc-book-b: oklch(47% 0.07 160);
+  --dc-book-c: oklch(44% 0.08 256);
+  --dc-book-d: oklch(64% 0.1 72);
+  --dc-stone: oklch(91% 0.012 82);
+  --dc-stone-vein: oklch(68% 0.02 60);
+  --dc-ink: oklch(32% 0.06 266);
+  --dc-ink-hi: oklch(72% 0.06 250 / 0.8);
+  --dc-quill: oklch(96% 0.018 86);
+  --dc-quill-lo: oklch(81% 0.03 76);
+  --dc-lamp-glass: oklch(82% 0.1 82 / 0.5);
+  --dc-lamp-core: oklch(94% 0.11 92 / 0.75);
+  --dc-pot: oklch(58% 0.12 42);
+  --dc-pot-hi: oklch(67% 0.12 46);
+  --dc-soil: oklch(30% 0.04 50);
+  --dc-leaf: oklch(61% 0.12 145);
+  --dc-leaf-hi: oklch(72% 0.12 134);
+  --dc-leaf-lo: oklch(45% 0.09 150);
+  --dc-cat: oklch(71% 0.11 60);
+  --dc-cat-hi: oklch(91% 0.04 80);
+  --dc-cat-lo: oklch(53% 0.1 50);
+  --dc-cat-stripe: oklch(55% 0.11 50);
+  --dc-cat-nose: oklch(76% 0.08 18);
+  --dc-whisker: oklch(96% 0.01 80 / 0.8);
+  --dc-cushion: oklch(46% 0.07 200);
+  --dc-cushion-hi: oklch(57% 0.07 198);
+}
+
+/* ---------------------------------------------------------------- El dibujo
+   Mide --decor-size (o lo que mida su caja). Bloqueado queda una silueta suave del color del texto. */
+.decor-art {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--decor-size, 100%);
+  block-size: var(--decor-size, 100%);
+  line-height: 0;
+  vertical-align: bottom;
+}
+.decor-art svg {
+  display: block;
+  overflow: visible;
+}
+.decor-art.is-locked svg {
+  opacity: 0.46;
+}
+
+/* ---------------------------------------------------------------- En la balda
+   Los objetos se posan al final, apoyados en la balda como los libros. Cada uno ocupa lo que mide
+   su dibujo (--fill), no su lienzo, para que queden juntos sin apretarse. */
+.shelf-decor {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  margin-left: auto;
+  padding-left: var(--space-lg);
+  pointer-events: none;
+}
+.shelf-decor__item {
+  --decor-size: 8rem;
+  --fill: 0.6;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  inline-size: calc(var(--decor-size) * var(--fill));
+  /* La sombra en la pared del fondo, como la de los lomos. */
+  filter: drop-shadow(3px 2px 5px var(--color-scrim));
+}
+.shelf-decor__item--vela {
+  --fill: 0.62;
+}
+.shelf-decor__item--globo {
+  --decor-size: 9rem;
+  --fill: 0.64;
+}
+.shelf-decor__item--taza {
+  --decor-size: 7.25rem;
+  --fill: 0.6;
+}
+.shelf-decor__item--reloj-arena {
+  --decor-size: 8.5rem;
+  --fill: 0.44;
+}
+.shelf-decor__item--buho {
+  --decor-size: 7.5rem;
+  --fill: 0.5;
+}
+.shelf-decor__item--sujetalibros {
+  --decor-size: 8.5rem;
+  --fill: 0.86;
+}
+.shelf-decor__item--tintero {
+  --fill: 0.6;
+}
+.shelf-decor__item--farolillo {
+  --decor-size: 8.5rem;
+  --fill: 0.42;
+}
+.shelf-decor__item--planta {
+  --decor-size: 8.5rem;
+  --fill: 0.56;
+}
+.shelf-decor__item--gato {
+  --decor-size: 9rem;
+  --fill: 0.86;
+}
+
+/* La vela de la balda respira: la llama tiembla un poco y su halo con ella. */
+.shelf-decor .decor-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: decor-flicker 3.6s var(--ease-in-out) infinite;
+}
+.shelf-decor .decor-glow {
+  animation: decor-glow 3.6s var(--ease-in-out) infinite;
+}
+@keyframes decor-flicker {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: scale(0.95, 1.06) skewX(-2deg);
+  }
+  48% {
+    transform: scale(1.02, 0.97) skewX(1.5deg);
+  }
+  71% {
+    transform: scale(0.97, 1.04) skewX(-1deg);
+  }
+}
+@keyframes decor-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.78;
+  }
+  48% {
+    opacity: 0.94;
+  }
+  71% {
+    opacity: 0.84;
+  }
+}
+
+/* El momento del área: un objeto recién elegido baja a la balda, se asienta con un pequeño rebote
+   y su sombra crece debajo a la vez. Si llegan varios, uno tras otro (--i). */
+.shelf-decor__item.is-fresh .decor-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: decor-place var(--dur-long) var(--ease-out) calc(var(--dur-short) + var(--i, 0) * var(--stagger) * 2) backwards;
+}
+.shelf-decor__item.is-fresh .decor-ground {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decor-ground-in var(--dur-long) var(--ease-out) calc(var(--dur-short) + var(--i, 0) * var(--stagger) * 2) backwards;
+}
+@keyframes decor-place {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  30% {
+    opacity: 1;
+  }
+  48% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+  72% {
+    transform: translateY(-1px) scale(0.99, 1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes decor-ground-in {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  48% {
+    opacity: 1;
+    transform: scaleX(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes decor-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .shelf-decor {
+    padding-left: var(--space-md);
+  }
+  .shelf-decor__item {
+    --decor-size: 6.5rem;
+  }
+  .shelf-decor__item--globo,
+  .shelf-decor__item--gato {
+    --decor-size: 7.25rem;
+  }
+  .shelf-decor__item--reloj-arena,
+  .shelf-decor__item--sujetalibros,
+  .shelf-decor__item--farolillo,
+  .shelf-decor__item--planta {
+    --decor-size: 7rem;
+  }
+  .shelf-decor__item--taza {
+    --decor-size: 5.75rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Diálogo «Decorar estantería» */
+.decor-dialog {
+  display: grid;
+  gap: var(--space-xl);
+}
+.decor-dialog section {
+  display: grid;
+  gap: var(--space-sm);
+}
+.decor-dialog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-sm);
+}
+.decor-dialog__head h3 {
+  font-size: var(--text-xl);
+}
+.decor-dialog__count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  transition: color var(--dur-short) var(--ease-out);
+}
+.decor-dialog__count.is-full {
+  color: var(--color-accent-fg);
+  font-weight: 600;
+}
+.decor-dialog__lead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+}
+.decor-dialog__notice {
+  min-block-size: 1.5em;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-accent-fg);
+}
+.decor-dialog__notice .is-nudged {
+  display: inline-block;
+  animation: decor-nudge var(--dur-base) var(--ease-out);
+}
+@keyframes decor-nudge {
+  25% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  75% {
+    transform: translateX(-1.5px);
+  }
+}
+
+/* Cada objeto, en un huequito de estantería: pared oscura con la luz de la lámpara y su balda. */
+.decor-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.decor-pick {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  inline-size: 100%;
+  padding: var(--space-xs) var(--space-xs) var(--space-sm);
+  border: var(--rule-hair) solid var(--color-field-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+.decor-pick:hover {
+  border-color: var(--color-ink-2);
+  background: var(--color-paper-3);
+}
+.decor-pick:active {
+  transform: scale(var(--press-scale));
+  transition-duration: var(--dur-micro);
+}
+.decor-pick[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-paper-3);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.decor-pick[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.decor-pick[aria-disabled='true'] .decor-pick__niche {
+  opacity: 0.62;
+}
+.decor-pick[aria-disabled='true']:active {
+  transform: none;
+}
+.decor-pick__niche {
+  --decor-size: 5rem;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  inline-size: 100%;
+  block-size: 6rem;
+  padding-bottom: var(--space-2xs);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(180deg, var(--color-wood-light) 0 1px, var(--color-wood) 1px) bottom / 100% var(--space-2xs) no-repeat,
+    radial-gradient(ellipse 80% 90% at var(--lamp-x, 50%) -12%, color-mix(in oklch, var(--color-gold-2) 28%, transparent), transparent 72%),
+    var(--texture-wood),
+    var(--color-band);
+  box-shadow:
+    inset 0 10px 12px -10px var(--color-scrim),
+    inset 8px 0 10px -10px var(--color-scrim),
+    inset -8px 0 10px -10px var(--color-scrim);
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.decor-pick__niche .decor-art {
+  filter: drop-shadow(2px 1px 3px var(--color-scrim));
+}
+/* El número dice en qué orden se colocan en la balda. */
+.decor-pick__badge {
+  position: absolute;
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font: 600 var(--text-xs) / 1 var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  animation: decor-badge-in var(--dur-base) var(--ease-pop);
+}
+@keyframes decor-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--pop-from));
+  }
+}
+.decor-pick__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.decor-pick__state {
+  min-block-size: 1.3em;
+  font-size: var(--text-xs);
+  color: var(--color-accent-fg);
+}
+
+/* Sin objetos todavía */
+.decor-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--rule-hair) dashed var(--color-field-border);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklch, var(--color-paper-3) 50%, transparent);
+}
+.decor-empty p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--color-ink-2);
+}
+.decor-empty strong {
+  display: block;
+  margin-bottom: var(--space-3xs);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+}
+
+/* Por conseguir: la silueta y el sello que lo regala. */
+.decor-locked-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.decor-locked {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-xs);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklch, var(--color-paper-3) 45%, transparent);
+}
+.decor-locked__niche {
+  --decor-size: 3.5rem;
+  display: grid;
+  flex: none;
+  place-items: end center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  padding-bottom: var(--space-3xs);
+  border: var(--rule-hair) dashed var(--color-field-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  color: var(--color-muted);
+}
+.decor-locked__text {
+  display: grid;
+  gap: var(--space-3xs);
+  min-width: 0;
+}
+.decor-locked__text p {
+  margin: 0;
+}
+.decor-locked__name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.decor-locked__how {
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--color-ink-2);
+}
+.decor-locked__seal {
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--color-muted);
+}
+.decor-locked__progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+.decor-meter {
+  position: relative;
+  flex: none;
+  inline-size: 4.5rem;
+  block-size: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+}
+.decor-meter > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+/* ---------------------------------------------------------------- Movimiento reducido
+   La vela deja de temblar; lo nuevo en la balda y el aviso de balda llena solo se funden. */
+:root[data-motion='reduced'] .shelf-decor .decor-flame,
+:root[data-motion='reduced'] .shelf-decor .decor-glow {
+  animation: none;
+}
+:root[data-motion='reduced'] .shelf-decor__item.is-fresh .decor-body,
+:root[data-motion='reduced'] .shelf-decor__item.is-fresh .decor-ground {
+  animation: decor-fade var(--dur-short) var(--ease-out) var(--dur-short) backwards;
+}
+:root[data-motion='reduced'] .decor-dialog__notice .is-nudged {
+  animation: decor-fade var(--dur-short) var(--ease-out);
+}
+:root[data-motion='reduced'] .decor-pick__badge {
+  animation: decor-fade var(--dur-short) var(--ease-out);
+}
+:root[data-motion='reduced'] .decor-pick:active {
+  transform: none;
+}
+
+/* En el móvil la fila es estrecha: objetos más pequeños, solo los dos primeros, y el aviso de
+   «Todavía no hay libros» conserva su ancho. */
+@media (max-width: 40rem) {
+  .shelf-decor {
+    padding-left: var(--space-sm);
+    gap: var(--space-2xs);
+  }
+  .shelf-decor__item {
+    --decor-size: 4.75rem;
+  }
+  .shelf-decor__item:nth-child(n + 3) {
+    display: none;
+  }
+  .bookcase__hint {
+    flex: 1 0 9rem;
+  }
+}
+

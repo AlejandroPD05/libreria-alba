@@ -7,6 +7,8 @@ import { MONTHS_SHORT, formatMinutes } from '../utils'
 import { Cover } from '../components/Bits'
 import { Icon } from '../components/Icon'
 import { CountUp } from '../components/inicio/CountUp'
+import { useAchievements } from '../achievements'
+import { SealMark } from '../components/logros/Seal'
 
 /** Los doce meses reparten su escalonado en ocho pasos como mucho, para que el año entero tarde poco. */
 const step = (i: number) => (i * 8) / 11
@@ -26,6 +28,7 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
   // Hacia dónde se cambió de año: la cifra entra desde ese lado.
   const [dir, setDir] = useState<'next' | 'prev' | null>(null)
   const calm = useCalmReturn('estadisticas', year)
+  const seals = useAchievements(state).list
   const go = (d: number) => {
     setDir(d > 0 ? 'next' : 'prev')
     setYear((y) => y + d)
@@ -86,6 +89,10 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
       <header className="page-head">
         <div>
           <h1>Estadísticas</h1>
+          <a href="#/logros" className="carne-link">
+            <SealMark size={18} />
+            Carné de lectora: {seals.filter((a) => a.done).length} de {seals.length} sellos
+          </a>
         </div>
         <div className="year-picker">
           <button type="button" className="icon-btn" onClick={() => go(-1)} aria-label="Año anterior">

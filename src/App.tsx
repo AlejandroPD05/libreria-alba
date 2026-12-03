@@ -12,6 +12,8 @@ import { NotesPage } from './pages/NotesPage'
 import { SettingsDialog } from './pages/Settings'
 import { CloudImportPrompt } from './cloud/CloudImport'
 import { NovedadesToast } from './components/Novedades'
+import { Logros } from './pages/Logros'
+import { LogrosToast } from './components/logros/LogrosToast'
 
 function useOnline() {
   const [online, setOnline] = useState(() => navigator.onLine)
@@ -115,6 +117,7 @@ export default function App() {
   else if (path === '/calendario') page = <CalendarPage onOpenBook={openBook} />
   else if (path === '/estadisticas') page = <StatsPage onOpenBook={openBook} />
   else if (path === '/notas') page = <NotesPage onOpenBook={openBook} />
+  else if (path === '/logros') page = <Logros onGo={go} />
   else page = <Home onOpenBook={openBook} onGo={go} />
 
   return (
@@ -167,6 +170,7 @@ export default function App() {
       {settings && <SettingsDialog onClose={() => setSettings(false)} />}
       <CloudImportPrompt />
       <NovedadesToast />
+      <LogrosToast onGo={go} />
     </div>
   )
 }

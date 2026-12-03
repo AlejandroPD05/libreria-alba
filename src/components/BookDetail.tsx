@@ -14,6 +14,7 @@ import { useTimer } from './Timer'
 import { useCountUp } from './inicio/useCountUp'
 import { cssMs, cssVar } from './ficha/anim'
 import { useInk } from './ficha/useInk'
+import { CustomizeDialog, RibbonGlyph } from './rewards/CustomizeDialog'
 
 type Tab = 'registros' | 'notas' | 'resena' | 'datos'
 const TABS: Tab[] = ['registros', 'notas', 'resena', 'datos']
@@ -24,6 +25,7 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [rereading, setRereading] = useState(false)
+  const [customizing, setCustomizing] = useState(false)
   const notes = state.notes.filter((n) => n.bookId === book.id)
   const tabs = useInk(tab)
   // El panel entra desde el lado de la pestaña nueva: por la derecha si avanzas, por la izquierda si vuelves.
@@ -94,11 +96,16 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
             )}
           </div>
 
-          {book.status === 'terminado' && (
-            <button type="button" className="btn btn--soft reread-btn" onClick={() => setRereading(true)}>
-              <Icon name="reread" size={16} /> Empezar relectura
+          <div className="rw-row">
+            <button type="button" className="btn btn--soft rw-open" onClick={() => setCustomizing(true)}>
+              <RibbonGlyph /> Personalizar
             </button>
-          )}
+            {book.status === 'terminado' && (
+              <button type="button" className="btn btn--soft reread-btn" onClick={() => setRereading(true)}>
+                <Icon name="reread" size={16} /> Empezar relectura
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -138,6 +145,7 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
       </div>
 
       {editing && <BookForm book={book} onClose={() => setEditing(false)} />}
+      {customizing && <CustomizeDialog book={book} onClose={() => setCustomizing(false)} />}
       {rereading && (
         <ConfirmModal
           title="Empezar relectura"

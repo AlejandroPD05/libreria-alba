@@ -7,6 +7,10 @@ import { BookForm } from './BookForm'
 import { ShelfDialog } from './ShelfDialog'
 import { ConfirmModal } from './Modal'
 import { Icon } from './Icon'
+import { DecorArt } from './decor/DecorArt'
+import { DecorDialog } from './decor/DecorDialog'
+import { DecorIcon } from './decor/DecorIcon'
+import { shelfDecor, useFreshDecor } from './decor/decor'
 
 export const NO_SHELF = '__sin-estanteria'
 
@@ -14,6 +18,7 @@ export const NO_SHELF = '__sin-estanteria'
  * Una estantería: un nicho de madera con la luz de la lámpara cayendo por la pared del fondo,
  * los lomos apoyados en la balda y una placa de latón con el nombre.
  * `data-settle` marca lo que se recoloca con movimiento al filtrar u ordenar (ver Library).
+ * Al final de la balda se posan sus objetos de decoración (`shelf.decor`, hasta tres).
  */
 export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf; books?: Book[]; onOpenBook: (id: string) => void }) {
   const { state, dispatch } = useLibrary()
@@ -22,6 +27,9 @@ export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf;
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [decorating, setDecorating] = useState(false)
+  const decor = virtual ? [] : shelfDecor(shelf)
+  const fresh = useFreshDecor(decor)
 
   return (
     <section className="bookcase" aria-labelledby={`shelf-${shelf.id}`} data-settle={`shelf:${shelf.id}`}>
@@ -32,6 +40,9 @@ export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf;
           {books.length} {books.length === 1 ? 'libro' : 'libros'}
         </span>
         {!virtual && <div className="bookcase__tools">
+          <button type="button" className="icon-btn" onClick={() => setDecorating(true)} aria-label={`Decorar ${shelf.name}`} title="Decorar">
+            <DecorIcon size={17} />
+          </button>
           <button type="button" className="icon-btn" onClick={() => setEditing(true)} aria-label={`Editar ${shelf.name}`} title="Editar">
             <Icon name="edit" size={17} />
           </button>
@@ -58,6 +69,20 @@ export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf;
             </span>
           </button>
           {books.length === 0 && <p className="bookcase__hint">Todavía no hay libros en esta estantería.</p>}
+          {decor.length > 0 && (
+            <div className="shelf-decor" aria-hidden="true">
+              {decor.map((id) => (
+                <span
+                  key={id}
+                  className={`shelf-decor__item shelf-decor__item--${id}${fresh.includes(id) ? ' is-fresh' : ''}`}
+                  data-settle={`${shelf.id}:decor:${id}`}
+                  style={fresh.includes(id) ? ({ '--i': fresh.indexOf(id) } as React.CSSProperties) : undefined}
+                >
+                  <DecorArt id={id} />
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <div className="plank">
           <span className="plank__plate">{shelf.name}</span>
@@ -66,6 +91,7 @@ export function Bookcase({ shelf, books: filtered, onOpenBook }: { shelf: Shelf;
 
       {adding && <BookForm shelfId={virtual ? undefined : shelf.id} onClose={() => setAdding(false)} onCreated={onOpenBook} />}
       {editing && <ShelfDialog shelf={shelf} onClose={() => setEditing(false)} />}
+      {decorating && <DecorDialog shelf={shelf} onClose={() => setDecorating(false)} />}
       {deleting && (
         <ConfirmModal
           title="Borrar estantería"
@@ -91,6 +117,8 @@ function Spine({ book, settle, onClick }: { book: Book; settle: string; onClick:
       type="button"
       className={`spine spine--${book.status}${tilt ? ' spine--leaning' : ''}`}
       data-vt-book={book.id}
+      data-finish={book.finish}
+      data-ribbon={book.ribbon}
       data-settle={settle}
       style={{ '--w': `${width}px`, '--h': `${height}px`, '--c': book.color, '--ink': inkOn(book.color), '--tilt': `${tilt}deg` } as React.CSSProperties}
       onClick={onClick}
@@ -99,6 +127,7 @@ function Spine({ book, settle, onClick }: { book: Book; settle: string; onClick:
     >
       <span className="spine__shadow" aria-hidden />
       <span className="spine__band spine__band--head" aria-hidden />
+      {book.ribbon && <span className="spine__ribbon" aria-hidden />}
       <span className="spine__title" style={{ fontSize: book.title.length <= 12 ? '1rem' : book.title.length <= 20 ? '0.86rem' : '0.76rem' }}>
         {book.title}
       </span>

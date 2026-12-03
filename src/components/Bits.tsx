@@ -5,12 +5,15 @@ import { percent, inkOn } from '../utils'
 import { Icon } from './Icon'
 import { pop } from './ficha/anim'
 
-/** Portada plana: la imagen si existe, si no una tapa de cuero con letras doradas. */
+/**
+ * Portada plana: la imagen si existe, si no una tapa de cuero con letras doradas. El acabado del
+ * libro (`data-finish`, rewards.css) solo se pinta sobre la tapa generada, nunca encima de una foto.
+ */
 export function Cover({ book, className = '', priority = false }: { book: Book; className?: string; priority?: boolean }) {
   // Una portada enlazada (Google Books) puede no cargar sin conexión: entonces, la tapa generada.
   const [broken, setBroken] = useState<string | null>(null)
   return (
-    <div className={`cover ${className}`} style={{ '--c': book.color, '--ink': inkOn(book.color) } as React.CSSProperties}>
+    <div className={`cover ${className}`} data-finish={book.finish} style={{ '--c': book.color, '--ink': inkOn(book.color) } as React.CSSProperties}>
       {book.coverFront && broken !== book.coverFront ? (
         <img
           src={book.coverFront}
