@@ -4,9 +4,9 @@
 
 - **Fecha de corte:** 2026-12-04
 - **Proyecto:** `C:\Users\OneCu\Desktop\Personal\Yo\Profesional\Proyectos personales\libreria-alba`
-- **Último commit funcional:** `59a8f42 Versión 2.5: orden por estantería, portadas de otras ediciones y barra de progreso solo visual`
+- **Último commit funcional:** `dc390b7 Versión 2.6: portadas de las sagas, selector de portadas parecidas y solo los libros por leer inclinados`
 - **Estado:** completa, publicada en <https://libreria-alba.web.app> e instalable. Código en el repositorio privado <https://github.com/AlejandroPD05/libreria-alba> (rama `master`).
-- **En curso:** rama `feat/portadas` (versión 2.6), sin publicar.
+- **En curso:** nada. Versión 2.6 publicada el 4 de diciembre de 2026.
 - **Falta:** probarla en un teléfono de verdad y la primera prueba de Alba (ver § 5).
 
 ---
