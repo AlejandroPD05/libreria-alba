@@ -142,8 +142,58 @@
 }
 .bookcase__tools {
   display: flex;
+  align-items: center;
   margin-left: auto;
   color: var(--color-ink-2);
+}
+
+/* Orden de la estantería: un desplegable pequeño como un chip, con las flechas delante. Mide siempre
+   lo mismo, así la cabecera no cambia de alto al elegir otro orden. */
+.shelf-sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-right: var(--space-2xs);
+}
+.shelf-sort > .icon {
+  position: absolute;
+  left: var(--space-sm);
+  color: var(--color-muted);
+  pointer-events: none;
+  transition: color var(--dur-short) var(--ease-out);
+}
+.shelf-sort:hover > .icon,
+.shelf-sort:focus-within > .icon {
+  color: var(--color-ink);
+}
+.shelf-sort select {
+  width: auto;
+  min-height: var(--control-h-sm);
+  padding-block: 0;
+  padding-left: calc(var(--space-sm) + var(--space-md) + var(--space-2xs));
+  padding-right: calc(var(--space-sm) + var(--space-md));
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in oklch, var(--color-paper-2) 75%, transparent);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background-position:
+    calc(100% - 1rem) 52%,
+    calc(100% - 0.7rem) 52%;
+}
+.shelf-sort:last-child {
+  margin-right: 0;
+}
+/* Con el dedo: más alto y con la letra de los demás campos (si es menor, el iPhone amplía la página). */
+@media (pointer: coarse) {
+  .shelf-sort select {
+    min-height: var(--control-h);
+    font-size: var(--text-md);
+  }
+}
+.shelf-sort select:hover,
+.shelf-sort select:focus-visible {
+  color: var(--color-ink);
 }
 
 /* El mueble: marco de madera, pared del fondo iluminada desde arriba y la balda delante. */
@@ -721,6 +771,31 @@
 @media (max-width: 40rem) {
   .library {
     gap: var(--space-xl);
+  }
+  /* El interruptor de vista va siempre arriba a la derecha; el orden de la cuadrícula, debajo. */
+  .toolbar .search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .toolbar .search input {
+    text-overflow: ellipsis;
+  }
+  .toolbar > select {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .toolbar__status {
+    order: 2;
+  }
+  /* Las herramientas de cada estantería, en su propia fila: el orden a la izquierda. */
+  .bookcase__tools {
+    flex-basis: 100%;
+  }
+  .shelf-sort {
+    margin-right: auto;
+  }
+  .bookcase__tools > .icon-btn:first-child {
+    margin-left: auto;
   }
   .bookcase__case {
     --frame: 7px;

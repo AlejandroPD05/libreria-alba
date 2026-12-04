@@ -28,6 +28,9 @@ export const NOTE_TYPES = Object.keys(NOTE_LABEL) as NoteType[]
 
 export type ShelfKind = 'genero' | 'etiqueta'
 
+/** Cómo se ordenan los libros de una estantería (ver src/sorting.ts). */
+export type ShelfSort = 'autor' | 'titulo' | 'puntuacion' | 'recientes' | 'publicacion' | 'paginas' | 'lectura' | 'color'
+
 export interface Shelf {
   id: string
   name: string
@@ -35,6 +38,8 @@ export interface Shelf {
   createdAt: string
   /** Objetos de decoración en la balda (ids de REWARDS en src/achievements.ts), en orden. */
   decor?: string[]
+  /** Orden de los libros en la balda; sin valor, por autor (DEFAULT_SORT en src/sorting.ts). */
+  sort?: ShelfSort
 }
 
 export interface ReadingSession {

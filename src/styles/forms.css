@@ -170,7 +170,7 @@ select:not([multiple]) {
     linear-gradient(45deg, transparent 50%, var(--color-ink-2) 50%),
     linear-gradient(135deg, var(--color-ink-2) 50%, transparent 50%);
   background-position:
-    calc(100% - 1.15rem) 52%,
+    calc(100% - 1.1rem) 52%,
     calc(100% - 0.8rem) 52%;
   background-size: 0.35rem 0.35rem;
   background-repeat: no-repeat;

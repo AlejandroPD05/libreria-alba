@@ -1,7 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { useLibrary } from '../store'
-import { STATUSES, STATUS_LABEL, type Book, type ReadingStatus, type Shelf } from '../types'
+import { STATUSES, STATUS_LABEL, type ReadingStatus, type Shelf, type ShelfSort } from '../types'
+import { GRID_SORT_KEY, LOOSE_SORT_KEY, SHELF_SORTS, readSort, sortBooks, sortOf, writeSort } from '../sorting'
 import { percent } from '../utils'
 import { nameForTransition, noteOrigin, reducedMotion, transition } from '../motion'
 import { Bookcase, NO_SHELF } from '../components/Bookcase'
@@ -11,34 +12,9 @@ import { Cover, ProgressBar, Stars } from '../components/Bits'
 import { Icon } from '../components/Icon'
 import { useSegmentThumb } from '../components/formularios/useSegmentThumb'
 
-type Sort = 'recientes' | 'titulo' | 'autor' | 'progreso' | 'valoracion'
-const SORT_LABEL: Record<Sort, string> = {
-  recientes: 'Añadidos recientemente',
-  titulo: 'Título',
-  autor: 'Autor',
-  progreso: 'Progreso',
-  valoracion: 'Valoración',
-}
 const VIEW_KEY = 'libreria.view'
 
-const collator = new Intl.Collator('es', { sensitivity: 'base' })
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
-function sortBooks(books: Book[], sort: Sort) {
-  const list = [...books]
-  switch (sort) {
-    case 'titulo':
-      return list.sort((a, b) => collator.compare(a.title, b.title))
-    case 'autor':
-      return list.sort((a, b) => collator.compare(a.author, b.author))
-    case 'progreso':
-      return list.sort((a, b) => b.pagesRead / b.totalPages - a.pagesRead / a.totalPages)
-    case 'valoracion':
-      return list.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1))
-    default:
-      return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  }
-}
 
 // ---------------------------------------------------------------- Recolocar los libros
 
@@ -116,6 +92,7 @@ function settle(root: HTMLElement, prev: Map<string, Pos>) {
   const spring = motionToken('--ease-spring', 'ease-out')
   const out = motionToken('--ease-out', 'ease-out')
   let placed = 0
+  const moved: Record<string, number> = {}
   for (const el of root.querySelectorAll<HTMLElement>(SETTLE)) {
     for (const a of el.getAnimations()) if (a.id === SETTLE_ID) a.cancel()
     const key = el.dataset.settle!
@@ -140,11 +117,14 @@ function settle(root: HTMLElement, prev: Map<string, Pos>) {
     const dy = was.y - el.offsetTop
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue
     // Un libro que cambia de hueco en la misma balda se levanta un poco al pasar por encima de los demás.
+    // Al reordenar, los de una misma balda salen uno tras otro, como quien los va colocando con la mano.
     const arc = !section && Math.abs(dy) < 1 ? Math.min(10, Math.abs(dx) / 10) : 0
     const frames = arc
       ? [{ translate: `${dx}px 0` }, { translate: `${dx * 0.45}px ${-arc}px`, offset: 0.5 }, { translate: '0 0' }]
       : [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }]
-    el.animate(frames, { duration: medium, easing: arc ? 'ease-in-out' : out, id: SETTLE_ID })
+    const row = key.includes(':') ? key.slice(0, key.indexOf(':')) : 'cuadricula'
+    const delay = arc ? Math.min((moved[row] = (moved[row] ?? -1) + 1), 8) * (stagger / 2) : 0
+    el.animate(frames, { duration: medium, delay, easing: arc ? 'ease-in-out' : out, fill: 'backwards', id: SETTLE_ID })
   }
 }
 
@@ -154,7 +134,9 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
   const { state } = useLibrary()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<ReadingStatus | 'todos'>('todos')
-  const [sort, setSort] = useState<Sort>('recientes')
+  // Cada estantería guarda su orden; la cuadrícula y «Sin estantería», en este dispositivo.
+  const [gridSort, setGridSort] = useState<ShelfSort>(() => readSort(GRID_SORT_KEY))
+  const [looseSort, setLooseSort] = useState<ShelfSort>(() => readSort(LOOSE_SORT_KEY))
   const [view, setView] = useState<'estanterias' | 'cuadricula'>(() =>
     localStorage.getItem(VIEW_KEY) === 'cuadricula' ? 'cuadricula' : 'estanterias',
   )
@@ -166,21 +148,21 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
   const viewToggle = useSegmentThumb(view)
 
   const q = norm(query.trim())
-  const filtered = sortBooks(
-    state.books.filter(
-      (b) => (status === 'todos' || b.status === status) && (!q || norm(`${b.title} ${b.author} ${b.isbn ?? ''}`).includes(q)),
-    ),
-    sort,
+  const filtered = state.books.filter(
+    (b) => (status === 'todos' || b.status === status) && (!q || norm(`${b.title} ${b.author} ${b.isbn ?? ''}`).includes(q)),
   )
   const filtering = status !== 'todos' || !!q
   const count = (s: ReadingStatus) => state.books.filter((b) => b.status === s).length
-  const loose = filtered.filter((b) => b.shelfIds.length === 0)
-  const looseShelf: Shelf = { id: NO_SHELF, name: 'Sin estantería', kind: 'etiqueta', createdAt: '' }
+  const onShelf = (s: Shelf) =>
+    sortBooks(filtered.filter((b) => (s.id === NO_SHELF ? b.shelfIds.length === 0 : b.shelfIds.includes(s.id))), sortOf(s))
+  const looseShelf: Shelf = { id: NO_SHELF, name: 'Sin estantería', kind: 'etiqueta', createdAt: '', sort: looseSort }
+  const rows = view === 'estanterias' ? [...state.shelves, looseShelf].map((shelf) => ({ shelf, books: onShelf(shelf) })) : []
+  const gridBooks = view === 'cuadricula' ? sortBooks(filtered, gridSort) : []
 
   const signature = [
     view,
-    state.shelves.map((s) => s.id).join(),
-    filtered.map((b) => `${b.id}:${b.shelfIds.join('+')}`).join(),
+    rows.map((r) => `${r.shelf.id}:${r.books.map((b) => b.id).join('+')}`).join(),
+    gridBooks.map((b) => b.id).join(),
   ].join('|')
   const { snap, skip } = useSettle(page, signature)
 
@@ -193,9 +175,14 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
     snap()
     setStatus(s)
   }
-  const changeSort = (s: Sort) => {
+  const changeGridSort = (s: ShelfSort) => {
     snap()
-    setSort(s)
+    setGridSort(s)
+    writeSort(GRID_SORT_KEY, s)
+  }
+  const changeLooseSort = (s: ShelfSort) => {
+    setLooseSort(s)
+    writeSort(LOOSE_SORT_KEY, s)
   }
   const clearFilters = () => {
     snap()
@@ -270,13 +257,16 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
             </button>
           )}
         </div>
-        <select value={sort} onChange={(e) => changeSort(e.target.value as Sort)} aria-label="Ordenar">
-          {(Object.keys(SORT_LABEL) as Sort[]).map((s) => (
-            <option key={s} value={s}>
-              {SORT_LABEL[s]}
-            </option>
-          ))}
-        </select>
+        {/* En las estanterías, cada una lleva su propio orden junto a su nombre. */}
+        {view === 'cuadricula' && (
+          <select value={gridSort} onChange={(e) => changeGridSort(e.target.value as ShelfSort)} aria-label="Ordenar los libros por">
+            {SHELF_SORTS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        )}
         <div className="segmented segmented--icons view-toggle" role="radiogroup" aria-label="Vista" ref={viewToggle}>
           <button type="button" role="radio" aria-checked={view === 'estanterias'} className={view === 'estanterias' ? 'is-on' : ''} onClick={() => changeView('estanterias')} title="Estanterías">
             <Icon name="shelf" size={18} />
@@ -333,12 +323,13 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
       <div className="library-view" ref={shown}>
         {view === 'estanterias' ? (
           <div className="library">
-            {state.shelves.map((s) => {
-              const books = filtered.filter((b) => b.shelfIds.includes(s.id))
-              if (filtering && books.length === 0) return null
-              return <Bookcase key={s.id} shelf={s} books={filtered} onOpenBook={onOpenBook} />
+            {rows.map(({ shelf, books }) => {
+              const virtual = shelf.id === NO_SHELF
+              if ((filtering || virtual) && books.length === 0) return null
+              return (
+                <Bookcase key={shelf.id} shelf={shelf} books={books} onOpenBook={onOpenBook} onReorder={snap} onSort={virtual ? changeLooseSort : undefined} />
+              )
             })}
-            {loose.length > 0 && <Bookcase shelf={looseShelf} books={filtered} onOpenBook={onOpenBook} />}
             {!filtering && state.shelves.length > 0 && (
               <button type="button" className="add-shelf" data-settle="add-shelf" onClick={() => setCreatingShelf(true)}>
                 <Icon name="plus" size={18} /> Nueva estantería
@@ -347,7 +338,7 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
           </div>
         ) : (
           <ul className="book-grid">
-            {filtered.map((b) => (
+            {gridBooks.map((b) => (
               <li key={b.id} data-settle={b.id}>
                 <button
                   type="button"

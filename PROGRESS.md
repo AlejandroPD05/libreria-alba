@@ -30,6 +30,7 @@ Una librería personal para Alba, en español y con estética de biblioteca anti
 | `032ffd5` | Cuentas y sincronización con Firebase (correo y contraseña o Google), importar lo del navegador a la cuenta, borrar la cuenta. |
 | `2a4e156` | Rediseño completo con Hallmark (tema Solstice) y ficha automática desde Open Library y Wikipedia al escribir un título, autor o ISBN. |
 | `268339e` | App instalable: manifiesto, iconos, service worker con modo sin conexión y aviso de versión nueva. |
+| `feat/orden` | Versión 2.5: cada estantería ordena sus libros a su manera (por autor por defecto, por apellido; título, puntuación, recién añadidos, año, páginas, estado de lectura o color), guardado en la cuenta; los libros se recolocan uno tras otro. Portadas de otras ediciones cuando la elegida no tiene, botón «Buscar portada» en «Editar libro» y barra de progreso solo visual. |
 | `feat/logros` | Versión 2.4: carné de lectora con 20 logros calculados con los datos; cada sello regala un objeto para las estanterías, un marcapáginas o un acabado de lomo, guardados en la cuenta. |
 | `feat/navidad-novedades` | Versión 2.3: tema Navidad (mañana nevada y Nochebuena), página de Novedades con aviso tras actualizar, y textos sin nombres de servicios. |
 | `feat/temas` | Temas visuales: selector en Ajustes con vista previa (claro y oscuro), guardado por dispositivo, letras bajo demanda; temas ACOTAR (Corte Primavera de día, Corte Noche de noche) y Los chicos de Tommen (Tommen College de día, Ballylaggin bajo la lluvia de noche). |
@@ -55,6 +56,7 @@ No comprobado: la instalación en un Android o un iPhone reales (solo en el nave
 - **Animaciones como ajuste de la app, no solo del sistema.** El PC del dueño tiene desactivados los efectos de animación de Windows, y el navegador lo traduce como «reducir movimiento». Respetarlo a secas habría dejado la app quieta en su ordenador, así que hay un ajuste (Completas, Reducidas o Automático) y las reglas reducidas se escriben contra `data-motion`.
 - **Un momento propio por zona.** El vuelo del libro (estantería o portada → libro 3D, con View Transitions y Web Animations), el lomo que se asoma en la estantería, la libreta de Inicio que se enciende la primera vez de cada visita, el sello de «Terminado» en la ficha y el autorrelleno que ilumina los campos. El resto del movimiento es corto (150–300 ms) porque es una app de uso diario.
 - **Actualización con aviso.** El service worker no recarga la app por su cuenta: avisa y deja elegir, para no cortar a nadie a mitad de escribir una nota. Si se actualiza desde otra pestaña, las demás avisan en lugar de recargarse.
+- **Un orden por estantería, por autor por defecto.** Alba pidió ordenar los libros dentro de las estanterías (por puntuación, nombre…) y por autor de forma predeterminada; se eligió que cada estantería tenga el suyo (la lista de deseos por recientes, la de fantasía por autor). Se guarda con la estantería en la cuenta; el orden por autor es por apellido, como en una librería, con una regla para los dos apellidos españoles que puede fallar con nombres compuestos poco comunes.
 - **Rutas con `#`.** La navegación va en el hash (`src/App.tsx`), así que los enlaces funcionan sin depender del servidor. Aun así, `firebase.json` reescribe cualquier ruta a `/index.html` y el service worker usa `navigateFallback: '/index.html'`.
 
 ---
@@ -71,7 +73,7 @@ No comprobado: la instalación en un Android o un iPhone reales (solo en el nave
 - `src/styles/`: un archivo de estilos por zona; `src/components/ficha/`, `src/components/inicio/` y `src/components/formularios/`: ganchos de animación de cada zona (tinta de pestañas, contadores, píldora de los controles segmentados, autorrelleno).
 - `src/pages/`: Inicio, Biblioteca, Calendario, Estadísticas, Cuaderno y Ajustes.
 - `src/components/`: libro 3D, código de barras, formulario de libro, ficha, estanterías, cronómetro, registros, notas y diálogos.
-- `src/derive.ts`, `src/utils.ts`, `src/types.ts`: cálculos, utilidades y tipos.
+- `src/derive.ts`, `src/utils.ts`, `src/types.ts`: cálculos, utilidades y tipos. `src/sorting.ts`: órdenes de las estanterías.
 - `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `.firebaserc`: reglas, índices, hosting con cabeceras de caché y emuladores.
 - `public/`: favicon e iconos de la app (192, 512, 512 enmascarable y el de Apple).
 

@@ -21,6 +21,9 @@ export interface BookHit {
   workKey: string
   editionKey?: string
   title: string
+  subtitle?: string
+  /** Título de la obra en Open Library; el de la edición puede ser otro (traducido, o solo el de la saga). */
+  workTitle?: string
   author: string
   year?: number
   publisher?: string
@@ -156,7 +159,15 @@ export function genresFrom(subjects: string[]): string[] {
   return [...found].filter((g) => GENRES.includes(g))
 }
 
-class ApiError extends Error {}
+class ApiError extends Error {
+  constructor(
+    message: string,
+    /** Código HTTP, si el servidor llegó a contestar. */
+    readonly status?: number,
+  ) {
+    super(message)
+  }
+}
 
 async function getJson<T>(url: string, signal?: AbortSignal, timeoutMs = 20000): Promise<T> {
   const { signal: any, timedOut, dispose } = linkSignals(signal, timeoutMs)
@@ -172,7 +183,7 @@ async function getJson<T>(url: string, signal?: AbortSignal, timeoutMs = 20000):
   }
   if (!res.ok) {
     console.warn('Buscador de libros:', res.status, url.split('?')[0])
-    throw new ApiError('el buscador de libros no está disponible ahora; prueba en un rato o rellénala a mano')
+    throw new ApiError('el buscador de libros no está disponible ahora; prueba en un rato o rellénala a mano', res.status)
   }
   return (await res.json()) as T
 }
@@ -221,6 +232,7 @@ interface SearchDoc {
     docs?: {
       key: string
       title?: string
+      subtitle?: string
       cover_i?: number
       isbn?: string[]
       publisher?: string[]
@@ -277,6 +289,7 @@ function hitFromGb(v: GbVolume): BookHit | null {
     key: `gb:${v.id}`,
     workKey: '',
     title: cleanTitle(i.title),
+    subtitle: i.subtitle,
     author: i.authors?.join(', ') ?? '',
     year: yearOf(i.publishedDate),
     publisher: i.publisher,
@@ -291,9 +304,9 @@ function hitFromGb(v: GbVolume): BookHit | null {
 
 const GB_FIELDS = 'items(id,volumeInfo(title,subtitle,authors,publisher,publishedDate,description,industryIdentifiers,pageCount,categories,imageLinks,language))'
 
-async function searchGoogle(q: string, signal?: AbortSignal): Promise<BookHit[]> {
+async function searchGoogle(q: string, signal?: AbortSignal, more: Record<string, string> = {}): Promise<BookHit[]> {
   if (!GB_KEY) return []
-  const params = new URLSearchParams({ q, maxResults: '10', printType: 'books', fields: GB_FIELDS, key: GB_KEY })
+  const params = new URLSearchParams({ q, maxResults: '10', printType: 'books', fields: GB_FIELDS, key: GB_KEY, ...more })
   const data = await getJson<{ items?: GbVolume[] }>(`${GB}/volumes?${params}`, signal)
   return (data.items ?? []).map(hitFromGb).filter((h): h is BookHit => !!h)
 }
@@ -395,6 +408,7 @@ async function searchOpenLibrary(q: string, signal?: AbortSignal): Promise<BookH
       'editions',
       'editions.key',
       'editions.title',
+      'editions.subtitle',
       'editions.cover_i',
       'editions.isbn',
       'editions.publisher',
@@ -415,6 +429,8 @@ async function searchOpenLibrary(q: string, signal?: AbortSignal): Promise<BookH
         workKey: d.key,
         editionKey: e?.key,
         title: cleanTitle(e?.title ?? d.title),
+        subtitle: e?.title ? e.subtitle : d.subtitle,
+        workTitle: cleanTitle(d.title),
         author: d.author_name?.join(', ') ?? '',
         year: yearOf(e?.publish_date?.[0]) ?? d.first_publish_year,
         publisher: e?.publisher?.[0],
@@ -459,7 +475,7 @@ async function hitFromIsbn(isbn: string, signal?: AbortSignal): Promise<BookHit 
   try {
     ed = await getJson<Edition>(`${OL}/isbn/${isbn}.json`, signal)
   } catch (err) {
-    if ((err as Error).message.includes('404')) return null
+    if (err instanceof ApiError && err.status === 404) return null
     throw err
   }
   const authorKey = ed.authors?.[0]?.key
@@ -476,6 +492,7 @@ async function hitFromIsbn(isbn: string, signal?: AbortSignal): Promise<BookHit 
     workKey: ed.works?.[0]?.key ?? '',
     editionKey: ed.key,
     title: cleanTitle(ed.title),
+    subtitle: ed.subtitle,
     author,
     year: yearOf(ed.publish_date),
     publisher: ed.publishers?.[0],
@@ -591,9 +608,160 @@ async function wikipediaSynopsis(title: string, author: string, wikidata: string
   return undefined
 }
 
+// ---------------------------------------------------------------- Portada de otra edición
+
+const olCover = (id: number) => `${COVERS}/b/id/${id}-L.jpg?default=false`
+
+/** La portada más grande de un libro de Google Books, lista para guardarla con el libro. */
+function gbCover(img: GbVolume['volumeInfo']['imageLinks'] = {}) {
+  const best = gbImage(img.large ?? img.medium ?? img.small ?? img.thumbnail ?? img.smallThumbnail)
+  return best ? `${best}&${SAVED_COVER_MARK}` : undefined
+}
+
+/** Palabras que hablan de la edición, no del libro: «Edición ilustrada», «Una novela». */
+const EDITION_WORDS = new Set(
+  'edicion especial limitada coleccionista ilustrada ilustrado aniversario bolsillo novela novel revisada ampliada actualizada edition special illustrated anniversary'.split(' '),
+)
+const says = (w: string) => !SEARCH_STOPWORDS.has(w) && !EDITION_WORDS.has(w)
+const ROMAN: Record<string, string> = { ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9', xi: '11', xii: '12' }
+
+/**
+ * Título con subtítulo (si dice algo del libro), sin acentos ni signos y con los números, el de la saga
+ * casi siempre, aparte. `own` es el título propio que va detrás del número («Perdición» en «Better 2. Perdición»).
+ */
+function titleParts(title: string, subtitle = '') {
+  const extra = words(subtitle)
+  const all = [...words(title), ...(extra.some(says) ? extra : [])].map((w) => ROMAN[w] ?? w)
+  const isNum = (w: string) => /^\d+$/.test(w)
+  const tail = all.slice(all.findLastIndex(isNum) + 1)
+  return {
+    text: all.filter((w) => !isNum(w)).join(' '),
+    nums: all.filter(isNum).join(' '),
+    own: tail.length < all.length && tail.some(says) ? tail.join(' ') : undefined,
+  }
+}
+
+type Wanted = { title: string; subtitle?: string; author: string }
+
+/**
+ * ¿Es el mismo libro en otra edición? Mismo primer autor y mismas palabras en el título. El número de la
+ * saga solo puede faltar en una de las dos si detrás lleva título («Better 2. Perdición», «Better.
+ * Perdición» y «Perdición»): «Blue Lock 10» y «Blue Lock» son dos libros. Devuelve 2 si coincide entero.
+ */
+function sameBook(book: Wanted, hit: BookHit): 0 | 1 | 2 {
+  const who = words(book.author.split(',')[0] ?? '')
+  const theirs = words(hit.author)
+  if (!who.length || !who.every((w) => theirs.includes(w))) return 0
+  const a = titleParts(book.title, book.subtitle)
+  const compare = (b: ReturnType<typeof titleParts>) => {
+    if (a.text === b.text && a.nums === b.nums) return 2
+    const [full, short] = a.nums ? [a, b] : [b, a]
+    return !short.nums && full.own && (full.text === short.text || full.own === short.text) ? 1 : 0
+  }
+  // Una edición puede llamarse como la saga («Crónicas de la torre») y su obra ser el cuarto libro.
+  const work = hit.workTitle ? titleParts(hit.workTitle) : undefined
+  if (work && a.text && `${work.text} `.startsWith(`${a.text} `) && !compare(work)) return 0
+  return compare(titleParts(hit.title, hit.subtitle))
+}
+
+/**
+ * Busca otra edición del mismo libro que sí tenga portada. Hace falta el autor: hay demasiados libros con
+ * el mismo título. Si no aparece y alguna consulta ha fallado, lanza el error: puede que exista.
+ */
+async function otherEdition(book: Wanted, signal?: AbortSignal): Promise<BookHit | undefined> {
+  const who = (book.author.split(',')[0] ?? '').trim()
+  if (!who) return undefined
+  let failure: unknown
+  const ask = (p: Promise<BookHit[]>) =>
+    p.catch((e) => {
+      if (signal?.aborted) throw e
+      failure = e
+      return [] as BookHit[]
+    })
+  const pick = (hits: BookHit[]) => {
+    const same = hits.map((hit) => ({ hit, score: sameBook(book, hit) })).filter((x) => x.score > 0)
+    // Varias obras con el mismo título pueden ser varios libros de una saga: mejor ninguna portada que la de otro.
+    if (new Set(same.map((x) => x.hit.workKey)).size > 1) return undefined
+    return same
+      .filter((x) => thumbUrl(x.hit))
+      .sort((x, y) => y.score - x.score || Number(y.hit.language === 'Español') - Number(x.hit.language === 'Español'))[0]?.hit
+  }
+
+  const key = words(book.title).find((w) => w.length > 2 && !/^\d+$/.test(w) && !SEARCH_STOPWORDS.has(w))
+  let found: BookHit | undefined
+  // El buscador distingue acentos: si la primera palabra del título no sirve, se miran todos los libros del autor.
+  if (key) found = pick(await ask(searchGoogle(`intitle:${key} inauthor:"${who}"`, signal, { maxResults: '40' })))
+  found ??= pick(await ask(searchGoogle(`inauthor:"${who}"`, signal, { maxResults: '40', langRestrict: 'es' })))
+  found ??= pick(await ask(searchOpenLibrary(`${book.title} ${who}`, signal)))
+  if (!found && failure) throw failure
+  return found
+}
+
+/** Lo mismo con un tiempo máximo para toda la búsqueda; devuelve la portada. */
+async function otherEditionCover(book: Wanted, ms: number, signal?: AbortSignal): Promise<string | undefined> {
+  const { signal: limited, timedOut, dispose } = linkSignals(signal, ms)
+  let hit: BookHit | undefined
+  try {
+    hit = await otherEdition(book, limited)
+  } catch (e) {
+    if (timedOut() && !signal?.aborted) throw new ApiError('tarda demasiado en responder; vuelve a probar en un rato')
+    throw e
+  } finally {
+    dispose()
+  }
+  return hit && hitCover(hit, signal)
+}
+
+/** Para completar una ficha: la portada es un extra, así que no la hace esperar ni fallar. */
+function spareCover(book: Wanted, signal?: AbortSignal): Promise<string | undefined> {
+  const cover = otherEditionCover(book, 4500, signal).catch((e) => {
+    if (signal?.aborted) throw e
+    return undefined
+  })
+  // Se espera más tarde, junto con la sinopsis: si antes se cancela todo, que el rechazo no quede suelto.
+  cover.catch(() => undefined)
+  return cover
+}
+
+/** La portada grande de un resultado de búsqueda. */
+async function hitCover(hit: BookHit, signal?: AbortSignal): Promise<string | undefined> {
+  if (hit.gb) {
+    const full = await getJson<GbVolume>(`${GB}/volumes/${hit.gb.id}?key=${GB_KEY}`, signal, 4000).catch((e) => {
+      if (signal?.aborted) throw e
+      return null
+    })
+    return gbCover(full?.volumeInfo.imageLinks ?? hit.gb.volumeInfo.imageLinks)
+  }
+  const id = hit.editionCoverId ?? hit.workCoverId
+  return id ? olCover(id) : undefined
+}
+
+/**
+ * Busca la portada de un libro que ya está en la ficha: por su ISBN y, si esa edición no la tiene, en otra.
+ * Sin resultado devuelve `undefined`; si no la encuentra porque algo ha fallado, lanza el error.
+ */
+export async function findCover(book: { title: string; author: string; isbn?: string }, signal?: AbortSignal): Promise<string | undefined> {
+  let failure: unknown
+  if (book.isbn && looksLikeIsbn(book.isbn)) {
+    const found = await searchBooks(book.isbn, signal).catch((e) => {
+      if (signal?.aborted) throw e
+      failure = e
+      return null
+    })
+    const exact = found?.hits.find((h) => thumbUrl(h))
+    const url = exact && (await hitCover(exact, signal))
+    if (url) return url
+    if (found?.missed.length) failure ??= new ApiError('el buscador de libros no responde')
+  }
+  // La ficha guarda «Título: subtítulo» en un solo campo.
+  const [, title, subtitle] = /^(.+?):\s+(.+)$/.exec(book.title) ?? [undefined, book.title, undefined]
+  const cover = await otherEditionCover({ title, subtitle, author: book.author }, 15_000, signal)
+  if (!cover && failure) throw failure
+  return cover
+}
+
 // ---------------------------------------------------------------- Ficha completa
 
-/** Completa un resultado con la edición, la obra, las materias, la sinopsis y la portada. */
 /** Ficha a partir de Google Books: datos de la edición, su descripción (si está en español) y la portada. */
 async function googleDetails(hit: BookHit, signal?: AbortSignal): Promise<BookDetails> {
   let partial = false
@@ -619,6 +787,9 @@ async function googleDetails(hit: BookHit, signal?: AbortSignal): Promise<BookDe
           .replace(/&#39;/g, "'"),
       )
     : undefined
+  // Muchas ediciones de bolsillo o recién anunciadas no traen portada: vale la de otra edición.
+  const own = gbCover(i.imageLinks)
+  const spare = own ? undefined : spareCover({ title, subtitle: i.subtitle, author }, signal)
   let synopsis = spanishPart(raw)
   let synopsisSource: BookDetails['synopsisSource'] = synopsis ? 'Google Books' : undefined
   if (!synopsis) {
@@ -631,9 +802,7 @@ async function googleDetails(hit: BookHit, signal?: AbortSignal): Promise<BookDe
       synopsisSource = 'Google Books'
     }
   }
-  const img = i.imageLinks ?? {}
-  const best = gbImage(img.large ?? img.medium ?? img.small ?? img.thumbnail ?? img.smallThumbnail)
-  const cover = best ? `${best}&${SAVED_COVER_MARK}` : undefined
+  const cover = own ?? (await spare)
   const ids = (i.industryIdentifiers ?? []).map((x) => x.identifier.replace(/-/g, ''))
   return {
     title: i.subtitle ? `${title}: ${i.subtitle}` : title,
@@ -649,11 +818,13 @@ async function googleDetails(hit: BookHit, signal?: AbortSignal): Promise<BookDe
     // «Fiction / Romance / Contemporary»: entera con comas (como las reglas BISAC) y cada trozo
     genres: genresFrom((i.categories ?? []).flatMap((c) => [c.replace(/\s*\/\s*/g, ', '), ...c.split('/').map((x) => x.trim())])),
     coverUrl: cover,
+    coverFromOtherEdition: !own && !!cover,
     source: 'Google Books',
     partial,
   }
 }
 
+/** Completa un resultado con la edición, la obra, las materias, la sinopsis y la portada. */
 export async function fetchBookDetails(hit: BookHit, signal?: AbortSignal): Promise<BookDetails> {
   if (hit.source === 'gb' && hit.gb) return googleDetails(hit, signal)
   let partial = false
@@ -674,6 +845,10 @@ export async function fetchBookDetails(hit: BookHit, signal?: AbortSignal): Prom
   const genres = genresFrom([...(work?.subjects ?? []), ...(searchWork?.subjects ?? [])])
   const title = cleanTitle(edition?.title ?? hit.title)
 
+  const editionCover = edition?.covers?.find((c) => c > 0) ?? hit.editionCoverId
+  const coverId = editionCover ?? hit.workCoverId ?? work?.covers?.find((c) => c > 0)
+  const spare = coverId ? undefined : spareCover({ title, subtitle: edition?.subtitle ?? hit.subtitle, author: hit.author }, signal)
+
   // Cada candidata se limpia y se filtra; gana la primera con texto en español.
   const raws = [text(edition?.description), text(work?.description), text(searchWork?.description)]
   let synopsis = raws.map(spanishPart).find(Boolean)
@@ -693,9 +868,7 @@ export async function fetchBookDetails(hit: BookHit, signal?: AbortSignal): Prom
     }
   }
 
-  const editionCover = edition?.covers?.find((c) => c > 0) ?? hit.editionCoverId
-  const otherCover = hit.workCoverId ?? work?.covers?.find((c) => c > 0)
-  const coverId = editionCover ?? otherCover
+  const coverUrl = coverId ? olCover(coverId) : await spare
 
   return {
     title: edition?.subtitle ? `${title}: ${edition.subtitle}` : title,
@@ -708,8 +881,8 @@ export async function fetchBookDetails(hit: BookHit, signal?: AbortSignal): Prom
     synopsis: synopsis?.slice(0, 2000),
     synopsisSource,
     genres,
-    coverUrl: coverId ? `${COVERS}/b/id/${coverId}-L.jpg?default=false` : undefined,
-    coverFromOtherEdition: !editionCover && !!otherCover,
+    coverUrl,
+    coverFromOtherEdition: !editionCover && !!coverUrl,
     source: 'Open Library',
     partial,
   }

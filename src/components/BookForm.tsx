@@ -5,7 +5,7 @@ import { Stars, Stepper } from './Bits'
 import { useLibrary } from '../store'
 import { FORMAT_LABEL, STATUSES, STATUS_LABEL, type Book, type BookDraft, type BookFormat, type ReadingStatus } from '../types'
 import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
-import { fetchBookDetails, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
+import { SAVED_COVER_MARK, fetchBookDetails, findCover, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
 import { Autofill, NO_WAVE, useChangeCount, waveAttrs, type FillWave } from './formularios/Autofill'
 
 /** Orden en que se ven los campos que rellena el buscador: así se encienden, de arriba abajo. */
@@ -57,6 +57,8 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
   const autoRef = useRef<Partial<typeof values> & { shelfIds?: string[] }>({})
   /** Foto de los campos al empezar a completar: lo que cambie mientras tanto es de la persona. */
   const startRef = useRef<typeof values | null>(null)
+  /** De dónde sale la portada: la que ha puesto la persona no se toca; la del buscador es del libro que eligió. */
+  const coverFrom = useRef<'persona' | 'buscador' | null>(null)
 
   const total = Number(totalPages)
   const tracksPages = status === 'leyendo' || status === 'pausado' || status === 'abandonado'
@@ -106,6 +108,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
    * uno que rellenó una elección anterior se sustituye o se vacía, para no mezclar dos ediciones.
    */
   const fillFrom = (d: BookDetails, cover?: { src: string; color?: string }) => {
+    if (coverFrom.current === 'persona') cover = undefined
     const now = valuesRef.current
     const start = startRef.current ?? now
     const prev = autoRef.current
@@ -136,6 +139,13 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
     const filled: Partial<typeof values> = {}
     for (const key of Object.keys(setters) as (keyof typeof values)[]) {
       const current = now[key]
+      if (key === 'coverFront') {
+        if (coverFrom.current === 'persona') continue
+        setCoverFront(next.coverFront)
+        coverFrom.current = next.coverFront ? 'buscador' : null
+        if (next.coverFront) filled.coverFront = next.coverFront
+        continue
+      }
       const editedDuringFill = current !== start[key]
       const editedAfterLastFill = prev[key] !== undefined && current !== prev[key]
       if (editedDuringFill || editedAfterLastFill) continue
@@ -145,7 +155,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
         filled[key] = value
       } else if (prev[key] !== undefined && current === prev[key]) {
         // Lo puso la elección anterior y esta edición no lo trae: se vacía.
-        ;(setters[key] as (v: string | undefined) => void)(key === 'coverFront' ? undefined : '')
+        ;(setters[key] as (v: string) => void)('')
       }
     }
     setCoverColor(cover?.color ?? null)
@@ -188,7 +198,26 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
       )}
       <form onSubmit={submit} className="form form--grid">
         <div className="form__covers">
-          <CoverInput label="Portada" value={coverFront} onChange={setCoverFront} onError={setError} wave={wave} />
+          <CoverInput
+            label="Portada"
+            value={coverFront}
+            onChange={(src, found) => {
+              coverFrom.current = src ? (found ? 'buscador' : 'persona') : null
+              setCoverFront(src)
+            }}
+            onError={setError}
+            wave={wave}
+            about={[title, author, isbn].map((s) => s.trim()).join('|')}
+            notFound={author.trim() ? 'No la encuentro. Puedes subir una foto.' : 'Escribe el autor para buscar la portada.'}
+            find={
+              title.trim()
+                ? async (signal) => {
+                    const url = await findCover({ title: title.trim(), author: author.trim(), isbn: isbn.trim() || undefined }, signal)
+                    return url && (await loadCover(url, signal)).src
+                  }
+                : undefined
+            }
+          />
           <CoverInput label="Contraportada" value={coverBack} onChange={setCoverBack} onError={setError} />
         </div>
 
@@ -382,14 +411,52 @@ function CoverInput({
   onChange,
   onError,
   wave = NO_WAVE,
+  find,
+  about,
+  notFound,
 }: {
   label: string
   value?: string
-  onChange: (v: string | undefined) => void
+  /** `found`: la imagen la ha traído la búsqueda, no la persona. */
+  onChange: (v: string | undefined, found?: boolean) => void
   onError: (e: string | null) => void
   wave?: FillWave
+  /** Busca la imagen por los datos del libro; sin ella no hay botón. */
+  find?: (signal: AbortSignal) => Promise<string | undefined>
+  /** De qué libro se busca: si cambia, la búsqueda en marcha y su aviso ya no valen. */
+  about?: string
+  notFound?: string
 }) {
   const input = useRef<HTMLInputElement>(null)
+  const drop = useRef<HTMLButtonElement>(null)
+  const finder = useRef<HTMLButtonElement>(null)
+  const finding = useRef<AbortController | null>(null)
+  const foundSrc = useRef<string | undefined>(undefined)
+  const [search, setSearch] = useState<'idle' | 'busy' | 'found' | 'none' | 'failed'>('idle')
+  // Si mientras tanto llega otra imagen o la ficha pasa a ser de otro libro, la búsqueda sobra.
+  useEffect(() => {
+    setSearch((s) => (s === 'found' && value === foundSrc.current ? s : 'idle'))
+    return () => finding.current?.abort()
+  }, [value, about])
+  const lookUp = async () => {
+    if (!find || search === 'busy') return
+    const ctl = new AbortController()
+    finding.current = ctl
+    setSearch('busy')
+    try {
+      const src = await find(ctl.signal)
+      if (ctl.signal.aborted) return
+      if (src) {
+        // El botón de buscar desaparece: si el foco sigue en él, pasa a la portada.
+        if (document.activeElement === finder.current) drop.current?.focus()
+        foundSrc.current = src
+        setSearch('found')
+        onChange(src, true)
+      } else setSearch('none')
+    } catch {
+      if (!ctl.signal.aborted) setSearch('failed')
+    }
+  }
   const [over, setOver] = useState(false)
   // Cada imagen nueva se monta de nuevo y se revela; la que ya estaba al abrir, no.
   const version = useChangeCount(value)
@@ -405,10 +472,11 @@ function CoverInput({
   return (
     <div className="cover-input">
       <button
+        ref={drop}
         type="button"
         className={`cover-input__drop${value ? ' has-image' : ''}${over ? ' is-over' : ''}`}
         onClick={() => input.current?.click()}
-        aria-label={`Elegir ${label.toLowerCase()}`}
+        aria-label={`${value ? 'Cambiar' : 'Elegir'} ${label.toLowerCase()}`}
         onDragEnter={(e) => {
           if (!hasFiles(e)) return
           e.preventDefault()
@@ -452,12 +520,40 @@ function CoverInput({
         }}
       />
       {value && (
-        <button type="button" className="link-btn" onClick={() => onChange(undefined)}>
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => {
+            drop.current?.focus()
+            onChange(undefined)
+          }}
+        >
           Quitar
         </button>
       )}
+      {!value && find && (
+        <button ref={finder} type="button" className="link-btn" onClick={lookUp} aria-disabled={search === 'busy'}>
+          Buscar portada
+        </button>
+      )}
+      {find && (
+        <span className="muted small cover-input__status" role="status">
+          {{ idle: '', busy: 'Buscando la portada…', found: 'Portada encontrada.', none: notFound, failed: 'No se pudo buscar. Prueba otra vez.' }[search]}
+        </span>
+      )}
     </div>
   )
+}
+
+/**
+ * Prepara una portada para guardarla con el libro. Las de Google Books no se dejan copiar desde otra
+ * web: se guarda el enlace y se ve igual (el service worker la guarda para verla sin conexión), pero
+ * el lomo no toma su color. Las demás se descargan.
+ */
+async function loadCover(url: string, signal?: AbortSignal): Promise<{ src: string; color?: string }> {
+  if (url.includes(SAVED_COVER_MARK)) return { src: url }
+  const src = await urlToDataUrl(url, signal)
+  return { src, color: await spineColorFrom(src).catch(() => undefined) }
 }
 
 /**
@@ -551,14 +647,9 @@ function BookSearch({
       const details = await fetchBookDetails(hit, ctl.signal)
       let cover: { src: string; color?: string } | undefined
       const notes: string[] = []
-      if (details.coverUrl && details.source === 'Google Books') {
-        // Google Books no deja copiar sus imágenes desde otra web: se guarda el enlace y se ve igual
-        // (el service worker la guarda para verla sin conexión), pero el lomo no toma su color.
-        cover = { src: details.coverUrl }
-      } else if (details.coverUrl) {
+      if (details.coverUrl) {
         try {
-          const src = await urlToDataUrl(details.coverUrl, ctl.signal)
-          cover = { src, color: await spineColorFrom(src).catch(() => undefined) }
+          cover = await loadCover(details.coverUrl, ctl.signal)
           if (details.coverFromOtherEdition) notes.push('La portada es de otra edición de la misma obra.')
         } catch (err) {
           if (ctl.signal.aborted) return

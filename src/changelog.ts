@@ -16,6 +16,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.5',
+    date: '2026-12-04',
+    title: 'Ordenar las estanterías',
+    items: [
+      'Cada estantería ordena sus libros a su manera: por autor, título, puntuación, los más recientes, año, páginas, estado de lectura o color del lomo, para tener una balda arcoíris. Se elige junto al nombre de la estantería y se guarda en tu cuenta.',
+      'Por autor ordena como en una librería, por el apellido, y los libros de una misma autora van por el año que tienen en su ficha.',
+      'Al cambiar el orden, los libros se recolocan en la balda uno tras otro.',
+      'Si la edición que eliges no tiene portada, se usa la de otra edición del mismo libro. Para un libro que ya tienes sin portada: Editar libro, Buscar portada.',
+      'La barra de progreso de cada libro ya no se mueve al tocarla: cambia al sumar páginas o al editar el libro.',
+    ],
+  },
+  {
     version: '2.4',
     date: '2026-12-03',
     title: 'Carné de lectora',

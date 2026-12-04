@@ -83,7 +83,7 @@ export function readingStats(state: LibraryState, now = new Date()): ReadingStat
       if (d.getHours() < 5) lateNight = true
     }
     // Lo registrado o, si es más, lo que dicen las lecturas completas y el avance actual
-    // (marcar como terminado o mover la barra no crea registros).
+    // (marcar como terminado o corregir las páginas al editar no crea registros).
     const logged = sessionPages(b)
     pages += Math.max(logged, b.finishes.length * b.totalPages + (b.status === 'terminado' ? 0 : b.pagesRead))
   }

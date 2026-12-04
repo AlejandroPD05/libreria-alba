@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { get, set } from 'idb-keyval'
-import type { Book, BookDraft, Goals, LibraryState, Note, NoteType, ReadingStatus, Shelf, ShelfKind } from './types'
+import type { Book, BookDraft, Goals, LibraryState, Note, NoteType, ReadingStatus, Shelf, ShelfKind, ShelfSort } from './types'
 import { SPINE_COLORS, uid } from './utils'
+import { DEFAULT_SORT } from './sorting'
 
 const STORAGE_KEY = 'libreria.v2'
 const LEGACY_KEY = 'libreria.v1'
@@ -12,12 +13,12 @@ type Action =
   | { type: 'addShelf'; name: string; kind: ShelfKind }
   | { type: 'updateShelf'; id: string; name: string; kind: ShelfKind }
   | { type: 'setShelfDecor'; id: string; decor: string[] }
+  | { type: 'setShelfSort'; id: string; sort: ShelfSort }
   | { type: 'deleteShelf'; id: string; withBooks: boolean }
   | { type: 'addBook'; draft: BookDraft; id: string }
   | { type: 'updateBook'; id: string; patch: Partial<BookDraft> }
   | { type: 'deleteBook'; id: string }
   | { type: 'addSession'; id: string; pages: number; minutes?: number; date?: string }
-  | { type: 'setPages'; id: string; pages: number }
   | { type: 'removeSession'; id: string; sessionId: string }
   | { type: 'setStatus'; id: string; status: ReadingStatus }
   | { type: 'startReread'; id: string }
@@ -38,6 +39,13 @@ function unfinish(book: Book, status: ReadingStatus): Book {
   if (book.status !== 'terminado') return { ...book, status }
   const finishes = book.finishes.slice(0, -1)
   return { ...book, status, finishes, finishedAt: finishes.at(-1) }
+}
+
+/** Páginas de la lectura en curso según los registros: por dónde iba un libro que deja de estar terminado. */
+function loggedPages(book: Book) {
+  const from = book.rereads > 0 ? (book.startedAt ?? '') : ''
+  const pages = book.sessions.filter((s) => s.date >= from).reduce((sum, s) => sum + s.pages, 0)
+  return Math.min(book.totalPages, pages)
 }
 
 /** Ajusta estado y fechas según las páginas leídas. */
@@ -73,6 +81,12 @@ function reducer(state: LibraryState, action: Action): LibraryState {
         ...state,
         shelves: state.shelves.map((s) => (s.id === action.id ? { ...s, decor: action.decor.length ? action.decor : undefined } : s)),
       }
+    case 'setShelfSort':
+      // El orden de siempre (por autor) no se guarda: así la estantería queda igual que una nueva.
+      return {
+        ...state,
+        shelves: state.shelves.map((s) => (s.id === action.id ? { ...s, sort: action.sort === DEFAULT_SORT ? undefined : action.sort } : s)),
+      }
     case 'deleteShelf': {
       const inShelf = (b: Book) => b.shelfIds.includes(action.id)
       const removed = new Set(action.withBooks ? state.books.filter(inShelf).map((b) => b.id) : [])
@@ -103,6 +117,7 @@ function reducer(state: LibraryState, action: Action): LibraryState {
       return mapBook(state, action.id, (b) => {
         let next: Book = { ...b, ...action.patch }
         if (next.pagesRead > next.totalPages) next.pagesRead = next.totalPages
+        if (b.status !== next.status && (next.status === 'leyendo' || next.status === 'pausado')) next.startedAt ??= now()
         // Mantener el historial de terminados coherente con el estado editado.
         if (b.status !== 'terminado' && next.status === 'terminado') {
           const at = next.finishedAt ?? now()
@@ -133,8 +148,6 @@ function reducer(state: LibraryState, action: Action): LibraryState {
         )
         return { ...next, status: added > 0 ? next.status : b.status === 'terminado' ? b.status : 'leyendo', sessions }
       })
-    case 'setPages':
-      return mapBook(state, action.id, (b) => withProgress(b, action.pages))
     case 'removeSession':
       return mapBook(state, action.id, (b) => {
         const s = b.sessions.find((x) => x.id === action.sessionId)
@@ -146,6 +159,7 @@ function reducer(state: LibraryState, action: Action): LibraryState {
       return mapBook(state, action.id, (b) => {
         if (action.status === 'terminado') return finish({ ...b, pagesRead: b.totalPages, startedAt: b.startedAt ?? now() })
         const next = unfinish(b, action.status)
+        if (b.status === 'terminado') next.pagesRead = action.status === 'por-leer' || action.status === 'deseado' ? 0 : loggedPages(b)
         if (action.status === 'leyendo') return { ...next, startedAt: next.startedAt ?? now() }
         return next
       })
@@ -362,9 +376,10 @@ export function mergeLibraries(base: LibraryState, extra: LibraryState): Library
     const existing = byName.get(s.name.trim().toLowerCase())
     if (existing) {
       remap.set(s.id, existing)
-      // Si la de la cuenta no tiene objetos y la del navegador sí, se los queda.
+      // Si la de la cuenta no tiene objetos (u orden propio) y la del navegador sí, se los queda.
       const i = shelves.findIndex((x) => x.id === existing)
       if (i >= 0 && !shelves[i].decor?.length && s.decor?.length) shelves[i] = { ...shelves[i], decor: s.decor }
+      if (i >= 0 && !shelves[i].sort && s.sort) shelves[i] = { ...shelves[i], sort: s.sort }
     }
     else if (!ids.has(s.id)) {
       shelves.push(s)

@@ -62,7 +62,7 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
           <span ref={pill} className={`status-pill status-pill--${book.status}`} role="status">{STATUS_LABEL[book.status]}</span>
           <Stars value={book.rating} onChange={(v) => dispatch({ type: 'updateBook', id: book.id, patch: { rating: v } })} />
 
-          <ProgressPanel book={book} />
+          <ProgressPanel book={book} onEdit={() => setEditing(true)} />
 
           <div className="detail__meta">
             <label className="meta-box">
@@ -171,25 +171,18 @@ export function BookDetail({ book, onBack }: { book: Book; onBack: () => void })
   )
 }
 
-function ProgressPanel({ book }: { book: Book }) {
+function ProgressPanel({ book, onEdit }: { book: Book; onEdit: () => void }) {
   const { dispatch } = useLibrary()
   const { timer, start } = useTimer()
   const [pages, setPages] = useState('')
   const [recording, setRecording] = useState(false)
-  // Mientras se arrastra la barra solo cambia la vista; se guarda al soltar (una escritura, no cien).
-  const [draft, setDraft] = useState<number | null>(null)
-  const shown = draft ?? book.pagesRead
-  const pct = percent(shown, book.totalPages)
-  // La cifra cuenta hasta el nuevo porcentaje; mientras arrastras la barra sigue al dedo sin retraso.
-  const counted = Math.round(useCountUp(pct, { duration: draft !== null ? 0 : 460 }))
+  const pct = percent(book.pagesRead, book.totalPages)
+  // La cifra cuenta hasta el nuevo porcentaje.
+  const counted = Math.round(useCountUp(pct, { duration: 460 }))
   const done = book.status === 'terminado'
   // El sello solo se estampa si el libro se termina durante esta visita; si ya lo estaba, ya está puesto.
   const [seen, setSeen] = useState({ status: book.status, press: 0 })
   if (seen.status !== book.status) setSeen({ status: book.status, press: book.status === 'terminado' ? seen.press + 1 : seen.press })
-  const commit = () => {
-    if (draft !== null && draft !== book.pagesRead) dispatch({ type: 'setPages', id: book.id, pages: draft })
-    setDraft(null)
-  }
   const left = book.totalPages - book.pagesRead
   const n = Number(pages)
   const canAdd = Number.isInteger(n) && n > 0 && left > 0
@@ -212,28 +205,22 @@ function ProgressPanel({ book }: { book: Book }) {
       <div className="progress__head">
         <strong className="progress__pct">{counted}% leído</strong>
         <span className="muted small">
-          {shown} de {book.totalPages} páginas
+          {book.pagesRead} de {book.totalPages} páginas
         </span>
       </div>
 
-      <div className={`progress__track${draft !== null ? ' is-dragging' : ''}`} style={{ '--p': pct / 100 } as React.CSSProperties}>
-        <span className="progress__rail" aria-hidden>
-          <span className="progress__fill" />
-        </span>
-        <input
-          type="range"
-          className="progress__slider"
-          min={0}
-          max={book.totalPages}
-          value={shown}
-          onChange={(e) => setDraft(Number(e.target.value))}
-          onPointerUp={commit}
-          onKeyUp={commit}
-          onBlur={commit}
-          onTouchEnd={commit}
-          aria-label="Páginas leídas"
-          aria-valuetext={`${shown} páginas, ${pct}%`}
-        />
+      {/* Solo informa: el progreso cambia con «Sumar», los registros o «Editar libro». */}
+      <div
+        className="progress__track"
+        style={{ '--p': pct / 100 } as React.CSSProperties}
+        role="progressbar"
+        aria-label="Páginas leídas"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        aria-valuetext={`${book.pagesRead} de ${book.totalPages} páginas, ${pct}%`}
+      >
+        <span className="progress__fill" />
       </div>
 
       {left > 0 ? (
@@ -261,10 +248,18 @@ function ProgressPanel({ book }: { book: Book }) {
             </button>
           </span>
         </form>
-      ) : (
+      ) : done ? (
         <div className="progress__done">
           <p>Terminado. ¡Bien leído!</p>
-          {done && <DueStamp key={seen.press} date={book.finishedAt} press={seen.press > 0} />}
+          <DueStamp key={seen.press} date={book.finishedAt} press={seen.press > 0} />
+        </div>
+      ) : (
+        // Con todas las páginas leídas pero sin terminar (se ha vuelto a empezar): la página se corrige en la ficha.
+        <div className="progress__add">
+          <p>Está al 100%. ¿Por qué página vas?</p>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={onEdit}>
+            <Icon name="edit" size={16} /> Cambiar la página
+          </button>
         </div>
       )}
 

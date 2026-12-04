@@ -97,6 +97,10 @@
   align-items: center;
   gap: var(--space-2xs);
 }
+.cover-input__status {
+  max-width: 10rem;
+  text-align: center;
+}
 .cover-input__drop {
   width: 10rem;
   aspect-ratio: 2 / 3;
