@@ -16,6 +16,17 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.6',
+    date: '2026-12-04',
+    title: 'Portadas sin buscar fotos',
+    items: [
+      'Los tomos de una saga encuentran su portada solos aunque el título esté escrito de otra manera: «Blue Lock 10», «Crepúsculo 2» o «Heartstopper 2».',
+      'Si no está claro cuál es la tuya, la ficha te enseña las portadas parecidas y solo tienes que tocar la buena.',
+      '¿Ha puesto una que no es? Pulsa «No es esta» debajo de la portada y elige otra.',
+      'En las estanterías, los libros por leer se apoyan inclinados en el de al lado y todos los demás están rectos: así ves de un vistazo lo que te espera.',
+    ],
+  },
+  {
     version: '2.5',
     date: '2026-12-04',
     title: 'Ordenar las estanterías',

@@ -5,7 +5,8 @@ import { Stars, Stepper } from './Bits'
 import { useLibrary } from '../store'
 import { FORMAT_LABEL, STATUSES, STATUS_LABEL, type Book, type BookDraft, type BookFormat, type ReadingStatus } from '../types'
 import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
-import { SAVED_COVER_MARK, fetchBookDetails, findCover, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit } from '../books-api'
+import { SAVED_COVER_MARK, fetchBookDetails, findCover, hitCover, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit, type CoverOption } from '../books-api'
+import { CoverPicks } from './formularios/CoverPicks'
 import { Autofill, NO_WAVE, useChangeCount, waveAttrs, type FillWave } from './formularios/Autofill'
 
 /** Orden en que se ven los campos que rellena el buscador: así se encienden, de arriba abajo. */
@@ -59,6 +60,33 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
   const startRef = useRef<typeof values | null>(null)
   /** De dónde sale la portada: la que ha puesto la persona no se toca; la del buscador es del libro que eligió. */
   const coverFrom = useRef<'persona' | 'buscador' | null>(null)
+  const coversRef = useRef<HTMLDivElement>(null)
+  /** De qué libro se buscan portadas. Al cambiarlo, las que se ofrecían para el otro dejan de valer. */
+  const about = aboutOf({ title, author, isbn })
+  const [found, setFound] = useState<{ about: string; options: CoverOption[]; open: boolean; quiet?: boolean } | null>(null)
+  const picks = found?.about === about && found.options.length ? found : null
+  /** La portada elegida mientras carga: si se guarda antes, se espera por ella. */
+  const arriving = useRef<Promise<void> | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const [saving, setSaving] = useState<'esperando' | 'lista' | null>(null)
+  useEffect(() => {
+    if (saving === 'lista') formRef.current?.requestSubmit()
+  }, [saving])
+  const closePicks = () => setFound((f) => f && { ...f, open: false })
+
+  /** Cambia la portada. El lomo toma su color si nadie ha elegido otro, y lo deja si la nueva no lo trae. */
+  const changeCover = (src: string | undefined, from: 'persona' | 'buscador' | null, tint?: string) => {
+    coverFrom.current = from
+    setCoverFront(src)
+    const now = valuesRef.current.color
+    if (!now || now === coverColor) {
+      const next = tint ?? book?.color ?? ''
+      setColor(next)
+      autoRef.current.color = tint
+      if (startRef.current) startRef.current.color = next
+    }
+    setCoverColor(tint ?? null)
+  }
 
   const total = Number(totalPages)
   const tracksPages = status === 'leyendo' || status === 'pausado' || status === 'abandonado'
@@ -68,6 +96,14 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!valid) return
+    if (arriving.current) {
+      setSaving('esperando')
+      arriving.current.then(
+        () => setSaving('lista'),
+        () => setSaving(null),
+      )
+      return
+    }
     const finalStatus: ReadingStatus = status === 'leyendo' && read >= total ? 'terminado' : status
     const draft: BookDraft = {
       shelfIds,
@@ -137,6 +173,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
       color: setColor,
     }
     const filled: Partial<typeof values> = {}
+    const final = { ...now }
     for (const key of Object.keys(setters) as (keyof typeof values)[]) {
       const current = now[key]
       if (key === 'coverFront') {
@@ -153,12 +190,16 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
       if (value) {
         ;(setters[key] as (v: typeof value) => void)(value)
         filled[key] = value
+        final[key] = value
       } else if (prev[key] !== undefined && current === prev[key]) {
         // Lo puso la elección anterior y esta edición no lo trae: se vacía.
         ;(setters[key] as (v: string) => void)('')
+        final[key] = ''
       }
     }
     setCoverColor(cover?.color ?? null)
+    // Sin portada segura, se ofrecen las parecidas.
+    setFound({ about: aboutOf(final), options: d.coverOptions ?? [], open: !cover && coverFrom.current !== 'persona' })
     setWave((w) => ({ gen: w.gen + 1, keys: FILL_ORDER.filter((k) => filled[k] !== undefined) }))
 
     // Estanterías: fuera las que añadió la elección anterior, dentro las del género de esta.
@@ -171,6 +212,19 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
     startRef.current = null
     if (filled.publisher || filled.isbn || filled.year || filled.language) setMoreOpen(true)
     titleRef.current?.focus()
+  }
+
+  /** Pone la portada elegida a mano entre las parecidas. */
+  const pickCover = async (option: CoverOption, signal: AbortSignal) => {
+    const url = await hitCover(option.hit, signal)
+    if (!url) throw new Error('sin portada')
+    const cover = await loadCover(url, signal)
+    if (signal.aborted) return
+    // Si mientras cargaba se ha puesto a escribir en la ficha, el foco se queda donde está.
+    const focus = document.activeElement
+    if (!focus || focus === document.body || focus.closest('.cover-picks')) coversRef.current?.querySelector('button')?.focus()
+    changeCover(cover.src, 'buscador', cover.color)
+    closePicks()
   }
 
   // La muestra del color de la portada se coloca en su balda cuando le toca en la tanda.
@@ -196,23 +250,53 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
           }}
         />
       )}
-      <form onSubmit={submit} className="form form--grid">
-        <div className="form__covers">
+      <form ref={formRef} onSubmit={submit} className="form form--grid">
+        {picks?.open && (
+          <CoverPicks
+            key={picks.about}
+            options={picks.options}
+            quiet={picks.quiet}
+            onPick={(option, signal) => {
+              const job = pickCover(option, signal).finally(() => {
+                if (arriving.current === job) arriving.current = null
+              })
+              arriving.current = job
+              return job
+            }}
+            onNone={() => {
+              coversRef.current?.querySelector('button')?.focus()
+              closePicks()
+            }}
+          />
+        )}
+        <div className="form__covers" ref={coversRef}>
           <CoverInput
             label="Portada"
             value={coverFront}
             onChange={(src, found) => {
-              coverFrom.current = src ? (found ? 'buscador' : 'persona') : null
-              setCoverFront(src)
+              changeCover(src, src ? (found ? 'buscador' : 'persona') : null)
+              // Con la foto puesta, elegir sobra (y si una de las parecidas estaba cargando, se deja).
+              if (src) closePicks()
             }}
             onError={setError}
             wave={wave}
-            about={[title, author, isbn].map((s) => s.trim()).join('|')}
-            notFound={author.trim() ? 'No la encuentro. Puedes subir una foto.' : 'Escribe el autor para buscar la portada.'}
+            about={about}
+            notFound={
+              picks?.open
+                ? 'Elige la tuya entre las parecidas.'
+                : author.trim() || picks
+                  ? 'No la encuentro. Puedes subir una foto.'
+                  : 'No la encuentro. Prueba a escribir el autor.'
+            }
+            onMore={picks && !picks.open && coverFrom.current !== 'persona' ? () => setFound({ ...picks, open: true, quiet: false }) : undefined}
             find={
               title.trim()
                 ? async (signal) => {
-                    const url = await findCover({ title: title.trim(), author: author.trim(), isbn: isbn.trim() || undefined }, signal)
+                    setFound(null)
+                    const { url, options } = await findCover({ title: title.trim(), author: author.trim(), isbn: isbn.trim() || undefined }, signal)
+                    if (signal.aborted) return undefined
+                    // Si ya está rellenando otros campos, la ficha no se le mueve.
+                    setFound({ about, options, open: !url, quiet: !!document.activeElement?.closest('.form__fields') })
                     return url && (await loadCover(url, signal)).src
                   }
                 : undefined
@@ -394,7 +478,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
               Cancelar
             </button>
             <button type="submit" className="btn" disabled={!valid}>
-              {book ? 'Guardar cambios' : 'Añadir a la biblioteca'}
+              {saving === 'esperando' ? 'Guardando…' : book ? 'Guardar cambios' : 'Añadir a la biblioteca'}
             </button>
           </div>
         </div>
@@ -402,6 +486,8 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
     </Modal>
   )
 }
+
+const aboutOf = (b: { title: string; author: string; isbn: string }) => [b.title, b.author, b.isbn].map((s) => s.trim()).join('|')
 
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types).includes('Files')
 
@@ -414,6 +500,7 @@ function CoverInput({
   find,
   about,
   notFound,
+  onMore,
 }: {
   label: string
   value?: string
@@ -426,6 +513,8 @@ function CoverInput({
   /** De qué libro se busca: si cambia, la búsqueda en marcha y su aviso ya no valen. */
   about?: string
   notFound?: string
+  /** Hay otras portadas parecidas para elegir. */
+  onMore?: () => void
 }) {
   const input = useRef<HTMLInputElement>(null)
   const drop = useRef<HTMLButtonElement>(null)
@@ -529,6 +618,18 @@ function CoverInput({
           }}
         >
           Quitar
+        </button>
+      )}
+      {onMore && (
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => {
+            setSearch('idle')
+            onMore()
+          }}
+        >
+          {value ? 'No es esta' : 'Ver parecidas'}
         </button>
       )}
       {!value && find && (
@@ -655,7 +756,7 @@ function BookSearch({
           if (ctl.signal.aborted) return
           notes.push('No se pudo descargar la portada.')
         }
-      } else notes.push('Esta edición no tiene portada: se queda la tapa de cuero.')
+      } else notes.push('Esta edición no tiene portada.')
       if (details.partial) notes.push('Algunos datos no han llegado: revísalos o vuelve a elegir el libro.')
       if (ctl.signal.aborted) return
       onPick(details, cover)

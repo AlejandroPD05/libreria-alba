@@ -152,17 +152,16 @@ function Spine({ book, settle, onClick }: { book: Book; settle: string; onClick:
   const width = Math.round(Math.min(64, Math.max(34, 24 + book.totalPages / 16)))
   const height = Math.round(182 + r * 52)
   const pct = percent(book.pagesRead, book.totalPages)
-  const tilt = (book.status === 'por-leer' || book.status === 'deseado') && r > 0.8 ? -4 : 0
 
   return (
     <button
       type="button"
-      className={`spine spine--${book.status}${tilt ? ' spine--leaning' : ''}`}
+      className={`spine spine--${book.status}`}
       data-vt-book={book.id}
       data-finish={book.finish}
       data-ribbon={book.ribbon}
       data-settle={settle}
-      style={{ '--w': `${width}px`, '--h': `${height}px`, '--c': book.color, '--ink': inkOn(book.color), '--tilt': `${tilt}deg` } as React.CSSProperties}
+      style={{ '--w': `${width}px`, '--h': `${height}px`, '--c': book.color, '--ink': inkOn(book.color) } as React.CSSProperties}
       onClick={onClick}
       title={`${book.title}${book.author ? `, de ${book.author}` : ''}. ${STATUS_LABEL[book.status]}, ${pct}%`}
       aria-label={`${book.title}, ${STATUS_LABEL[book.status]}, ${pct}% leído`}

@@ -213,7 +213,8 @@
   align-items: flex-end;
   gap: var(--space-3xs);
   min-height: 16.5rem;
-  padding: var(--space-xl) var(--space-lg) 0;
+  --wall: var(--space-lg);
+  padding: var(--space-xl) var(--wall) 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -282,13 +283,12 @@
 }
 
 /* ---------------------------------------------------------------- Lomos
-   transform: sacar el libro (hover, foco, pulsación) · rotate: los que se apoyan ·
+   transform: sacar el libro (hover, foco, pulsación) · rotate: los que están por leer ·
    translate: recolocarse al filtrar u ordenar (Library.tsx, Web Animations). */
 .spine {
   --w: 40px;
   --h: 200px;
   --c: var(--color-band-3);
-  --tilt: 0deg;
   /* El brillo del lomo redondo sigue a la lámpara: más a la izquierda por la mañana, a la derecha al atardecer. */
   --sheen-at: calc(22% + var(--lamp-x, 70%) * 0.5);
   position: relative;
@@ -307,12 +307,24 @@
   box-shadow: var(--shadow-book);
   color: var(--ink, var(--color-band-ink));
   cursor: pointer;
-  rotate: var(--tilt);
   transform-origin: 50% 100%;
   /* Sacarlo va con muelle y sin prisa; devolverlo a la balda, rápido (lo cambian hover y foco). */
   transition:
     transform var(--pull-dur, var(--dur-short)) var(--pull-ease, var(--ease-out)),
     opacity var(--dur-short) var(--ease-out);
+}
+/* Por leer: apoyados en el libro de su izquierda (o en la pared), esperando su turno. Pisan con la esquina
+   izquierda; el primero de cada grupo deja el hueco que ocupa su cabeza (alto × seno de 4°). */
+.spine--por-leer {
+  --lean: calc(var(--h) * 0.07);
+  rotate: -4deg;
+  transform-origin: 0 100%;
+}
+:not(.spine--por-leer) + .spine--por-leer {
+  margin-left: var(--lean);
+}
+.spine--por-leer:first-child {
+  margin-left: calc(var(--lean) - var(--wall));
 }
 /* Brillo cilíndrico del lomo, luz arriba y sombra de contacto abajo. */
 .spine::before,
@@ -801,7 +813,7 @@
     --frame: 7px;
   }
   .bookcase__row {
-    padding-inline: var(--space-md);
+    --wall: var(--space-md);
   }
   .book-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));

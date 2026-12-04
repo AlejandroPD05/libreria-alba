@@ -6,7 +6,7 @@
 - **Proyecto:** `C:\Users\OneCu\Desktop\Personal\Yo\Profesional\Proyectos personales\libreria-alba`
 - **Último commit funcional:** `59a8f42 Versión 2.5: orden por estantería, portadas de otras ediciones y barra de progreso solo visual`
 - **Estado:** completa, publicada en <https://libreria-alba.web.app> e instalable. Código en el repositorio privado <https://github.com/AlejandroPD05/libreria-alba> (rama `master`).
-- **En curso:** nada. La versión 2.5 está publicada.
+- **En curso:** rama `feat/portadas` (versión 2.6), sin publicar.
 - **Falta:** probarla en un teléfono de verdad y la primera prueba de Alba (ver § 5).
 
 ---
@@ -30,6 +30,7 @@ Una librería personal para Alba, en español y con estética de biblioteca anti
 | `032ffd5` | Cuentas y sincronización con Firebase (correo y contraseña o Google), importar lo del navegador a la cuenta, borrar la cuenta. |
 | `2a4e156` | Rediseño completo con Hallmark (tema Solstice) y ficha automática desde Open Library y Wikipedia al escribir un título, autor o ISBN. |
 | `268339e` | App instalable: manifiesto, iconos, service worker con modo sin conexión y aviso de versión nueva. |
+| `feat/portadas` | Versión 2.6: los tomos de una saga encuentran su portada aunque el título esté escrito de otra manera y, si hay duda, la ficha enseña las portadas parecidas para elegir. En las estanterías solo se inclinan los libros por leer. |
 | `feat/orden` | Versión 2.5: cada estantería ordena sus libros a su manera (por autor por defecto, por apellido; título, puntuación, recién añadidos, año, páginas, estado de lectura o color), guardado en la cuenta; los libros se recolocan uno tras otro. Portadas de otras ediciones cuando la elegida no tiene, botón «Buscar portada» en «Editar libro» y barra de progreso solo visual. |
 | `feat/logros` | Versión 2.4: carné de lectora con 20 logros calculados con los datos; cada sello regala un objeto para las estanterías, un marcapáginas o un acabado de lomo, guardados en la cuenta. |
 | `feat/navidad-novedades` | Versión 2.3: tema Navidad (mañana nevada y Nochebuena), página de Novedades con aviso tras actualizar, y textos sin nombres de servicios. |
