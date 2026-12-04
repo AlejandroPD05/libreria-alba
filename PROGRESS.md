@@ -2,11 +2,11 @@
 
 > Documento de continuidad para retomar el proyecto sin perder contexto.
 
-- **Fecha de corte:** 2026-11-26
+- **Fecha de corte:** 2026-12-04
 - **Proyecto:** `C:\Users\OneCu\Desktop\Personal\Yo\Profesional\Proyectos personales\libreria-alba`
-- **Último commit funcional:** `268339e App instalable: manifiesto, iconos, service worker y aviso de versión nueva`
+- **Último commit funcional:** `59a8f42 Versión 2.5: orden por estantería, portadas de otras ediciones y barra de progreso solo visual`
 - **Estado:** completa, publicada en <https://libreria-alba.web.app> e instalable. Código en el repositorio privado <https://github.com/AlejandroPD05/libreria-alba> (rama `master`).
-- **En curso:** rama `feat/atardecer` (sin commit todavía): estilo «Biblioteca al atardecer», modo noche, ajuste de animaciones y animaciones por toda la app. Revisada por un equipo de seis agentes (35 hallazgos confirmados, todos corregidos). Falta commitear, fusionar y publicar.
+- **En curso:** nada. La versión 2.5 está publicada.
 - **Falta:** probarla en un teléfono de verdad y la primera prueba de Alba (ver § 5).
 
 ---
