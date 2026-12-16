@@ -3,7 +3,11 @@ export const uid = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2) + Date.now().toString(36)
 
-export const SPINE_COLORS = [
+/**
+ * Los diez primeros colores de lomo. No cambies su orden: `migrate` (store.tsx) pasa a ellos, uno a
+ * uno, los de la primera versión.
+ */
+export const CLASSIC_SPINE_COLORS = [
   '#6e2a25', // granate
   '#2f4a3a', // verde botella
   '#273a52', // azul marino
@@ -14,6 +18,47 @@ export const SPINE_COLORS = [
   '#5a1f2b', // burdeos
   '#55603a', // musgo
   '#7b4a2a', // coñac
+]
+
+/**
+ * Colores de lomo para elegir, en el orden en que se enseñan: del rojo al rosa y, al final, los neutros.
+ * Cada libro guarda el suyo en hexadecimal, así que añadir colores no cambia los que ya están en la balda.
+ * Los oscuros llevan letras claras y los claros, oscuras (`inkOn`): evita los tonos medios (luminancia de
+ * 0,14 a 0,26), donde ninguna de las dos se lee bien.
+ */
+export const SPINE_PALETTE: { hex: string; name: string }[] = [
+  { hex: '#5a1f2b', name: 'burdeos' },
+  { hex: '#6e2a25', name: 'granate' },
+  { hex: '#a12f2b', name: 'cereza' },
+  { hex: '#a64b30', name: 'terracota' },
+  { hex: '#7b4a2a', name: 'coñac' },
+  { hex: '#8a5a32', name: 'cuero' },
+  { hex: '#d08a3c', name: 'calabaza' },
+  { hex: '#9a7330', name: 'ocre' },
+  { hex: '#d3a548', name: 'mostaza' },
+  { hex: '#e6d3a3', name: 'vainilla' },
+  { hex: '#6a662a', name: 'oliva' },
+  { hex: '#55603a', name: 'musgo' },
+  { hex: '#97a888', name: 'salvia' },
+  { hex: '#2f4a3a', name: 'verde botella' },
+  { hex: '#1f5f46', name: 'esmeralda' },
+  { hex: '#8fbcab', name: 'verde agua' },
+  { hex: '#1b5a63', name: 'petróleo' },
+  { hex: '#8fb0c9', name: 'azul cielo' },
+  { hex: '#2c5191', name: 'cobalto' },
+  { hex: '#273a52', name: 'azul marino' },
+  { hex: '#353264', name: 'índigo' },
+  { hex: '#a99bc9', name: 'lavanda' },
+  { hex: '#5e3a7c', name: 'violeta' },
+  { hex: '#4e2f45', name: 'ciruela' },
+  { hex: '#8e2a58', name: 'frambuesa' },
+  { hex: '#cf7f95', name: 'rosa' },
+  { hex: '#dcb4ae', name: 'rosa palo' },
+  { hex: '#efe6d3', name: 'marfil' },
+  { hex: '#b9b3a8', name: 'gris perla' },
+  { hex: '#3f4a4f', name: 'pizarra' },
+  { hex: '#3c2820', name: 'chocolate' },
+  { hex: '#232120', name: 'negro tinta' },
 ]
 
 export const GENRES = [
@@ -33,11 +78,18 @@ export const GENRES = [
   'Biografía',
 ]
 
+/** Color de un libro nuevo al que no se le ha elegido ninguno, según su título. */
 export const pickColor = (seed: string) => {
   let h = 0
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return SPINE_COLORS[h % SPINE_COLORS.length]
+  return SPINE_PALETTE[h % SPINE_PALETTE.length].hex
 }
+
+/** Lo que mide el lomo de un libro: más ancho cuantas más páginas y con una altura propia, siempre la misma. */
+export const spineSize = (book: { id: string; totalPages: number }) => ({
+  width: Math.round(Math.min(64, Math.max(34, 24 + book.totalPages / 16))),
+  height: Math.round(182 + hash01(book.id) * 52),
+})
 
 /** Número pseudoaleatorio estable entre 0 y 1 a partir de un texto. */
 export const hash01 = (seed: string) => {

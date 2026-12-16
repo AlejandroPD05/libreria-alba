@@ -38,6 +38,8 @@ export interface Shelf {
   createdAt: string
   /** Objetos de decoración en la balda (ids de REWARDS en src/achievements.ts), en orden. */
   decor?: string[]
+  /** Dónde está cada objeto (DecorPlace en src/components/decor/decor.ts); el que no aparece, al final de la balda. */
+  decorAt?: Record<string, string>
   /** Orden de los libros en la balda; sin valor, por autor (DEFAULT_SORT en src/sorting.ts). */
   sort?: ShelfSort
 }

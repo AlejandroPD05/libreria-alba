@@ -6,6 +6,7 @@ import { GRID_SORT_KEY, LOOSE_SORT_KEY, SHELF_SORTS, readSort, sortBooks, sortOf
 import { percent } from '../utils'
 import { nameForTransition, noteOrigin, reducedMotion, transition } from '../motion'
 import { Bookcase, NO_SHELF } from '../components/Bookcase'
+import { decorKey, shelfDecor } from '../components/decor/decor'
 import { BookForm } from '../components/BookForm'
 import { ShelfDialog } from '../components/ShelfDialog'
 import { Cover, ProgressBar, Stars } from '../components/Bits'
@@ -99,6 +100,8 @@ function settle(root: HTMLElement, prev: Map<string, Pos>) {
     const section = key.startsWith('shelf:') || key === 'add-shelf'
     const was = prev.get(key)
     if (!was) {
+      // Los objetos recién colocados ya se posan con su propia animación (decor.css).
+      if (key.includes(':decor:')) continue
       // Nuevo en la balda: se posa desde arriba. Las estanterías nuevas solo aparecen; sus libros se posan.
       const fadeOnly = reduce || section
       const delay = section ? 0 : Math.min(placed++, 7) * stagger
@@ -161,7 +164,7 @@ export function Library({ onOpenBook }: { onOpenBook: (id: string) => void }) {
 
   const signature = [
     view,
-    rows.map((r) => `${r.shelf.id}:${r.books.map((b) => b.id).join('+')}`).join(),
+    rows.map((r) => `${r.shelf.id}:${r.books.map((b) => b.id).join('+')}:${decorKey(shelfDecor(r.shelf))}`).join(),
     gridBooks.map((b) => b.id).join(),
   ].join('|')
   const { snap, skip } = useSettle(page, signature)

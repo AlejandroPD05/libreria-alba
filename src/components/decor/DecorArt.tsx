@@ -55,6 +55,16 @@ const GROUND: Record<string, { rx: number; cx?: number }> = {
   farolillo: { rx: 13 },
   planta: { rx: 12 },
   gato: { rx: 27 },
+  tetera: { rx: 14, cx: 30 },
+  flores: { rx: 13 },
+  gafas: { rx: 27 },
+  lampara: { rx: 17 },
+  'bola-nieve': { rx: 19 },
+  maquina: { rx: 27 },
+  barco: { rx: 24, cx: 28.5 },
+  telescopio: { rx: 19, cx: 31.5 },
+  corona: { rx: 25 },
+  dragon: { rx: 21, cx: 37 },
 }
 
 // ---------------------------------------------------------------- Vela en su palmatoria
@@ -430,6 +440,371 @@ function Gato(c: Ctx) {
   )
 }
 
+// ---------------------------------------------------------------- Tetera de porcelana
+
+function Tetera(c: Ctx) {
+  return (
+    <>
+      {!c.locked && (
+        <g {...stroke(c, 'light', 1.2)}>
+          <path d="M55.6 35.4 C53.6 32.4 57.6 30.4 55.6 27.4" />
+          <path d="M59.4 36 C57.8 33.6 61 32 59.4 29.6" />
+        </g>
+      )}
+      {/* Asa y pitorro */}
+      <path d="M17.6 42.4 C7.4 38.6 6.4 55 18.6 55.6" {...stroke(c, 'line', 4.8)} />
+      <path d="M17.6 42.4 C7.4 38.6 6.4 55 18.6 55.6" {...stroke(c, 'china', 2.9)} />
+      <path d="M41.6 51 C48 50.6 47.4 42.6 53.4 38.4 L57.6 41 C53 45.4 52.8 55.8 41.6 57.6Z" fill={c.t('china')} {...line(c)} />
+      <path d="M53.4 38.4 L57.6 41 L56.6 42.2 L52.2 39.4Z" fill={c.t('china-blue')} />
+      {/* Panza y pie */}
+      <path d="M22.6 60 H37.4 L38.4 62.2 H21.6Z" fill={c.t('china-lo')} {...line(c)} />
+      <path d="M15.6 49 C15.6 41.6 21.8 37.6 30 37.6 C38.2 37.6 44.4 41.6 44.4 49 C44.4 56 39 61 34.6 61 H25.4 C21 61 15.6 56 15.6 49Z" fill={c.t('china')} {...line(c)} />
+      <path d="M36.8 38.8 C41.6 40.4 44.4 44 44.4 49 C44.4 56 39 61 34.6 61 H30 C37.4 58.6 40.8 48.6 36.8 38.8Z" fill={c.t('shade')} />
+      <path d="M19.4 47.4 C20 44.6 21.8 42.6 24.4 41.4" {...stroke(c, 'light', 1.5)} />
+      {/* Ramito azul */}
+      <path d="M22.6 53.6 C25.6 55 34.4 55 37.4 53.6 M30 53 V55.4 M25.4 51.6 C26.4 52.8 27.6 53.6 29 54 M34.6 51.6 C33.6 52.8 32.4 53.6 31 54" {...stroke(c, 'china-blue', 0.9)} />
+      <g fill={c.t('china-blue')}>
+        <circle cx="30" cy="45.6" r="1.7" />
+        <circle cx="27.2" cy="47.4" r="1.7" />
+        <circle cx="32.8" cy="47.4" r="1.7" />
+        <circle cx="28.3" cy="50.4" r="1.7" />
+        <circle cx="31.7" cy="50.4" r="1.7" />
+      </g>
+      <circle cx="30" cy="48.3" r="1.3" fill={c.t('brass')} />
+      {/* Tapa */}
+      <path d="M21.6 39.4 C22.6 34.8 26 33.4 30 33.4 C34 33.4 37.4 34.8 38.4 39.4 C33.4 41 26.6 41 21.6 39.4Z" fill={c.t('china')} {...line(c)} />
+      <path d="M22.4 38.2 C27 39.6 33 39.6 37.6 38.2" {...stroke(c, 'china-blue', 1)} />
+      <circle cx="30" cy="31.6" r="2.3" fill={c.t('brass')} {...line(c)} />
+      <circle cx="29.3" cy="30.9" r="0.7" fill={c.t('brass-hi')} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Jarrón de peonías
+
+function Peony({ c, x, y, s = 1 }: { c: Ctx; x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path
+        d="M0 -7.6 C2.6 -9.2 5.6 -7.6 5.6 -5 C8.6 -4.6 9.4 -1 7.4 0.8 C8.4 3.6 5.8 6 3.2 5.2 C1.8 7.4 -1.8 7.4 -3.2 5.2 C-5.8 6 -8.4 3.6 -7.4 0.8 C-9.4 -1 -8.6 -4.6 -5.6 -5 C-5.6 -7.6 -2.6 -9.2 0 -7.6Z"
+        fill={c.t('rose')}
+        {...line(c, 1.1 / s)}
+      />
+      <path d="M2 5.8 C5.6 4.6 7.4 2 7.4 0.8 C8.4 3.6 5.8 6 3.2 5.2 C2.8 5.8 2.4 6.2 2 5.8Z M5.6 -5 C8.6 -4.6 9.4 -1 7.4 0.8 C7.6 -1.6 7 -3.6 5.6 -5Z" fill={c.t('shade')} />
+      <path d="M0 -4.8 C3 -5.6 5 -3 4.2 -0.4 C5 2 2.6 3.8 0 2.8 C-2.6 3.8 -5 2 -4.2 -0.4 C-5 -3 -3 -5.6 0 -4.8Z" fill={c.t('rose-hi')} />
+      <path d="M-5.2 -1 C-5.8 2 -3 4.4 0 3.8 C3 4.4 5.8 2 5.2 -1 M-2.4 -0.6 C-2.4 1.4 2.4 1.4 2.4 -0.6 C2.4 -2.8 -0.8 -2.8 -0.8 -0.8" {...stroke(c, 'rose-lo', 0.8 / s)} />
+    </g>
+  )
+}
+
+function Flores(c: Ctx) {
+  return (
+    <>
+      {/* Tallos y hojas */}
+      <path d="M30.6 44 C29 36 26 31 22.6 27.4 M32.4 44 C32.6 34 33 26 33.4 18 M34 44 C35.4 37 38.6 32.6 42.6 29.4 M31.4 44 C28 40 24.4 38.6 20.6 38.8" {...stroke(c, 'leaf-lo', 1.3)} />
+      <Leaf c={c} x={29} y={37.6} a={-72} s={0.85} />
+      <Leaf c={c} x={35.6} y={37.6} a={76} s={0.85} />
+      <Leaf c={c} x={30} y={30} a={-34} s={0.62} />
+      <Leaf c={c} x={36} y={28} a={28} s={0.7} />
+      <Peony c={c} x={21.4} y={26.4} s={0.95} />
+      <Peony c={c} x={43.4} y={27.6} s={0.9} />
+      <Peony c={c} x={32.8} y={14.6} s={1.12} />
+      {/* Capullo */}
+      <path d="M20.6 41.6 C17 42 14.8 39.8 15.2 36.8 C17.8 36.2 20.8 38 20.6 41.6Z" fill={c.t('rose')} {...line(c, 0.9)} />
+      {/* Jarrón */}
+      <path d="M27 41.4 H37.4 C36.8 45 41.6 47.4 41.6 53.6 C41.6 58 39.4 61 36.6 62.2 H27.8 C25 61 22.8 58 22.8 53.6 C22.8 47.4 27.6 45 27 41.4Z" fill={c.t('vase')} {...line(c)} />
+      <path d="M34.6 42 H37.4 C36.8 45 41.6 47.4 41.6 53.6 C41.6 58 39.4 61 36.6 62.2 H32.8 C37 58.4 37.8 49.4 34.6 42Z" fill={c.t('shade')} />
+      <path d="M25.6 53.8 C25.6 50.8 26.8 48.8 28.4 47" {...stroke(c, 'light', 1.4)} />
+      <path d="M25.6 40.4 C29 39.4 35.4 39.4 38.8 40.4 C38.6 42 38 42.6 37.2 42.8 H27.2 C26.4 42.6 25.8 42 25.6 40.4Z" fill={c.t('vase-hi')} {...line(c)} />
+      <path d="M23.2 55.6 C28 57 36.4 57 41.2 55.6" {...stroke(c, 'vase-hi', 0.9)} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Gafas de leer sobre dos libros
+
+function Gafas(c: Ctx) {
+  const lens = (x: number) => (
+    <g key={x}>
+      <circle cx={x} cy="39" r="7.4" fill={c.t('glass')} />
+      <path d={`M${x - 4.6} 37.4 C${x - 4} 35.4 ${x - 2.6} 34.2 ${x - 0.8} 33.8`} {...stroke(c, 'light', 1.3)} />
+      <circle cx={x} cy="39" r="7.4" {...stroke(c, 'line', 3.2)} />
+      <circle cx={x} cy="39" r="7.4" {...stroke(c, 'shell', 1.9)} />
+      <path d={`M${x - 5.2} 33.7 A7.4 7.4 0 0 1 ${x} 31.6`} {...stroke(c, 'shell-hi', 1)} />
+    </g>
+  )
+  return (
+    <>
+      {/* Los dos libros, tumbados */}
+      <path d="M8 54.6 H56 V62.2 H8Z" fill={c.t('book-c')} {...line(c)} />
+      <path d="M10.4 56 H56 V60.8 H10.4Z" fill={c.t('wax')} />
+      <path d="M11.4 57.6 H55 M11.4 59.2 H55" {...stroke(c, 'wax-lo', 0.6)} />
+      <path d="M12 47.2 H51 V54.6 H12Z" fill={c.t('book-a')} {...line(c)} />
+      <path d="M12 48.6 H48.6 V53.2 H12Z" fill={c.t('wax')} />
+      <path d="M13 50.2 H47.8 M13 51.8 H47.8" {...stroke(c, 'wax-lo', 0.6)} />
+      <path d="M44 47.2 H51 V54.6 H44Z M49 54.6 H56 V62.2 H49Z" fill={c.t('shade')} />
+      {/* Patillas, puente y cristales */}
+      <path d="M14.8 37.4 L9.8 45.8 M49.2 37.4 L54.6 45.8" {...stroke(c, 'line', 3)} />
+      <path d="M14.8 37.4 L9.8 45.8 M49.2 37.4 L54.6 45.8" {...stroke(c, 'shell', 1.7)} />
+      <path d="M29.4 37.6 C30.8 35.4 33.2 35.4 34.6 37.6" {...stroke(c, 'line', 3)} />
+      <path d="M29.4 37.6 C30.8 35.4 33.2 35.4 34.6 37.6" {...stroke(c, 'shell', 1.7)} />
+      {lens(22.2)}
+      {lens(41.8)}
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Lámpara de lectura, de latón y cristal verde
+
+function Lampara(c: Ctx) {
+  return (
+    <>
+      {!c.locked && <path className="decor-glow" d="M16 32 H48 L55 60 C44 63 20 63 9 60Z" fill={c.t('glow')} />}
+      {/* Pie y brazo */}
+      <path d="M18.6 62.2 C18.6 59.2 22 57.4 32 57.4 C42 57.4 45.4 59.2 45.4 62.2Z" fill={c.t('brass')} {...line(c)} />
+      <path d="M36.6 57.6 C42.8 58.2 45.4 59.8 45.4 62.2 H36.6Z" fill={c.t('shade')} />
+      <path d="M22 60.4 C23.4 59.2 26 58.8 29 58.6" {...stroke(c, 'brass-hi', 1)} />
+      <path d="M30.6 57.6 V31 H33.4 V57.6Z" fill={c.t('brass')} {...line(c)} />
+      <ellipse cx="32" cy="55.4" rx="3.4" ry="1.5" fill={c.t('brass-hi')} {...line(c, 0.8)} />
+      <ellipse cx="32" cy="42.6" rx="2.6" ry="1.5" fill={c.t('brass-hi')} {...line(c, 0.8)} />
+      {/* Cadenita */}
+      <path d="M41.6 32 V41.4" {...stroke(c, 'brass', 0.9)} />
+      <circle cx="41.6" cy="42.6" r="1.4" fill={c.t('brass-hi')} {...line(c, 0.6)} />
+      {/* La luz bajo la tulipa y la tulipa */}
+      <path d="M13.6 30 H50.4 L49 33 H15Z" fill={c.t('lamp-core')} {...line(c, 0.7)} />
+      <path d="M11.6 30.4 C12.2 21.6 17.6 17.6 23.4 17.6 H40.6 C46.4 17.6 51.8 21.6 52.4 30.4 C40 32 24 32 11.6 30.4Z" fill={c.t('lampshade')} {...line(c)} />
+      <path d="M41 17.6 C46.6 17.6 51.8 21.6 52.4 30.4 C49.6 30.8 46.6 31 43.6 31.2 C45 25.6 44 20.4 41 17.6Z" fill={c.t('shade')} />
+      <path d="M15.4 27 C16.4 22.6 19.8 20.2 23.8 20" {...stroke(c, 'light', 1.8)} />
+      <path d="M12.4 28.6 C25 30 39 30 51.6 28.6" {...stroke(c, 'lampshade-hi', 0.9)} />
+      <path d="M28.6 17.8 C28.6 15.6 35.4 15.6 35.4 17.8Z" fill={c.t('brass')} {...line(c)} />
+      <circle cx="32" cy="14" r="2" fill={c.t('brass')} {...line(c)} />
+      <circle cx="31.4" cy="13.4" r="0.6" fill={c.t('brass-hi')} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Bola de nieve con su casita
+
+function BolaNieve(c: Ctx) {
+  const clip = `${c.uid}-bola`
+  const flakes: [number, number, number][] = [
+    [22, 28, 1],
+    [28, 22.6, 0.8],
+    [36.4, 24.8, 1],
+    [42.6, 30.4, 0.8],
+    [25.4, 35.6, 0.7],
+    [32, 30.6, 0.7],
+    [45, 38, 0.9],
+    [19.4, 38.6, 0.8],
+    [38.6, 19.8, 0.7],
+  ]
+  return (
+    <>
+      <defs>
+        <clipPath id={clip}>
+          <circle cx="32" cy="35" r="17.6" />
+        </clipPath>
+      </defs>
+      <circle cx="32" cy="35" r="17.6" fill={c.t('night')} />
+      <g clipPath={`url(#${clip})`}>
+        {/* Abeto y casita */}
+        <path d="M42 34 L47 41.6 H44.8 L49 48 H35 L39.2 41.6 H37Z" fill={c.t('leaf-lo')} {...line(c, 0.8)} />
+        <path d="M42 34 L44.4 37.6 C43 38.4 41 38.4 39.6 37.6Z" fill={c.t('glint')} />
+        <path d="M21.6 39.4 H34.4 V49 H21.6Z" fill={c.t('wood-hi')} {...line(c, 0.8)} />
+        <path d="M24 41.8 H27.6 V45.4 H24Z" fill={c.t('flame-core')} {...line(c, 0.6)} />
+        <path d="M29.6 42.4 H32.4 V48.8 H29.6Z" fill={c.t('wood-lo')} {...line(c, 0.6)} />
+        <path d="M30.4 32.6 V29.8 H32.8 V35Z" fill={c.t('book-a')} {...line(c, 0.6)} />
+        <path d="M19.4 40.4 L28 31.8 L36.6 40.4 C34 41 32.6 39.4 30.8 40.4 C29 41.2 27 39.6 25 40.6 C23 41.4 21.4 40 19.4 40.4Z" fill={c.t('glint')} {...line(c, 0.8)} />
+        <path d="M12 49 C18 45.6 25 46.6 31 47.8 C38 49 45 46 52 48 V56 H12Z" fill={c.t('glint')} />
+        <path d="M12 51.4 C20 49.4 28 51 34 51.6 C40 52 46 50.4 52 51 V56 H12Z" fill={c.t('china-lo')} />
+        <g fill={c.t('glint')}>
+          {flakes.map(([x, y, r]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />
+          ))}
+        </g>
+      </g>
+      <path d="M36 18 A17.6 17.6 0 0 1 36 52 A13 17.6 0 0 0 36 18Z" fill={c.t('shade')} />
+      <circle cx="32" cy="35" r="17.6" fill="none" {...line(c)} />
+      <path d="M18 34 C18.4 27.6 21.8 23 26.4 21.2" {...stroke(c, 'light', 1.9)} />
+      {/* Peana */}
+      <path d="M19.4 49.8 H44.6 L47.4 60 C47.6 61.4 46.8 62.2 45.6 62.2 H18.4 C17.2 62.2 16.4 61.4 16.6 60Z" fill={c.t('wood')} {...line(c)} />
+      <path d="M38.8 49.8 H44.6 L47.4 60 C47.6 61.4 46.8 62.2 45.6 62.2 H39.8Z" fill={c.t('shade')} />
+      <path d="M18.5 53 H45.5 L46.2 55.6 H17.8Z" fill={c.t('brass')} {...line(c, 0.7)} />
+      <path d="M20.4 51.4 H37" {...stroke(c, 'wood-hi', 1)} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Máquina de escribir
+
+function Maquina(c: Ctx) {
+  const keys: [number, number[]][] = [
+    [47.8, [19.6, 24.6, 29.6, 34.6, 39.6, 44.6]],
+    [52, [17.4, 22.6, 27.8, 33, 38.2, 43.4, 47.4]],
+    [56.2, [19.6, 24.4, 39.8, 44.6]],
+  ]
+  return (
+    <>
+      {/* La hoja, con lo que lleva escrito */}
+      <path d="M20.6 13.6 H43.4 V36 H20.6Z" fill={c.t('quill')} {...line(c)} />
+      <path d="M24 18.4 H36 M24 21.8 H40 M24 25.2 H38.4 M24 28.6 H31" {...stroke(c, 'ink', 0.9)} />
+      {/* Carro y rodillo */}
+      <path d="M8.6 32 H11.6 V37 H8.6Z M52.4 32 H55.4 V37 H52.4Z" fill={c.t('brass')} {...line(c)} />
+      <path d="M11.6 31.4 H52.4 V37.6 H11.6Z" fill={c.t('ink')} {...line(c)} />
+      <path d="M13.2 33 H50.8" {...stroke(c, 'ink-hi', 1)} />
+      <path d="M11.6 31.4 L7.8 27.2" {...stroke(c, 'line', 2.6)} />
+      <path d="M11.6 31.4 L7.8 27.2" {...stroke(c, 'brass-hi', 1.3)} />
+      {/* Cuerpo esmaltado */}
+      <path d="M13.6 37.6 H50.4 L52.6 44.6 L56.2 58.4 C56.8 60.8 55.6 62.2 53.4 62.2 H10.6 C8.4 62.2 7.2 60.8 7.8 58.4 L11.4 44.6Z" fill={c.t('enamel')} {...line(c)} />
+      <path d="M47.4 37.6 H50.4 L52.6 44.6 L56.2 58.4 C56.8 60.8 55.6 62.2 53.4 62.2 H49.6 C51.6 54 50.4 45 47.4 37.6Z" fill={c.t('shade')} />
+      <path d="M15.4 39.6 H45" {...stroke(c, 'enamel-hi', 1.2)} />
+      <path d="M25.4 41 H38.6 V43.6 H25.4Z" fill={c.t('brass')} {...line(c, 0.6)} />
+      {/* Teclado */}
+      <path d="M14.6 45.2 H49.4 L52.6 59 H11.4Z" fill={c.t('line')} opacity={0.5} />
+      {!c.locked &&
+        keys.map(([y, xs]) => xs.map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.65" fill={c.t('wax')} stroke={c.t('brass-lo')} strokeWidth="0.6" />))}
+      {!c.locked && <rect x="27.4" y="55.2" width="9.4" height="2.2" rx="1.1" fill={c.t('wax')} stroke={c.t('brass-lo')} strokeWidth="0.6" />}
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Barco en una botella
+
+const BOTTLE = 'M3.6 41 C3.6 31.6 9.4 27.4 18 27.4 H39 C45.4 27.4 47 33.4 51 35.2 H56.6 V46.8 H51 C47 48.6 45.4 54.6 39 54.6 H18 C9.4 54.6 3.6 50.4 3.6 41Z'
+
+function Barco(c: Ctx) {
+  const clip = `${c.uid}-botella`
+  return (
+    <>
+      <defs>
+        <clipPath id={clip}>
+          <path d={BOTTLE} />
+        </clipPath>
+      </defs>
+      {/* Soporte */}
+      <path d="M10.6 62.2 L13 50 H18.4 L20.8 62.2Z M36.2 62.2 L38.6 50 H44 L46.4 62.2Z" fill={c.t('wood')} {...line(c)} />
+      <path d="M8.4 59.2 H48.6 V62.2 H8.4Z" fill={c.t('wood-hi')} {...line(c)} />
+      <path d={BOTTLE} fill={c.t('glass')} />
+      <g clipPath={`url(#${clip})`}>
+        {/* Mar */}
+        <path d="M2 46.4 C6 44.6 9 47.8 13 46.4 C17 45 20 47.8 24 46.4 C28 45 31 47.8 35 46.4 C39 45 43 47.4 48 45.8 V56 H2Z" fill={c.t('sea')} {...line(c, 0.7)} />
+        {/* Casco, palos y velas */}
+        <path d="M13.4 43.4 H35 C34.6 46.2 33 48 31 48.4 H18 C15.4 48 13.8 46 13.4 43.4Z" fill={c.t('wood')} {...line(c, 0.9)} />
+        <path d="M14 44.6 H34.6" {...stroke(c, 'brass', 0.8)} />
+        <path d="M19.4 43.4 V30.6 M28 43.4 V29.6 M35 43.4 L40 40.6" {...stroke(c, 'wood-lo', 1.1)} />
+        <path d="M20.2 31.8 C23.6 32.6 25.2 35.4 24.4 41.6 H20.2Z M18.8 33.4 C15.8 35.4 14.8 38.4 15 41.6 H18.8Z M28.8 31 C33 32 34.8 35.6 34 41.6 H28.8Z" fill={c.t('wax')} {...line(c, 0.8)} />
+        <path d="M28 29.8 L31.6 28.9 L28 28Z" fill={c.t('book-a')} />
+        <path d="M2 50.4 C7 48.6 11 51.4 16 50.2 C22 48.8 27 51.6 33 50.2 C38 49 43 51 48 49.8 V56 H2Z" fill={c.t('sea-lo')} />
+      </g>
+      {/* Cristal y corcho */}
+      <path d={BOTTLE} fill="none" {...line(c)} />
+      <path d="M8 36 C9.6 32 13 30.4 18 30.2 H27" {...stroke(c, 'light', 1.9)} />
+      <path d="M55 34 H57.4 V48 H55Z" fill={c.t('glass-edge')} {...line(c, 0.8)} />
+      <path d="M57.4 36 H62.4 V46 H57.4Z" fill={c.t('wood-hi')} {...line(c)} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Telescopio de latón en su trípode
+
+function Telescopio(c: Ctx) {
+  const legs = 'M31 40 L31.4 61.4 M30 40 L17.4 61.4 M32.6 40 L45.6 61.4'
+  return (
+    <>
+      <path d={legs} {...stroke(c, 'line', 4)} />
+      <path d={legs} {...stroke(c, 'wood', 2.4)} />
+      <path d="M24.2 51.6 H38.8" {...stroke(c, 'brass', 1.1)} />
+      <path d="M26.6 36.4 H35.8 L34.6 42.4 H27.8Z" fill={c.t('brass-lo')} {...line(c)} />
+      {/* El tubo, mirando a las estrellas */}
+      <g transform="rotate(-27 31 33)">
+        <path d="M5.6 30.4 H9 V35.6 H5.6Z" fill={c.t('ink')} {...line(c)} />
+        <path d="M9 29.4 H21 V36.6 H9Z" fill={c.t('brass')} {...line(c)} />
+        <path d="M21 27.8 H38 V38.2 H21Z" fill={c.t('book-a')} {...line(c)} />
+        <path d="M38 26.4 H54 V39.6 H38Z" fill={c.t('brass')} {...line(c)} />
+        <path d="M54 24.8 H58.4 V41.2 H54Z" fill={c.t('brass-hi')} {...line(c)} />
+        <path d="M20 27 H22.8 V39 H20Z M36.6 25.8 H39.4 V40.2 H36.6Z" fill={c.t('brass-hi')} {...line(c, 0.8)} />
+        <path d="M9 34.2 H20 V36.6 H9Z M22.8 34.8 H36.6 V38.2 H22.8Z M39.4 35.4 H54 V39.6 H39.4Z" fill={c.t('shade')} />
+        <path d="M10.6 31 H18.4 M24.2 30 H35 M41 28.8 H52.4" {...stroke(c, 'light', 1.2)} />
+      </g>
+      <circle cx="31.2" cy="38.6" r="2.4" fill={c.t('brass-hi')} {...line(c)} />
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Corona sobre un cojín
+
+function Corona(c: Ctx) {
+  const tips: [number, number][] = [
+    [13.6, 31.8],
+    [22.4, 27.4],
+    [32, 24.6],
+    [41.6, 27.4],
+    [50.4, 31.8],
+  ]
+  return (
+    <>
+      {/* Cojín */}
+      <path d="M9 60.4 L6 62.2 M55 60.4 L58 62.2" {...stroke(c, 'brass', 1.6)} />
+      <path d="M9.4 61.8 C7.4 57 11 52.6 19 52.4 H45 C53 52.6 56.6 57 54.6 61.8 C46 62.8 18 62.8 9.4 61.8Z" fill={c.t('book-a')} {...line(c)} />
+      <path d="M42 62.4 C48 62.2 52.6 62 54.6 61.8 C56 58.4 54.6 55.2 51.2 53.6 C52.6 57 49 60.6 42 62.4Z" fill={c.t('shade')} />
+      <path d="M12.4 57 C14 55 17 54.2 20 54.2" {...stroke(c, 'light', 1.1)} />
+      <circle cx="9.2" cy="60.2" r="1.3" fill={c.t('brass')} />
+      <circle cx="54.8" cy="60.2" r="1.3" fill={c.t('brass')} />
+      {/* Corona */}
+      <path d="M17.6 53.2 L13.6 33.4 L22 41.4 L22.4 29 L28.4 40 L32 26.2 L35.6 40 L41.6 29 L42 41.4 L50.4 33.4 L46.4 53.2 C40 55.8 24 55.8 17.6 53.2Z" fill={c.t('brass')} {...line(c)} />
+      <path d="M50.4 33.4 L46.4 53.2 C43.8 54.2 40.8 54.8 37.6 55 C41 49.6 42 45 42 41.4Z" fill={c.t('shade')} />
+      <path d="M16 38.6 L18.4 50.2" {...stroke(c, 'brass-hi', 1.2)} />
+      <path d="M17 49.4 C24 52 40 52 47 49.4 L46.4 53.2 C40 55.8 24 55.8 17.6 53.2Z" fill={c.t('brass-lo')} {...line(c, 0.8)} />
+      <path d="M32 41.8 L35 45.4 L32 49 L29 45.4Z" fill={c.t('rose')} {...line(c, 0.8)} />
+      <circle cx="22.8" cy="45.8" r="1.8" fill={c.t('china-blue')} {...line(c, 0.7)} />
+      <circle cx="41.2" cy="45.8" r="1.8" fill={c.t('china-blue')} {...line(c, 0.7)} />
+      {tips.map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="2.2" fill={c.t('brass-hi')} {...line(c, 0.9)} />
+          <circle cx={x - 0.6} cy={y - 0.6} r="0.6" fill={c.t('glint')} />
+        </g>
+      ))}
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- Dragoncito sentado
+
+function Dragon(c: Ctx) {
+  return (
+    <>
+      {/* Cola, que rodea por detrás y termina en punta */}
+      <path d="M42 60 C54 62.4 60.4 54.4 55.2 46.8" {...stroke(c, 'line', 6)} />
+      <path d="M42 60 C54 62.4 60.4 54.4 55.2 46.8" {...stroke(c, 'dragon', 4)} />
+      <path d="M57.8 48.2 L54.6 39.6 L50.6 47.8 C52.8 46.8 55.6 46.8 57.8 48.2Z" fill={c.t('dragon-lo')} {...line(c)} />
+      {/* Ala del fondo */}
+      <path d="M33.6 38 C34.6 28 39.6 20 48 15.6 C47.6 20 49 22.4 51.4 24.4 C48.6 25.8 48.2 29 48.4 31.6 C45 32 43 35.6 42.6 39.2Z" fill={c.t('dragon-lo')} {...line(c)} />
+      {/* Cuerpo y barriga */}
+      <path d="M22.4 61.8 C20.6 57 23.2 53 24.2 48.6 C25.2 44 23.6 40.4 25.6 36.4 C28.6 31.6 35.4 33 39 38.2 C44.6 46 47.6 51 46.6 57 C46 60.4 43.6 61.8 40 61.8Z" fill={c.t('dragon')} {...line(c)} />
+      <path d="M26 37.6 C24.6 41.6 26 45 24.8 49.2 C23.8 53 21.8 57 23 61.2 H31.4 C32.8 53 32 44 29 37Z" fill={c.t('dragon-belly')} />
+      <path d="M25.6 42 H30.6 M25.2 46.6 H31.6 M24.2 51.2 H32 M23 55.8 H32" {...stroke(c, 'dragon-lo', 0.8)} />
+      <path d="M39 38.2 C44.6 46 47.6 51 46.6 57 C46 60.4 43.6 61.8 40 61.8 H36.6 C43.4 57.6 43 47.6 39 38.2Z" fill={c.t('shade')} />
+      {/* Ala de delante */}
+      <path d="M35.2 44.4 C35.6 34.6 40.6 27 50 23.4 C49.2 27.8 50.6 30.2 53 32.2 C50 33.4 49.2 36.6 49.2 39.4 C45.6 39.6 43.6 43 42.8 47Z" fill={c.t('dragon-hi')} {...line(c)} />
+      <path d="M36.6 43.6 C39.4 36 43.6 29 50 23.4 M39 45 C42.6 39.6 47 34.8 53 32.2 M41.2 46.2 C43.6 43 46.2 40.8 49.2 39.4" {...stroke(c, 'dragon-lo', 0.9)} />
+      {/* Patas */}
+      <path d="M34 61.8 C32.8 55 37 51.4 41.2 53 C45.4 54.6 45.2 61.8 41.8 61.8Z" fill={c.t('dragon')} {...line(c)} />
+      <path d="M25.2 51 C24.4 54.6 23.2 57.6 20.4 59.4 C18.6 60.6 19.2 62.2 21 62.2 H27.4 C29.2 58.8 30 55 29.8 51.6" fill={c.t('dragon')} {...line(c)} />
+      <path d="M21.8 62 L22.4 60.6 M24.2 62 L24.6 60.6 M35.6 61.8 L36 60.4 M38 61.8 L38.4 60.4" {...stroke(c, 'line', 0.8)} />
+      {/* Cuernos, crestas y cabeza */}
+      <path d="M29.6 20.6 C30.4 15.6 33.8 12.8 38 12.6 C35.8 15.4 35.6 18.4 34.8 22.2Z" fill={c.t('brass-hi')} {...line(c, 0.9)} />
+      <path d="M36 27.6 L40.4 26.6 L37.2 31Z M36.8 32.6 L40.8 32.8 L37.8 36.2Z" fill={c.t('brass')} {...line(c, 0.8)} />
+      <path d="M10.8 30.6 C10.4 27.4 14 25.8 17.6 24.8 C19.2 20 25.4 17.4 31 19.6 C36.4 21.8 38.4 27.4 37.2 32.4 C36 37.4 31.6 40 27.4 39 C24.6 38.4 23 37 21.6 35.4 C17.6 36 11.4 35 10.8 30.6Z" fill={c.t('dragon')} {...line(c)} />
+      <path d="M33.8 21.2 C37.4 23.8 38.2 28.4 37.2 32.4 C36 37.4 31.6 40 27.4 39 C33.4 36 35.8 28.6 33.8 21.2Z" fill={c.t('shade')} />
+      <path d="M12 32.4 C15 33.6 19 33.4 22 31.8" {...stroke(c, 'line', 0.9)} />
+      <circle cx="13.6" cy="28.8" r="0.7" fill={c.t('line')} />
+      <circle cx="24" cy="26" r="2.5" fill={c.t('flame-core')} {...line(c, 0.8)} />
+      <ellipse cx="23.7" cy="26" rx="0.8" ry="1.9" fill={c.t('line')} />
+      <circle cx="28" cy="31.6" r="1.7" fill={c.t('rose')} opacity={0.55} />
+    </>
+  )
+}
+
 const ART: Record<string, (c: Ctx) => ReactNode> = {
   vela: Vela,
   globo: Globo,
@@ -441,4 +816,14 @@ const ART: Record<string, (c: Ctx) => ReactNode> = {
   farolillo: Farolillo,
   planta: Planta,
   gato: Gato,
+  tetera: Tetera,
+  flores: Flores,
+  gafas: Gafas,
+  lampara: Lampara,
+  'bola-nieve': BolaNieve,
+  maquina: Maquina,
+  barco: Barco,
+  telescopio: Telescopio,
+  corona: Corona,
+  dragon: Dragon,
 }

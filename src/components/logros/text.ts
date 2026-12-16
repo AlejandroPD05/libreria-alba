@@ -34,14 +34,19 @@ export function progressLabel(a: AchievementState, yearlyGoal?: number): string 
     case 'cinco':
     case 'diez':
     case 'veinticinco':
+    case 'cincuenta':
+    case 'cien':
       return `${num(v)} de ${num(g)} libros terminados`
     case 'racha-7':
     case 'racha-30':
+    case 'racha-100':
       return `Tu mejor racha: ${v} de ${g} días`
     case 'mil-paginas':
     case 'diez-mil':
+    case 'veinticinco-mil':
       return `${num(v)} de ${num(g)} páginas`
     case 'maraton':
+    case 'de-un-tiron':
       return `Tu mejor día: ${v} de ${g} páginas`
     case 'noctambula':
       return 'Todavía no has leído de madrugada'
@@ -50,6 +55,7 @@ export function progressLabel(a: AchievementState, yearlyGoal?: number): string 
     case 'otra-vez':
       return 'Todavía no has releído ninguno'
     case 'citas':
+    case 'cuaderno':
       return `${v} de ${g} notas`
     case 'exploradora':
       return `${v} de ${g} géneros`
@@ -61,7 +67,34 @@ export function progressLabel(a: AchievementState, yearlyGoal?: number): string 
       return `${v} de ${g} ${plural(g, 'libro', 'libros')} con cinco estrellas`
     case 'diez-horas':
     case 'cincuenta-horas':
+    case 'cien-horas':
       return `${v ? formatMinutes(v) : '0 horas'} de ${g / 60} horas`
+    case 'sin-parar':
+      return v ? `Tu lectura más larga: ${formatMinutes(v)}` : 'Aún no has apuntado cuánto tiempo lees'
+    case 'madrugadora':
+      return 'Todavía no has leído tan temprano'
+    case 'bocado':
+      return 'Aún no has terminado ninguno tan corto'
+    case 'finde':
+      return `${v} de ${g} fines de semana`
+    case 'tres-mes':
+      return `Tu mejor mes: ${v} de ${g} libros`
+    case 'mismo-autor':
+      return `${v} de ${g} libros de un mismo autor`
+    case 'diez-autores':
+      return `${v} de ${g} autores`
+    case 'resenas':
+      return `${v} de ${g} reseñas`
+    case 'notas-favoritas':
+      return `${v} de ${g} notas favoritas`
+    case 'estanterias':
+      return `${v} de ${g} estanterías`
+    case 'coleccion':
+      return `${v} de ${g} libros`
+    case 'doce-meses':
+      return `Tu mejor año: ${v} de ${g} meses`
+    case 'aniversario':
+      return `${v} de ${g} días`
     default:
       return `${num(v)} de ${num(g)}`
   }

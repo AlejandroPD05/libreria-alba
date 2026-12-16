@@ -92,7 +92,8 @@ export function LogrosToast({ onGo }: { onGo: (path: string) => void }) {
     const titles = news.items.map((a) => a.title)
     kicker = n === 1 ? '¡Nuevo sello!' : `¡${n} sellos nuevos!`
     title = n <= 2 ? joinList(titles) : `${titles[0]}, ${titles[1]} y ${n - 2} más`
-    line = `Has desbloqueado: ${joinList(news.items.map((a) => rewardOf(a).name))}.`
+    // Con muchos de golpe (una versión con sellos nuevos) la lista no cabría en la ficha.
+    line = n <= 4 ? `Has desbloqueado: ${joinList(news.items.map((a) => rewardOf(a).name))}.` : `Has desbloqueado ${n} recompensas para tu biblioteca.`
   }
 
   return (

@@ -62,7 +62,11 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
     const authors = countBy(uniq.map((b) => b.author.split(',')[0].trim()).filter(Boolean)).slice(0, 5)
     const formats = countBy(uniq.map((b) => FORMAT_LABEL[b.format as BookFormat]))
     const ratings = [5, 4, 3, 2, 1].map((r) => [r, rated.filter((b) => Math.ceil(b.rating!) === r).length] as const)
-    const longest = [...uniq].sort((a, b) => b.totalPages - a.totalPages)[0]
+    const byLength = uniq.filter((b) => b.totalPages > 0).sort((a, b) => b.totalPages - a.totalPages)
+    const longest = byLength[0]
+    // Con un solo libro (o todos igual de largos) el más corto sería el mismo que el más largo.
+    const last = byLength.at(-1)
+    const shortest = last && last.totalPages < longest.totalPages ? last : undefined
 
     return {
       pagesByMonth,
@@ -78,6 +82,7 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
       formats,
       ratings,
       longest,
+      shortest,
     }
   }, [state, year])
 
@@ -180,6 +185,12 @@ export function StatsPage({ onOpenBook }: { onOpenBook: (id: string) => void }) 
         {data.longest && (
           <p className="muted small stats-foot">
             El más largo de {year}: «{data.longest.title}», {data.longest.totalPages} páginas.
+            {data.shortest && (
+              <>
+                <br />
+                El más corto de {year}: «{data.shortest.title}», {data.shortest.totalPages} {data.shortest.totalPages === 1 ? 'página' : 'páginas'}.
+              </>
+            )}
           </p>
         )}
       </div>

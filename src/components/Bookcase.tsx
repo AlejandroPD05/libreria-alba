@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { useLibrary } from '../store'
 import type { Book, Shelf, ShelfSort } from '../types'
 import { STATUS_LABEL } from '../types'
-import { hash01, percent, inkOn } from '../utils'
+import { percent, inkOn, spineSize } from '../utils'
 import { BookForm } from './BookForm'
 import { ShelfDialog } from './ShelfDialog'
 import { ConfirmModal } from './Modal'
@@ -10,7 +10,7 @@ import { Icon } from './Icon'
 import { DecorArt } from './decor/DecorArt'
 import { DecorDialog } from './decor/DecorDialog'
 import { DecorIcon } from './decor/DecorIcon'
-import { shelfDecor, useFreshDecor } from './decor/decor'
+import { TOP_PLACES, layoutDecor, shelfDecor, useFreshDecor } from './decor/decor'
 import { SHELF_SORTS, sortOf } from '../sorting'
 import { reducedMotion } from '../motion'
 
@@ -20,7 +20,8 @@ export const NO_SHELF = '__sin-estanteria'
  * Una estantería: un nicho de madera con la luz de la lámpara cayendo por la pared del fondo,
  * los lomos apoyados en la balda y una placa de latón con el nombre.
  * `data-settle` marca lo que se recoloca con movimiento al filtrar u ordenar (ver Library).
- * Al final de la balda se posan sus objetos de decoración (`shelf.decor`, hasta tres).
+ * Sus objetos de decoración (`shelf.decor`) se posan donde diga `shelf.decorAt`: encima del mueble, al
+ * principio de la balda, detrás de un libro o, sin decir nada, al final.
  * `books` llega ya ordenado con el orden de la estantería (`shelf.sort`, por autor si no tiene). «Sin
  * estantería» no existe en la cuenta: su orden lo guarda la Biblioteca en el dispositivo (`onSort`).
  * `onReorder` avisa justo antes de cambiar el orden, para que los libros se deslicen a su sitio nuevo.
@@ -56,6 +57,22 @@ export function Bookcase({
   const [decorating, setDecorating] = useState(false)
   const decor = virtual ? [] : shelfDecor(shelf)
   const fresh = useFreshDecor(decor)
+  const { top, start, after, end } = layoutDecor(decor, books)
+  const hasTop = TOP_PLACES.some((p) => top[p].length)
+
+  /** `at` va en la clave: al cambiar de sitio un objeto se posa en el nuevo, no se desliza por el mueble. */
+  const objects = (ids: string[], at: string) =>
+    ids.map((id) => (
+      <span
+        key={`${id}@${at}`}
+        className={`shelf-decor__item shelf-decor__item--${id}${fresh.includes(id) ? ' is-fresh' : ''}`}
+        data-settle={`${shelf.id}:decor:${id}@${at}`}
+        style={fresh.includes(id) ? ({ '--i': fresh.indexOf(id) } as React.CSSProperties) : undefined}
+        aria-hidden="true"
+      >
+        <DecorArt id={id} />
+      </span>
+    ))
 
   return (
     <section className="bookcase" aria-labelledby={`shelf-${shelf.id}`} data-settle={`shelf:${shelf.id}`}>
@@ -94,10 +111,23 @@ export function Bookcase({
         </div>
       </header>
 
+      {hasTop && (
+        <div className="bookcase__top" aria-hidden="true">
+          {TOP_PLACES.map((p) => (
+            <div key={p} className={`bookcase__spot bookcase__spot--${p}`}>
+              {objects(top[p], p)}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="bookcase__case">
         <div className="bookcase__row" ref={row}>
+          {objects(start, 'inicio')}
           {books.map((b) => (
-            <Spine key={b.id} book={b} settle={`${shelf.id}:${b.id}`} onClick={() => onOpenBook(b.id)} />
+            <Fragment key={b.id}>
+              <Spine book={b} settle={`${shelf.id}:${b.id}`} onClick={() => onOpenBook(b.id)} />
+              {objects(after.get(b.id) ?? [], b.id)}
+            </Fragment>
           ))}
           <button
             type="button"
@@ -111,20 +141,7 @@ export function Bookcase({
             </span>
           </button>
           {books.length === 0 && <p className="bookcase__hint">Todavía no hay libros en esta estantería.</p>}
-          {decor.length > 0 && (
-            <div className="shelf-decor" aria-hidden="true">
-              {decor.map((id) => (
-                <span
-                  key={id}
-                  className={`shelf-decor__item shelf-decor__item--${id}${fresh.includes(id) ? ' is-fresh' : ''}`}
-                  data-settle={`${shelf.id}:decor:${id}`}
-                  style={fresh.includes(id) ? ({ '--i': fresh.indexOf(id) } as React.CSSProperties) : undefined}
-                >
-                  <DecorArt id={id} />
-                </span>
-              ))}
-            </div>
-          )}
+          {end.length > 0 && <div className="shelf-decor">{objects(end, 'final')}</div>}
         </div>
         <div className="plank">
           <span className="plank__plate">{shelf.name}</span>
@@ -148,9 +165,7 @@ export function Bookcase({
 }
 
 function Spine({ book, settle, onClick }: { book: Book; settle: string; onClick: () => void }) {
-  const r = hash01(book.id)
-  const width = Math.round(Math.min(64, Math.max(34, 24 + book.totalPages / 16)))
-  const height = Math.round(182 + r * 52)
+  const { width, height } = spineSize(book)
   const pct = percent(book.pagesRead, book.totalPages)
 
   return (

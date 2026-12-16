@@ -465,13 +465,17 @@ select:not([multiple]) {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--space-2xs);
+  /* Cada fila de lomos se apoya en su balda: el dibujo se repite con el alto de una fila. */
+  --shelf-line: 3px;
+  --shelf-row: calc(var(--control-h) + var(--space-sm));
+  gap: var(--space-sm) var(--space-2xs);
   width: fit-content;
   max-width: 100%;
-  padding: var(--space-xs) var(--space-xs) 0;
-  border-bottom: 3px solid var(--color-wood-light);
+  padding: var(--space-sm) var(--space-xs) var(--shelf-line);
   border-radius: var(--radius-sm) var(--radius-sm) 2px 2px;
-  background: linear-gradient(to top, color-mix(in oklch, var(--color-wood) 14%, transparent), transparent 70%);
+  background:
+    repeating-linear-gradient(to top, var(--color-wood-light) 0 var(--shelf-line), transparent var(--shelf-line) var(--shelf-row)),
+    repeating-linear-gradient(to top, color-mix(in oklch, var(--color-wood) 14%, transparent), transparent calc(var(--shelf-row) * 0.7) var(--shelf-row));
 }
 .swatch {
   position: relative;

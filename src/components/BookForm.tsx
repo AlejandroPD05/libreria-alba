@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 import { Stars, Stepper } from './Bits'
 import { useLibrary } from '../store'
 import { FORMAT_LABEL, STATUSES, STATUS_LABEL, type Book, type BookDraft, type BookFormat, type ReadingStatus } from '../types'
-import { SPINE_COLORS, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
+import { SPINE_PALETTE, dayKey, fileToDataUrl, keyToIso, pickColor, spineColorFrom, todayKey, uid, urlToDataUrl } from '../utils'
 import { SAVED_COVER_MARK, fetchBookDetails, findCover, hitCover, isPartialIsbn, looksLikeIsbn, searchBooks, thumbUrl, type BookDetails, type BookHit, type CoverOption } from '../books-api'
 import { CoverPicks } from './formularios/CoverPicks'
 import { Autofill, NO_WAVE, useChangeCount, waveAttrs, type FillWave } from './formularios/Autofill'
@@ -46,6 +46,7 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
   const [error, setError] = useState<string | null>(null)
   /** Color sacado de la portada al completar la ficha; su muestra se puede volver a elegir. */
   const [coverColor, setCoverColor] = useState<string | null>(null)
+  const ownColor = book?.color && book.color !== coverColor && !SPINE_PALETTE.some((c) => c.hex === book.color) ? book.color : null
   /** Campos que acaba de rellenar el buscador, para encenderlos uno tras otro. */
   const [wave, setWave] = useState<FillWave>(NO_WAVE)
   const titleRef = useRef<HTMLInputElement>(null)
@@ -420,16 +421,33 @@ export function BookForm({ shelfId, book, initialStatus, onClose, onCreated }: P
                   onClick={() => setColor(coverColor)}
                 />
               )}
-              {SPINE_COLORS.map((c) => (
+              {/* El color que ya tenía el libro, si no es uno de estos (por ejemplo, el de una portada anterior). */}
+              {ownColor && (
                 <button
-                  key={c}
                   type="button"
-                  className={`swatch${(color || pickColor(title)) === c ? ' is-on' : ''}`}
-                  style={{ background: c }}
-                  aria-label={`Color ${c}`}
-                  onClick={() => setColor(c)}
+                  className={`swatch${color === ownColor ? ' is-on' : ''}`}
+                  style={{ background: ownColor }}
+                  aria-label="El color que tenía"
+                  aria-pressed={color === ownColor}
+                  title="El que tenía"
+                  onClick={() => setColor(ownColor)}
                 />
-              ))}
+              )}
+              {SPINE_PALETTE.map(({ hex, name }) => {
+                const on = (color || pickColor(title)) === hex
+                return (
+                  <button
+                    key={hex}
+                    type="button"
+                    className={`swatch${on ? ' is-on' : ''}`}
+                    style={{ background: hex }}
+                    aria-label={`Color ${name}`}
+                    aria-pressed={on}
+                    title={name[0].toUpperCase() + name.slice(1)}
+                    onClick={() => setColor(hex)}
+                  />
+                )
+              })}
             </div>
           </div>
 

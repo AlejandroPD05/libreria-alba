@@ -16,6 +16,18 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.7',
+    date: '2026-12-16',
+    title: 'Veinte sellos nuevos y adornos donde quieras',
+    items: [
+      'Tu carné de lectora tiene 20 sellos más, 40 en total, y cada uno regala algo: diez objetos para las estanterías, cinco marcapáginas y cinco acabados para los lomos. Los que ya te has ganado con lo que llevas leído te esperan en el carné.',
+      'Los adornos se colocan donde tú digas: encima de la estantería, al principio de la balda, entre dos libros o al final. Caben seis por estantería y, al decorarla, ves en pequeño cómo va quedando.',
+      'Hay 32 colores para los lomos. Los de tus libros no cambian: los nuevos están en Editar libro, en el color del lomo.',
+      'Al registrar una lectura se abre directamente en «Hasta la página». Si prefieres sumar páginas, «Páginas leídas» sigue al lado.',
+      'En Estadísticas, junto al libro más largo del año, está también el más corto.',
+    ],
+  },
+  {
     version: '2.6',
     date: '2026-12-04',
     title: 'Portadas sin buscar fotos',

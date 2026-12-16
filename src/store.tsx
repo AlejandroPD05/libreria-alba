@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { get, set } from 'idb-keyval'
 import type { Book, BookDraft, Goals, LibraryState, Note, NoteType, ReadingStatus, Shelf, ShelfKind, ShelfSort } from './types'
-import { SPINE_COLORS, uid } from './utils'
+import { CLASSIC_SPINE_COLORS, uid } from './utils'
 import { DEFAULT_SORT } from './sorting'
 
 const STORAGE_KEY = 'libreria.v2'
@@ -12,7 +12,7 @@ type Action =
   | { type: 'load'; state: LibraryState }
   | { type: 'addShelf'; name: string; kind: ShelfKind }
   | { type: 'updateShelf'; id: string; name: string; kind: ShelfKind }
-  | { type: 'setShelfDecor'; id: string; decor: string[] }
+  | { type: 'setShelfDecor'; id: string; decor: string[]; at: Record<string, string> }
   | { type: 'setShelfSort'; id: string; sort: ShelfSort }
   | { type: 'deleteShelf'; id: string; withBooks: boolean }
   | { type: 'addBook'; draft: BookDraft; id: string }
@@ -79,7 +79,11 @@ function reducer(state: LibraryState, action: Action): LibraryState {
     case 'setShelfDecor':
       return {
         ...state,
-        shelves: state.shelves.map((s) => (s.id === action.id ? { ...s, decor: action.decor.length ? action.decor : undefined } : s)),
+        shelves: state.shelves.map((s) =>
+          s.id === action.id
+            ? { ...s, decor: action.decor.length ? action.decor : undefined, decorAt: Object.keys(action.at).length ? action.at : undefined }
+            : s,
+        ),
       }
     case 'setShelfSort':
       // El orden de siempre (por autor) no se guarda: así la estantería queda igual que una nueva.
@@ -213,7 +217,7 @@ export function migrate(raw: unknown): LibraryState | null {
     books: (s.books as LegacyBook[]).map(({ shelfId, ...b }) => ({
       ...b,
       shelfIds: [shelfId],
-      color: OLD_COLORS.includes(b.color) ? SPINE_COLORS[OLD_COLORS.indexOf(b.color)] : b.color,
+      color: OLD_COLORS.includes(b.color) ? CLASSIC_SPINE_COLORS[OLD_COLORS.indexOf(b.color)] : b.color,
       format: 'papel',
       owned: true,
       finishes: b.finishedAt ? [b.finishedAt] : [],

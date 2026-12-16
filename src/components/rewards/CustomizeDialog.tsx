@@ -15,11 +15,21 @@ const DESCRIPTION: Record<string, string> = {
   'cinta-escocesa': 'Lana de cuadros rojos y verdes',
   'cinta-encaje': 'Encaje de bolillos',
   'cinta-estrellas': 'Azul noche con estrellitas',
+  'cinta-esmeralda': 'Raso verde, con brillo de joya',
+  'cinta-plateada': 'Raso con brillo de plata',
+  'cinta-marinera': 'Algodón azul y blanco, como una camiseta de mar',
+  'cinta-flores': 'Flores rosas y azules sobre crudo',
+  'cinta-corazones': 'Corazones crema sobre rosa',
   tela: 'Lino tejido, mate y suave',
   'pan-de-oro': 'Láminas de oro batido',
   piel: 'Cuero gastado, con sus roces',
   marmol: 'Papel jaspeado, como las guardas antiguas',
   terciopelo: 'Pelo suave que coge la luz',
+  rayas: 'Rayas finas, como el papel de una pared antigua',
+  madera: 'Con su veta a lo largo del lomo',
+  damasco: 'Palmetas tejidas en la tela',
+  nacar: 'Claro y con reflejos, como una concha',
+  constelaciones: 'Estrellas doradas unidas por líneas',
 }
 
 const RIBBONS = REWARDS.filter((r) => r.kind === 'marcapaginas')

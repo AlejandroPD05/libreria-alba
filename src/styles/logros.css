@@ -570,6 +570,10 @@
       'stamps go .';
     padding-left: var(--space-sm);
   }
+  /* Con tres sellos no quedaba sitio para el título. */
+  .seal-toast__stamp + .seal-toast__stamp {
+    display: none;
+  }
   .seal-toast__go {
     justify-self: start;
   }
@@ -664,7 +668,7 @@
   transform: none;
 }
 
-/* Con 20 sellos, los que no se ven no se pintan hasta acercarse. */
+/* Con 40 sellos, los que no se ven no se pintan hasta acercarse. */
 .seal-tile {
   content-visibility: auto;
   contain-intrinsic-size: auto 9rem;
