@@ -4,7 +4,7 @@ Base de datos personal de libros con estanterías, libro en 3D y progreso de lec
 
 **Publicada en <https://libreria-alba.web.app>** (proyecto de Firebase `libreria-alba`, plan Spark gratuito, Firestore en `europe-southwest1` Madrid). Se puede instalar como app en el móvil o el ordenador.
 
-Código en un repositorio privado de GitHub: <https://github.com/AlejandroPD05/libreria-alba>. Para retomar el proyecto, lee también [`PROGRESS.md`](PROGRESS.md) (estado y decisiones) y [`AGENTS.md`](AGENTS.md) (normas para trabajar en él).
+Código en GitHub: <https://github.com/AlejandroPD05/libreria-alba>. Para retomar el proyecto, lee también [`PROGRESS.md`](PROGRESS.md) (estado y decisiones) y [`AGENTS.md`](AGENTS.md) (normas para trabajar en él).
 
 ## Uso
 

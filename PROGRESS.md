@@ -3,9 +3,8 @@
 > Documento de continuidad para retomar el proyecto sin perder contexto.
 
 - **Fecha de corte:** 2026-12-16
-- **Proyecto:** `C:\Users\OneCu\Desktop\Personal\Yo\Profesional\Proyectos personales\libreria-alba`
 - **Último commit funcional:** `817c42e Estrellas al terminar: esperan a que se cierre la ficha y tocar la misma nota la confirma` (versión 2.8)
-- **Estado:** completa, publicada en <https://libreria-alba.web.app> e instalable. Código en el repositorio privado <https://github.com/AlejandroPD05/libreria-alba> (rama `master`).
+- **Estado:** completa, publicada en <https://libreria-alba.web.app> e instalable. Código en <https://github.com/AlejandroPD05/libreria-alba> (rama `master`).
 - **En curso:** nada. Versión 2.8 publicada el 16 de diciembre de 2026.
 - **Falta:** probarla en un teléfono de verdad y la primera prueba de Alba (ver § 5).
 

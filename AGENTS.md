@@ -22,7 +22,7 @@ npm run deploy     # build + firebase deploy --only hosting,firestore
 - No hay pruebas automáticas ni linter. Antes de commitear: `npm run build` sin errores y, si cambia la interfaz, comprobarla en el navegador.
 - **Este PC pide «reducir movimiento»** (Windows con los efectos de animación desactivados), así que en Automático casi no se ve ninguna animación: elige Ajustes, Apariencia, Animaciones, «Completas» para probarlas. En navegadores sin cabeza, emula `prefers-reduced-motion: no-preference`.
 - **No pruebes contra la cuenta real.** `npm run dev` y `npm run preview` cogen `.env.local`, es decir, el proyecto `libreria-alba` con los datos de Alba. Para probar con cuentas usa `npm run emulators` + `npm run dev:emu`. Para ver la app sin Firebase (sin pantalla de acceso) usa la configuración `libreria-local` de `.claude/launch.json` (puerto 5188, variables de Firebase vacías), o entra con «Usar sin cuenta».
-- Si está instalada la skill Hallmark, tras tocar estilos: `node C:/Users/OneCu/.claude/skills/hallmark/scripts/sloplint.mjs src --genre editorial --scope app` debe dar 0 FAIL.
+- Si está instalada la skill Hallmark, tras tocar estilos: `node ~/.claude/skills/hallmark/scripts/sloplint.mjs src --genre editorial --scope app` debe dar 0 FAIL.
 - En Windows el vigilante de Vite a veces no ve archivos editados por scripts: si el navegador muestra código viejo, reinicia el servidor de desarrollo.
 
 ## Normas
@@ -56,5 +56,5 @@ npm run deploy     # build + firebase deploy --only hosting,firestore
 
 - `.env.local` tiene la configuración de Firebase del proyecto real. No es secreta (la protegen las reglas), pero está en `.gitignore` y no se sube. `.env.emulators` sí se sube: es un proyecto `demo-*` que no existe en la nube.
 - No subas `dist/`, `.firebase/`, logs de depuración ni las capturas de `.hallmark/`.
-- Rama principal: `master`, en el repositorio privado `AlejandroPD05/libreria-alba`. Trabaja en ramas `feat/...` y fusiona cuando se pida.
+- Rama principal: `master`, en el repositorio `AlejandroPD05/libreria-alba`. Es público: nada de datos de Alba, claves ni rutas personales en el código, los textos o los commits. Trabaja en ramas `feat/...` y fusiona cuando se pida.
 - Al cerrar una fase, actualiza `PROGRESS.md`.
