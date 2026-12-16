@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLibrary } from '../store'
 import type { Book } from '../types'
 import { reducedMotion } from '../motion'
@@ -18,11 +18,22 @@ export function RatePrompt() {
   const book = state.books.find((b) => b.id === justFinished)
   // Si mientras tanto se borra o deja de estar terminado, ya no hay nada que preguntar.
   const gone = !!justFinished && book?.status !== 'terminado'
+  const rating = useRef(book?.rating)
+  rating.current = book?.rating
 
   useEffect(() => {
     if (!justFinished) return setOpen(null)
     if (gone) return clearFinished()
-    const id = window.setTimeout(() => setOpen(justFinished), reducedMotion() ? 0 : WAIT)
+    const before = rating.current
+    let id = 0
+    const ask = () => {
+      // Con otro diálogo abierto (la ficha, por ejemplo) espera a que se cierre: guardarlo después pisaría la nota.
+      if (document.querySelector('dialog[open]:not(.modal--ghost)')) id = window.setTimeout(ask, 300)
+      // Si entretanto se han puesto las estrellas en otro sitio, ya está contestado.
+      else if (rating.current !== before) clearFinished()
+      else setOpen(justFinished)
+    }
+    id = window.setTimeout(ask, reducedMotion() ? 0 : WAIT)
     return () => window.clearTimeout(id)
   }, [justFinished, gone, clearFinished])
 
@@ -48,7 +59,8 @@ function RateDialog({ book, onClose }: { book: Book; onClose: () => void }) {
       <form className="form rate" onSubmit={submit}>
         <Cover book={book} className="rate__cover" priority />
         <p className="rate__ask">¿Cuántas estrellas le das a «{book.title}»?</p>
-        <Stars value={rating} size={44} onChange={setRating} />
+        {/* Tocar la nota que ya está puesta la confirma: aquí no se puede dejar vacía. */}
+        <Stars value={rating} size={44} onChange={(v) => v && setRating(v)} />
         <p className="muted small rate__value" role="status">
           {rating ? stars(rating) : 'Toca la mitad izquierda de una estrella para dar media.'}
         </p>
