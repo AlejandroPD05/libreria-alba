@@ -16,6 +16,16 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.8',
+    date: '2026-12-16',
+    title: 'Las estrellas, al cerrar el libro',
+    items: [
+      'Cuando terminas un libro, la librería te pregunta cuántas estrellas le das, lo termines desde donde lo termines: un registro, el cronómetro, la ficha o al añadirlo ya leído.',
+      'Si todavía no lo tienes claro, pulsa «Ahora no» y ponle las estrellas cuando quieras en su ficha.',
+      'En una relectura salen las estrellas que ya tenía, por si has cambiado de opinión.',
+    ],
+  },
+  {
     version: '2.7',
     date: '2026-12-16',
     title: 'Veinte sellos nuevos y adornos donde quieras',

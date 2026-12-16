@@ -11,6 +11,7 @@ import { StatsPage } from './pages/StatsPage'
 import { NotesPage } from './pages/NotesPage'
 import { SettingsDialog } from './pages/Settings'
 import { CloudImportPrompt } from './cloud/CloudImport'
+import { RatePrompt } from './components/RateDialog'
 import { NovedadesToast } from './components/Novedades'
 import { Logros } from './pages/Logros'
 import { LogrosToast } from './components/logros/LogrosToast'
@@ -171,6 +172,7 @@ export default function App() {
       <CloudImportPrompt />
       <NovedadesToast />
       <LogrosToast onGo={go} />
+      <RatePrompt />
     </div>
   )
 }

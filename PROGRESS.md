@@ -6,7 +6,7 @@
 - **Proyecto:** `C:\Users\OneCu\Desktop\Personal\Yo\Profesional\Proyectos personales\libreria-alba`
 - **Último commit funcional:** `f96dd80 Adornos: conservan su sitio al subir la biblioteca a la cuenta, caben en el móvil y el diálogo se maneja bien con el teclado` (versión 2.7)
 - **Estado:** completa, publicada en <https://libreria-alba.web.app> e instalable. Código en el repositorio privado <https://github.com/AlejandroPD05/libreria-alba> (rama `master`).
-- **En curso:** nada. Versión 2.7 publicada el 16 de diciembre de 2026.
+- **En curso:** versión 2.8 (estrellas al terminar un libro) en la rama `feat/valorar-al-terminar`, sin publicar. La publicada es la 2.7, del 16 de diciembre de 2026.
 - **Falta:** probarla en un teléfono de verdad y la primera prueba de Alba (ver § 5).
 
 ---
@@ -30,6 +30,7 @@ Una librería personal para Alba, en español y con estética de biblioteca anti
 | `032ffd5` | Cuentas y sincronización con Firebase (correo y contraseña o Google), importar lo del navegador a la cuenta, borrar la cuenta. |
 | `2a4e156` | Rediseño completo con Hallmark (tema Solstice) y ficha automática desde Open Library y Wikipedia al escribir un título, autor o ISBN. |
 | `268339e` | App instalable: manifiesto, iconos, service worker con modo sin conexión y aviso de versión nueva. |
+| `feat/valorar-al-terminar` | Versión 2.8: al terminar un libro, desde donde sea, se preguntan sus estrellas; «Ahora no» lo deja para luego y en una relectura sale la nota que ya tenía. |
 | `feat/adornos-y-logros` | Versión 2.7: 20 logros más (40) con 10 objetos, 5 marcapáginas y 5 acabados nuevos; objetos encima del mueble, entre libros o en los extremos, hasta seis por estantería, con vista previa; 32 colores de lomo sin tocar los ya puestos; el registro se abre en «Hasta la página»; el libro más corto del año en Estadísticas. |
 | `feat/portadas` | Versión 2.6: los tomos de una saga encuentran su portada aunque el título esté escrito de otra manera y, si hay duda, la ficha enseña las portadas parecidas para elegir. En las estanterías solo se inclinan los libros por leer. |
 | `feat/orden` | Versión 2.5: cada estantería ordena sus libros a su manera (por autor por defecto, por apellido; título, puntuación, recién añadidos, año, páginas, estado de lectura o color), guardado en la cuenta; los libros se recolocan uno tras otro. Portadas de otras ediciones cuando la elegida no tiene, botón «Buscar portada» en «Editar libro» y barra de progreso solo visual. |

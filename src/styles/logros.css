@@ -449,8 +449,9 @@
     seal-toast-in var(--dur-base) var(--ease-out) var(--toast-delay) backwards,
     seal-toast-thud var(--dur-short) var(--ease-out) calc(var(--toast-delay) + 500ms);
 }
-/* Si a la vez está el aviso de versión nueva, este espera su turno: aparece (y se estampa) cuando aquel se va. */
-:root:has(.update-banner) .seal-toast {
+/* Si a la vez está el aviso de versión nueva o la pregunta de las estrellas, este espera su turno: aparece
+   (y se estampa) cuando aquello se va. */
+:root:has(.update-banner, .rate) .seal-toast {
   display: none;
 }
 .seal-toast :focus-visible {

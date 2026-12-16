@@ -265,6 +265,21 @@ interface Ctx {
   loadFailed: boolean
   /** Aplica la acción al momento; la promesa dice si se llegó a guardar (true) o falló (false). */
   dispatch: (a: Action) => Promise<boolean>
+  /** Libro que se acaba de terminar aquí, para preguntar sus estrellas (RatePrompt). */
+  justFinished: string | null
+  clearFinished: () => void
+}
+
+/**
+ * El libro que una acción acaba de terminar. Solo cuenta lo que se hace en este dispositivo, no lo que
+ * llega de otro. La ficha de un libro ya tiene estrellas: si se han puesto ahí, no se vuelve a preguntar.
+ */
+function finishedBy(prev: LibraryState, next: LibraryState, a: Action): string | undefined {
+  if (a.type !== 'addSession' && a.type !== 'setStatus' && a.type !== 'updateBook' && a.type !== 'addBook') return
+  const book = next.books.find((b) => b.id === a.id)
+  if (book?.status !== 'terminado' || prev.books.find((b) => b.id === a.id)?.status === 'terminado') return
+  const inForm = a.type === 'updateBook' || a.type === 'addBook'
+  return inForm && book.rating ? undefined : book.id
 }
 
 const LibraryContext = createContext<Ctx | null>(null)
@@ -281,6 +296,8 @@ export function LibraryProvider({ uid, children }: { uid: string | null; childre
   const [saveError, setSaveError] = useState<string | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [backend, setBackend] = useState<Backend | null>(null)
+  const [justFinished, setJustFinished] = useState<string | null>(null)
+  const clearFinished = useCallback(() => setJustFinished(null), [])
 
   useEffect(() => {
     if (!uid) {
@@ -326,6 +343,8 @@ export function LibraryProvider({ uid, children }: { uid: string | null; childre
       if (next === prev) return Promise.resolve(true)
       stateRef.current = next
       setState(next)
+      const finished = finishedBy(prev, next, a)
+      if (finished) setJustFinished(finished)
       return backend
         .save(prev, next)
         .then(() => {
@@ -345,7 +364,7 @@ export function LibraryProvider({ uid, children }: { uid: string | null; childre
   )
 
   return (
-    <LibraryContext.Provider value={{ state, ready, saveError, loadFailed, mode: uid ? 'cloud' : 'local', dispatch }}>
+    <LibraryContext.Provider value={{ state, ready, saveError, loadFailed, mode: uid ? 'cloud' : 'local', dispatch, justFinished, clearFinished }}>
       {children}
     </LibraryContext.Provider>
   )

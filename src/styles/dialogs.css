@@ -234,6 +234,23 @@
   }
 }
 
+/* Las estrellas de un libro recién terminado (RateDialog): todo centrado, con la portada encima. */
+.rate {
+  align-items: center;
+  text-align: center;
+}
+.rate__cover {
+  width: 7.5rem;
+}
+.rate__ask {
+  font: var(--display-weight) var(--text-lg) / 1.3 var(--font-display);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.rate__actions {
+  align-self: stretch;
+}
+
 /* Movimiento reducido (Ajustes o el sistema): data-motion en <html> */
 :root[data-motion='reduced'] .modal[open] {
   animation: scrim-in var(--dur-short) linear;
