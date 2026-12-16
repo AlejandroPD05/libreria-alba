@@ -4,9 +4,9 @@
 
 - **Fecha de corte:** 2026-12-16
 - **Proyecto:** `C:\Users\OneCu\Desktop\Personal\Yo\Profesional\Proyectos personales\libreria-alba`
-- **Último commit funcional:** `dc390b7 Versión 2.6: portadas de las sagas, selector de portadas parecidas y solo los libros por leer inclinados`
+- **Último commit funcional:** `f96dd80 Adornos: conservan su sitio al subir la biblioteca a la cuenta, caben en el móvil y el diálogo se maneja bien con el teclado` (versión 2.7)
 - **Estado:** completa, publicada en <https://libreria-alba.web.app> e instalable. Código en el repositorio privado <https://github.com/AlejandroPD05/libreria-alba> (rama `master`).
-- **En curso:** versión 2.7 terminada en la rama `feat/adornos-y-logros`, sin fusionar ni publicar. Lo publicado es la 2.6 (4 de diciembre de 2026).
+- **En curso:** nada. Versión 2.7 publicada el 16 de diciembre de 2026.
 - **Falta:** probarla en un teléfono de verdad y la primera prueba de Alba (ver § 5).
 
 ---
