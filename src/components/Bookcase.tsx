@@ -10,7 +10,7 @@ import { Icon } from './Icon'
 import { DecorArt } from './decor/DecorArt'
 import { DecorDialog } from './decor/DecorDialog'
 import { DecorIcon } from './decor/DecorIcon'
-import { TOP_PLACES, layoutDecor, shelfDecor, useFreshDecor } from './decor/decor'
+import { MAX_DECOR, TOP_PLACES, layoutDecor, shelfDecor, useFreshDecor } from './decor/decor'
 import { SHELF_SORTS, sortOf } from '../sorting'
 import { reducedMotion } from '../motion'
 
@@ -58,7 +58,7 @@ export function Bookcase({
   const decor = virtual ? [] : shelfDecor(shelf)
   const fresh = useFreshDecor(decor)
   const { top, start, after, end } = layoutDecor(decor, books)
-  const hasTop = TOP_PLACES.some((p) => top[p].length)
+  const onTop = TOP_PLACES.reduce((n, p) => n + top[p].length, 0)
 
   /** `at` va en la clave: al cambiar de sitio un objeto se posa en el nuevo, no se desliza por el mueble. */
   const objects = (ids: string[], at: string) =>
@@ -111,8 +111,8 @@ export function Bookcase({
         </div>
       </header>
 
-      {hasTop && (
-        <div className="bookcase__top" aria-hidden="true">
+      {onTop > 0 && (
+        <div className={`bookcase__top${onTop >= MAX_DECOR ? ' is-full' : ''}`} aria-hidden="true">
           {TOP_PLACES.map((p) => (
             <div key={p} className={`bookcase__spot bookcase__spot--${p}`}>
               {objects(top[p], p)}

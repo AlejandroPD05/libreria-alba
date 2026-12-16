@@ -38,7 +38,8 @@ export function DecorPreview({ name, books, decor, focus }: { name: string; book
         ))}
       </div>
       <div className="bookcase__case">
-        <div className="bookcase__row" ref={row}>
+        {/* Se desplaza, pero no es una parada del teclado: aquí no hay nada que leer ni que pulsar. */}
+        <div className="bookcase__row" ref={row} tabIndex={-1}>
           {objects(start)}
           {books.map((b) => {
             const { width, height } = spineSize(b)

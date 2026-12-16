@@ -382,7 +382,7 @@ export function mergeLibraries(base: LibraryState, extra: LibraryState): Library
       remap.set(s.id, existing)
       // Si la de la cuenta no tiene objetos (u orden propio) y la del navegador sí, se los queda.
       const i = shelves.findIndex((x) => x.id === existing)
-      if (i >= 0 && !shelves[i].decor?.length && s.decor?.length) shelves[i] = { ...shelves[i], decor: s.decor }
+      if (i >= 0 && !shelves[i].decor?.length && s.decor?.length) shelves[i] = { ...shelves[i], decor: s.decor, decorAt: s.decorAt }
       if (i >= 0 && !shelves[i].sort && s.sort) shelves[i] = { ...shelves[i], sort: s.sort }
     }
     else if (!ids.has(s.id)) {

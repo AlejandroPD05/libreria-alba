@@ -607,7 +607,6 @@
     --decor-scale: 0.68;
   }
   .bookcase__top {
-    /* Los seis más anchos a la vez caben en un móvil de 360 px. */
     --decor-scale: 0.46;
     gap: var(--space-2xs);
     padding-inline: var(--space-xs);
@@ -628,6 +627,22 @@
     --decor-scale: 0.4;
   }
 }
+/* Los seis encima a la vez: un poco más pequeños, para que quepan hasta los más anchos. */
+@media (max-width: 48rem) {
+  .bookcase__top.is-full {
+    --decor-scale: 0.62;
+  }
+}
+@media (max-width: 40rem) {
+  .bookcase__top.is-full {
+    --decor-scale: 0.39;
+  }
+}
+@media (max-width: 22rem) {
+  .bookcase__top.is-full {
+    --decor-scale: 0.34;
+  }
+}
 
 /* Vista previa de «Decorar»: el mismo mueble a menos de la mitad. Va al final: manda sobre el móvil. */
 .decor-preview {
@@ -638,6 +653,10 @@
 }
 /* Se queda a la vista mientras se eligen los objetos y sus sitios, más abajo. */
 @media (min-height: 40rem) {
+  /* Lo que recibe el foco con el teclado no se queda debajo de ella. */
+  .modal:has(.decor-preview) {
+    scroll-padding-top: 14rem;
+  }
   .decor-preview {
     position: sticky;
     /* Un respiro bajo el borde del diálogo; la sombra tapa lo que pasa por detrás. */
